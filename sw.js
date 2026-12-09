@@ -1,10 +1,11 @@
-// Random Character Defense — Mobile Game Real-Time OTA & Offline Service Worker (v28)
-const CACHE_NAME = 'rcd-offline-v28';
+// Random Character Defense — Mobile Game Real-Time OTA & Offline Service Worker (v30)
+const CACHE_NAME = 'rcd-offline-v30';
 const CANONICAL_HTML = './random_character_defense.html';
 const CORE_ASSETS = [
   CANONICAL_HTML,
   './manifest.webmanifest',
   './firebase-config.js',
+  './game-assets.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

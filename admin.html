@@ -54,8 +54,8 @@
 
       <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 leading-relaxed">
         <div class="font-bold text-amber-300 mb-1">🔐 운영자 인증 안내</div>
-        <div id="lblLoginModeNote" class="text-sky-300 font-semibold mb-1.5">연결 상태를 확인 중입니다...</div>
-        오프라인/로컬 초기 패스코드는 <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-200 font-bold">rcd-admin-2026</code> 입니다.
+        <div id="lblLoginModeNote" class="text-sky-300 font-semibold mb-1">연결 상태를 확인 중입니다...</div>
+        <div id="lblLoginSubHint" class="text-slate-400">배포 서버에서는 Firebase 운영자 계정(<code class="px-1 py-0.5 rounded bg-slate-800 text-emerald-300">admins/{uid}</code>) 인증만 허용됩니다.</div>
       </div>
 
       <form id="fbLoginForm" class="p-3 rounded-xl bg-slate-950/75 border border-emerald-500/35 flex flex-col gap-2">
@@ -68,22 +68,24 @@
         </button>
       </form>
 
-      <div class="text-center text-[10px] text-slate-500 font-bold">— 또는 오프라인 / 로컬 패스코드 잠금 해제 —</div>
+      <div id="offlineLoginSection" class="flex flex-col gap-2.5">
+        <div class="text-center text-[10px] text-slate-500 font-bold">— 로컬 개발 환경(localhost / file) 전용 패스코드 —</div>
 
-      <form id="loginForm" class="flex flex-col gap-2.5">
-        <label class="flex flex-col gap-1">
-          <span class="text-xs font-bold text-slate-300">운영자 패스코드</span>
-          <input id="txtAdminPass" type="password" autocomplete="current-password" placeholder="패스코드 입력..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
-        </label>
-        <div id="lblLoginError" class="hidden text-xs font-bold text-rose-400">❌ 패스코드가 올바르지 않습니다.</div>
-        <button type="submit" class="btn-press w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-sm shadow-lg">
-          관리 콘솔 잠금 해제
-        </button>
-      </form>
+        <form id="loginForm" class="flex flex-col gap-2.5">
+          <label class="flex flex-col gap-1">
+            <span id="lblLocalPassPrompt" class="text-xs font-bold text-slate-300">로컬 개발 패스코드</span>
+            <input id="txtAdminPass" type="password" autocomplete="current-password" placeholder="패스코드 입력 (초기 실행 시 4자 이상 신규 등록)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </label>
+          <div id="lblLoginError" class="hidden text-xs font-bold text-rose-400">❌ 패스코드가 올바르지 않습니다.</div>
+          <button id="btnLocalPassSubmit" type="submit" class="btn-press w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-sm shadow-lg">
+            로컬 관리 콘솔 잠금 해제
+          </button>
+        </form>
+      </div>
 
       <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px]">
         <a href="./random_character_defense.html" class="text-sky-400 hover:text-sky-300 font-bold">← 게임 본체로 돌아가기</a>
-        <button id="btnResetAdminPass" type="button" class="text-slate-500 hover:text-slate-300 underline">패스코드 기본값 복원</button>
+        <span id="lblSecurityEnvTag" class="text-[10px] font-bold text-slate-500">보안 게이트 활성</span>
       </div>
     </div>
   </div>
@@ -139,12 +141,12 @@
       <!-- TAB 1: EVENT COUPON STUDIO                                        -->
       <!-- ================================================================= -->
       <section id="tabCoupons" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Left: Signed Coupon Generator (RCD1-...) -->
+        <!-- Left: Unified Server & Live-Config Coupon Studio -->
         <div class="lg:col-span-6 panel-glass border border-slate-700/80 rounded-2xl p-4 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
             <div>
-              <h2 class="text-sm font-black text-amber-300">🎟️ 서명 쿠폰 즉시 발급기 (<code class="text-xs">RCD1-...</code>)</h2>
-              <p class="text-[11px] text-slate-400">서버 배포 없이 즉시 게임 내 설정창/퀘스트 탭에서 사용 가능한 암호화 서명 쿠폰을 발급합니다.</p>
+              <h2 class="text-sm font-black text-amber-300">🎟️ 서버 이벤트 쿠폰 생성 · 배포 스튜디오</h2>
+              <p class="text-[11px] text-slate-400">Firestore 실시간 서버 쿠폰(1인 1회·선착순 트랜잭션 검증) 및 <code class="text-slate-200">live_config.json</code> 원격 쿠폰을 발급합니다. <span class="text-rose-300 font-semibold">(구 RCD1- 오프라인 서명 쿠폰은 본체 보안 정책으로 종료됨)</span></p>
             </div>
           </div>
 
@@ -155,11 +157,12 @@
             <button type="button" data-preset="weekend" class="coupon-preset-btn btn-press px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-sky-300">주말 보너스</button>
             <button type="button" data-preset="compensate" class="coupon-preset-btn btn-press px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-amber-300">점검 보상</button>
             <button type="button" data-preset="legendary" class="coupon-preset-btn btn-press px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-fuchsia-300">전설 장비 패키지</button>
+            <button type="button" data-preset="hero_exclusive" class="coupon-preset-btn btn-press px-2 py-1 rounded-lg bg-teal-950/80 hover:bg-teal-900/80 border border-teal-400/50 text-[10px] font-black text-teal-200">🌟 영웅 전용 장비</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <label class="flex flex-col gap-1">
-              <span class="text-[11px] font-bold text-slate-300">쿠폰 식별 ID (중복 사용 방지 키)</span>
+              <span class="text-[11px] font-bold text-slate-300">쿠폰 코드 (유저 입력 코드 · 대문자)</span>
               <div class="flex gap-1.5">
                 <input id="cpnId" type="text" value="EVENT_2026_01" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-200 uppercase focus:outline-none focus:border-amber-400" />
                 <button id="btnGenCpnId" type="button" class="btn-press px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 shrink-0">자동생성</button>
@@ -168,6 +171,14 @@
             <label class="flex flex-col gap-1">
               <span class="text-[11px] font-bold text-slate-300">만료일 (선택 · 비우면 무기한)</span>
               <input id="cpnExp" type="date" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400" />
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="text-[11px] font-bold text-slate-300">쿠폰 안내명 (수령 시 표시 라벨)</span>
+              <input id="cpnLabel" type="text" value="특별 이벤트 보상" placeholder="예: 영웅 전용 업데이트 기념 선물" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="text-[11px] font-bold text-emerald-300">🔥 서버 선착순 수량 (0 = 무제한)</span>
+              <input id="cpnMaxUses" type="number" min="0" value="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400" />
             </label>
           </div>
 
@@ -201,7 +212,7 @@
           <!-- Optional Item Reward -->
           <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2">
             <label class="sm:col-span-6 flex flex-col gap-1">
-              <span class="text-[11px] font-bold text-emerald-300">🛡️ 장비 아이템 지급 (선택)</span>
+              <span class="text-[11px] font-bold text-emerald-300">🛡️ 장비 아이템 지급 (74종 · 전용 9종 포함)</span>
               <select id="cpnItemId" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100"></select>
             </label>
             <label class="sm:col-span-3 flex flex-col gap-1">
@@ -214,42 +225,26 @@
             </label>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
-            <label class="flex flex-col gap-1">
-              <span class="text-[11px] font-bold text-emerald-300">🔥 서버 쿠폰 선착순 수량 (0 = 무제한)</span>
-              <input id="cpnMaxUses" type="number" min="0" value="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400" />
-            </label>
-            <button id="btnPublishFbCoupon" type="button" class="btn-press py-2 px-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-xs shadow-lg">
+          <div class="flex flex-wrap gap-2">
+            <button id="btnPublishFbCoupon" type="button" class="btn-press flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-xs shadow-lg">
               🔥 Firestore 서버 쿠폰 즉시 발급
             </button>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button id="btnIssueSignedCoupon" type="button" class="btn-press flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-xs shadow-lg">
-              ✨ 서명 쿠폰 발급하기
-            </button>
             <button id="btnAddToCouponTable" type="button" class="btn-press py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow">
-              + 원격/고정 테이블에도 등록
+              + live_config / coupons.json 등록
             </button>
           </div>
 
-          <!-- Issued Output -->
-          <div class="p-3 rounded-xl bg-slate-950 border border-amber-500/40 flex flex-col gap-2">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-extrabold text-amber-300">발급된 서명 쿠폰 코드</span>
-              <button id="btnCopyIssuedCoupon" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-[10px]">복사하기</button>
+          <!-- Issued Output & Notice Preview -->
+          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40 flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+              <span class="font-extrabold text-emerald-300">유저 배포용 쿠폰 코드 &amp; 공지 문구</span>
+              <div class="flex gap-1.5">
+                <button id="btnCopyIssuedCoupon" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold text-[10px]">코드 복사</button>
+                <button id="btnCopyCouponNotice" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-[10px]">공지문 복사</button>
+              </div>
             </div>
-            <input id="txtIssuedCoupon" type="text" readonly placeholder="여기에 발급된 쿠폰 코드가 표시됩니다" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-emerald-300 select-all" />
-          </div>
-
-          <!-- Verifier -->
-          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col gap-1.5">
-            <span class="text-[11px] font-bold text-sky-300">🔍 쿠폰 코드 검증 테스트</span>
-            <div class="flex gap-1.5">
-              <input id="txtVerifyCoupon" type="text" placeholder="RCD1-... 코드를 붙여넣어 서명/만료/보상 확인" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
-              <button id="btnVerifyCoupon" type="button" class="btn-press px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shrink-0">검증</button>
-            </div>
-            <div id="lblVerifyResult" class="text-[11px] text-slate-400">검증 결과가 여기에 표시됩니다.</div>
+            <input id="txtIssuedCoupon" type="text" readonly placeholder="쿠폰을 발급하거나 테이블에 등록하면 배포 코드가 표시됩니다" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-amber-300 font-bold select-all" />
+            <div id="lblCouponPreviewSummary" class="text-[11px] text-slate-400">보상 구성을 입력한 뒤 상단 버튼으로 서버 또는 테이블에 등록하세요.</div>
           </div>
         </div>
 
@@ -319,7 +314,7 @@
           <!-- Issued History -->
           <div class="panel-glass border border-slate-700/80 rounded-2xl p-4 flex flex-col gap-3 flex-1">
             <div class="flex items-center justify-between pb-2 border-b border-slate-800">
-              <h2 class="text-sm font-black text-slate-200">🕘 최근 발급한 서명 쿠폰 이력</h2>
+              <h2 class="text-sm font-black text-slate-200">🕘 최근 생성·발행한 쿠폰 이력</h2>
               <button id="btnClearCouponHistory" type="button" class="text-[11px] font-bold text-rose-400 hover:text-rose-300">이력 비우기</button>
             </div>
             <div id="couponHistoryList" class="flex flex-col gap-1.5 max-h-[280px] overflow-y-auto pr-1"></div>
@@ -498,7 +493,7 @@
               <!-- Grant Item Form -->
               <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                 <label class="sm:col-span-5 flex flex-col gap-1">
-                  <span class="text-[10px] font-bold text-slate-400">지급할 장비 선택 (65종)</span>
+                  <span class="text-[10px] font-bold text-slate-400">지급할 장비 선택 (74종 · 영웅 전용 9종 포함)</span>
                   <select id="edAddItemId" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100"></select>
                 </label>
                 <label class="sm:col-span-2 flex flex-col gap-1">
@@ -543,9 +538,9 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="simDiff" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-300">
-                <option value="normal">🟢 노멀 (HP 3.5x · DEF 1.35x · 보상 1.35x)</option>
-                <option value="hard">🔥 하드 (HP 12.0x · DEF 1.80x · 보상 2.20x)</option>
-                <option value="nightmare">💀 나이트메어 (HP 40.0x · DEF 2.40x · 보상 3.50x)</option>
+                <option value="normal">🟢 노멀 (1-1 x1.00 ~ 10-10 x1,173 · 기준 곡선)</option>
+                <option value="hard">🔥 하드 (1-1 x2,100 ~ 10-10 x14,915 · 단조 연속)</option>
+                <option value="nightmare">💀 나이트메어 (1-1 x25,000 ~ 10-10 x99,076 · 단조 연속)</option>
               </select>
               <select id="simSub" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-sky-300"></select>
             </div>
@@ -578,12 +573,13 @@
               <select id="dpsUnit" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white"></select>
             </label>
             <label class="flex flex-col gap-1">
-              <span class="text-[10px] font-bold text-slate-400">장비 4세트 (풀강)</span>
+              <span class="text-[10px] font-bold text-slate-400">장비 4세트 (★5+15 풀강)</span>
               <select id="dpsGear" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
                 <option value="none">노장비</option>
                 <option value="legend">전설 풀강 4세트</option>
                 <option value="mythic">신화 풀강 4세트</option>
-                <option value="trans">초월 풀강 4세트</option>
+                <option value="trans">초월 공용 풀강 4세트</option>
+                <option value="hero_ex" selected>🌟 초월+영웅전용 풀강 4세트</option>
               </select>
             </label>
             <label class="flex flex-col gap-1">
@@ -614,30 +610,17 @@
       <!-- ================================================================= -->
       <section id="tabMaster" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-5 panel-glass border border-slate-700/80 rounded-2xl p-4 flex flex-col gap-3">
-          <h2 class="text-sm font-black text-rose-300">🔐 보안 · 패스코드 · 서명 키 설정</h2>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            정적 웹 환경 특성상 기본 서명 키는 게임 본체(<code class="text-slate-200">random_character_defense.html</code>)와 일치해야 즉시 검증됩니다.
-            보안을 높이려면 아래 서명 키를 변경하고, 생성된 코드를 본체 파일에도 함께 반영해 배포하세요.
-          </p>
+          <h2 class="text-sm font-black text-rose-300">🔐 운영자 인증 보안 · 접근 정책</h2>
+          <div id="securityModeSummary" class="p-3 rounded-xl bg-slate-950/85 border border-emerald-500/35 text-[11px] text-slate-300 leading-relaxed">
+            배포 환경에서는 <strong class="text-emerald-300">Firebase Authentication + Firestore <code class="text-amber-200">admins/{uid}</code></strong> 권한 검증만 허용되며 오프라인 기본 패스코드 및 초기화 게이트가 비활성화됩니다.
+          </div>
 
-          <label class="flex flex-col gap-1">
-            <span class="text-[11px] font-bold text-slate-300">새 운영자 패스코드 변경</span>
+          <div id="localPassChangeBox" class="flex flex-col gap-1 pt-1">
+            <span class="text-[11px] font-bold text-slate-300">로컬 개발 환경 전용 패스코드 변경 (<code class="text-[10px]">localhost / file://</code>)</span>
             <div class="flex gap-1.5">
-              <input id="txtNewAdminPass" type="password" placeholder="새 패스코드 (4자 이상)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              <input id="txtNewAdminPass" type="password" placeholder="새 로컬 패스코드 (4자 이상)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
               <button id="btnSaveAdminPass" type="button" class="btn-press px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white">변경</button>
             </div>
-          </label>
-
-          <label class="flex flex-col gap-1 pt-2 border-t border-slate-800">
-            <span class="text-[11px] font-bold text-amber-300">쿠폰 서명 비밀키 (<code class="text-[10px]">COUPON_SIGN_SECRET</code>)</span>
-            <div class="flex gap-1.5">
-              <input id="txtSignSecret" type="text" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-amber-200" />
-              <button id="btnSaveSignSecret" type="button" class="btn-press px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-black text-slate-950">저장</button>
-              <button id="btnResetSignSecret" type="button" class="btn-press px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">기본값</button>
-            </div>
-          </label>
-          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300">
-            본체 반영용 상수: <span id="lblSecretSnippet" class="text-emerald-300 select-all"></span>
           </div>
 
           <!-- Firebase Config Setup Helper -->
@@ -661,11 +644,11 @@
 
         <div class="lg:col-span-7 panel-glass border border-slate-700/80 rounded-2xl p-4 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-black text-slate-200">📚 마스터 데이터 조회 (유닛 34종 · 장비 65종)</h2>
+            <h2 class="text-sm font-black text-slate-200">📚 마스터 데이터 조회 (유닛 38종 · 장비 74종)</h2>
             <div class="flex gap-1.5">
-              <button id="btnMasterUnits" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-black">유닛 (34)</button>
-              <button id="btnMasterItems" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">장비 (65)</button>
-              <input id="txtMasterSearch" type="text" placeholder="이름·ID 검색..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white w-36" />
+              <button id="btnMasterUnits" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-black">유닛 (38)</button>
+              <button id="btnMasterItems" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">장비 (74)</button>
+              <input id="txtMasterSearch" type="text" placeholder="이름·ID·전용영웅 검색..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white w-40" />
             </div>
           </div>
           <div id="masterDataList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[460px] overflow-y-auto pr-1"></div>
@@ -682,8 +665,18 @@
       const ADMIN_SESSION_KEY = 'rcd_admin_session_v1';
       const ADMIN_COUPON_HISTORY_KEY = 'rcd_admin_coupons_v1';
       const ADMIN_COUPON_TABLE_KEY = 'rcd_admin_coupon_table_v1';
-      const DEFAULT_PASS = 'rcd-admin-2026';
-      const DEFAULT_SIGN_SECRET = 'RCD_ADMIN_SIG_2026_V1';
+
+      function isLocalDevHost() {
+        return location.protocol === 'file:'
+          || location.hostname === 'localhost'
+          || location.hostname === '127.0.0.1'
+          || location.hostname === '[::1]';
+      }
+
+      function isRemoteFirebaseEnforced() {
+        const configured = (typeof window.RCD_IS_FIREBASE_READY === 'function') && window.RCD_IS_FIREBASE_READY();
+        return configured && !isLocalDevHost();
+      }
 
       // =====================================================================
       // PURE-JS SHA-256 & BASE64URL (Matches random_character_defense.html)
@@ -782,48 +775,67 @@
         ],
         [
           { name: '숲의 정찰자', role: '초고속 원거리 연사', dmg: 42, cd: 0.45, range: 220, splash: 0, slow: 0, skill: '질풍 연사 (관통 화살)' },
-          { name: '맹독 도적', role: '근접 방어무시 중독', dmg: 56, cd: 0.52, range: 145, splash: 0, slow: 0.15, skill: '치명적 맹독 (지속 피해)' },
-          { name: '바람 술사', role: '광역 바람 회오리', dmg: 48, cd: 0.75, range: 205, splash: 55, slow: 0.20, skill: '돌풍 회오리 (광역 둔화)' }
+          { name: '맹독 도적', role: '근접 방어무시 중독', dmg: 54, cd: 0.52, range: 145, splash: 0, slow: 0.15, skill: '치명적 맹독 (방어관통 50%)' },
+          { name: '바람 술사', role: '광역 바람 회오리', dmg: 54, cd: 0.72, range: 205, splash: 55, slow: 0.20, skill: '돌풍 회오리 (광역 둔화)' }
         ],
         [
-          { name: '빙결 마법사', role: '광역 빙결 슬로우(CC)', dmg: 85, cd: 0.80, range: 225, splash: 75, slow: 0.45, skill: '프로스트 노바 (광역 빙결)' },
-          { name: '파도 창술사', role: '중거리 물결 강타', dmg: 115, cd: 0.62, range: 175, splash: 45, slow: 0.15, skill: '해일 찌르기 (직선 폭발)' },
-          { name: '마도 포병', role: '장거리 마력 포격', dmg: 130, cd: 0.90, range: 260, splash: 80, slow: 0, skill: '마도 포격 (대형 스플래시)' },
-          { name: '서리 궁수', role: '원거리 빙결 화살 [신규]', dmg: 105, cd: 0.55, range: 250, splash: 40, slow: 0.35, skill: '절대영도 화살 (빙결 관통)' },
-          { name: '청옥 성기사', role: '근접 룬 충격파 [신규]', dmg: 125, cd: 0.68, range: 165, splash: 65, slow: 0.20, skill: '사파이어 심판 (성광 폭발)' },
-          { name: '영혼 인도자', role: '유도 영혼 마법탄 [신규]', dmg: 110, cd: 0.60, range: 240, splash: 55, slow: 0.25, skill: '원혼의 속박 (광역 영혼불)' },
-          { name: '폭풍 검사', role: '근접 연쇄 검기 [신규]', dmg: 120, cd: 0.50, range: 180, splash: 45, slow: 0, skill: '질풍참 (초고속 검기)' }
+          { name: '빙결 마법사', role: '광역 빙결 슬로우(CC)', dmg: 112, cd: 0.76, range: 225, splash: 75, slow: 0.45, skill: '프로스트 노바 (광역 빙결)' },
+          { name: '파도 창술사', role: '중거리 물결 강타', dmg: 132, cd: 0.62, range: 175, splash: 45, slow: 0.15, skill: '해일 찌르기 (직선 폭발)' },
+          { name: '마도 포병', role: '장거리 마력 포격', dmg: 170, cd: 0.88, range: 260, splash: 80, slow: 0, skill: '마도 포격 (대형 스플래시)' },
+          { name: '서리 궁수', role: '원거리 빙결 화살 [신규]', dmg: 118, cd: 0.55, range: 250, splash: 40, slow: 0.35, skill: '절대영도 화살 (빙결 관통)' },
+          { name: '청옥 성기사', role: '근접 룬 충격파 [신규]', dmg: 145, cd: 0.68, range: 165, splash: 65, slow: 0.20, skill: '사파이어 심판 (성광 폭발)' },
+          { name: '영혼 인도자', role: '유도 영혼 마법탄 [신규]', dmg: 130, cd: 0.60, range: 240, splash: 55, slow: 0.25, skill: '원혼의 속박 (광역 영혼불)' },
+          { name: '폭풍 검사', role: '근접 연쇄 검기 [신규]', dmg: 125, cd: 0.50, range: 180, splash: 45, slow: 0, skill: '질풍참 (초고속 검기)' }
         ],
         [
-          { name: '공허의 쌍검 기사', role: '고속 연쇄 번개 베기', dmg: 235, cd: 0.50, range: 180, splash: 65, slow: 0, skill: '뇌전 일섬 (광역 번개)' },
-          { name: '뇌전 저격수', role: '초장거리 보스 저격', dmg: 340, cd: 0.78, range: 330, splash: 40, slow: 0, skill: '차원 관통탄 (보스 추가피해)' },
-          { name: '공허 대마법사', role: '중력장 광역 폭격', dmg: 270, cd: 0.72, range: 245, splash: 95, slow: 0.35, skill: '중력 붕괴 (블랙홀 폭발)' },
-          { name: '그림자 처형자', role: '단일 암살 폭딜 [신규]', dmg: 365, cd: 0.48, range: 170, splash: 35, slow: 0, skill: '암영 단두대 (치명타 처형)' },
-          { name: '암흑 대검기사', role: '대검 광역 강타 [신규]', dmg: 310, cd: 0.65, range: 190, splash: 90, slow: 0.20, skill: '흑염 대지참 (광역 암흑파)' },
-          { name: '영혼 수확자', role: '사슬 수확 & 둔화 [신규]', dmg: 285, cd: 0.58, range: 220, splash: 80, slow: 0.40, skill: '사신의 낫질 (영혼 착취)' }
+          { name: '공허의 쌍검 기사', role: '고속 연쇄 번개 베기', dmg: 255, cd: 0.50, range: 180, splash: 65, slow: 0, skill: '뇌전 일섬 (광역 번개)' },
+          { name: '뇌전 저격수', role: '초장거리 보스 저격', dmg: 355, cd: 0.76, range: 330, splash: 40, slow: 0, skill: '차원 관통탄 (보스 +35%)' },
+          { name: '공허 대마법사', role: '중력장 광역 폭격', dmg: 315, cd: 0.70, range: 245, splash: 95, slow: 0.35, skill: '중력 붕괴 (블랙홀 폭발)' },
+          { name: '그림자 처형자', role: '단일 암살 폭딜 [신규]', dmg: 325, cd: 0.48, range: 170, splash: 35, slow: 0, skill: '암영 단두대 (치명타 처형)' },
+          { name: '암흑 대검기사', role: '대검 광역 강타 [신규]', dmg: 330, cd: 0.65, range: 190, splash: 90, slow: 0.20, skill: '흑염 대지참 (광역 암흑파)' },
+          { name: '영혼 수확자', role: '사슬 수확 & 둔화 [신규]', dmg: 300, cd: 0.58, range: 220, splash: 80, slow: 0.40, skill: '사신의 낫질 (영혼 착취)' }
         ],
         [
-          { name: '태양 용기사', role: '보스 극딜 & 화염 참격', dmg: 560, cd: 0.55, range: 210, splash: 85, slow: 0, skill: '태양룡의 일격 (초고열 검기)' },
-          { name: '불사조 대마도사', role: '초광역 화염 메테오', dmg: 620, cd: 0.75, range: 270, splash: 125, slow: 0.25, skill: '피닉스 메테오 (화염 폭격)' },
-          { name: '황금의 발키리', role: '신성 창격 & 방어파괴', dmg: 530, cd: 0.50, range: 235, splash: 75, slow: 0.30, skill: '천상의 성창 (신성 섬광)' },
-          { name: '천둥 제왕', role: '광역 뇌전 폭격 [신규]', dmg: 610, cd: 0.58, range: 260, splash: 115, slow: 0.30, skill: '천벌의 뇌우 (번개 폭풍)' },
-          { name: '태양 궁수', role: '초장거리 태양 레이저 [신규]', dmg: 680, cd: 0.52, range: 350, splash: 60, slow: 0, skill: '솔라 레이 (초장거리 관통광)' },
-          { name: '사막의 여제', role: '광역 화염 모래폭풍 [신규]', dmg: 590, cd: 0.62, range: 255, splash: 130, slow: 0.40, skill: '태양의 모래폭풍 (광역 열파)' }
+          { name: '태양 용기사', role: '보스 극딜 & 화염 참격', dmg: 680, cd: 0.55, range: 210, splash: 85, slow: 0, skill: '태양룡의 일격 (초고열 검기)' },
+          { name: '불사조 대마도사', role: '초광역 화염 메테오', dmg: 790, cd: 0.72, range: 270, splash: 125, slow: 0.25, skill: '피닉스 메테오 (화염 폭격)' },
+          { name: '황금의 발키리', role: '신성 창격 & 방어파괴', dmg: 640, cd: 0.50, range: 235, splash: 75, slow: 0.30, skill: '천상의 성창 (신성 섬광)' },
+          { name: '천둥 제왕', role: '광역 뇌전 폭격 [신규]', dmg: 740, cd: 0.58, range: 260, splash: 115, slow: 0.30, skill: '천벌의 뇌우 (번개 폭풍)' },
+          { name: '태양 궁수', role: '초장거리 태양 레이저 [신규]', dmg: 760, cd: 0.52, range: 350, splash: 60, slow: 0, skill: '솔라 레이 (초장거리 관통광)' },
+          { name: '사막의 여제', role: '광역 화염 모래폭풍 [신규]', dmg: 720, cd: 0.62, range: 255, splash: 130, slow: 0.40, skill: '태양의 모래폭풍 (광역 열파)' }
         ],
         [
-          { name: '성좌의 대천사', role: '전장 성좌 심판 (신화)', dmg: 1400, cd: 0.48, range: 350, splash: 150, slow: 0.40, skill: '천상 성좌 심판 (초광역 성광)' },
-          { name: '차원의 사신', role: '시공간 절단 처형 (신화)', dmg: 1650, cd: 0.52, range: 310, splash: 120, slow: 0.35, skill: '시공간 절단 (체력비례 극딜)' },
-          { name: '창세의 용신', role: '은하 브레스 폭격 (신화)', dmg: 1520, cd: 0.50, range: 340, splash: 165, slow: 0.45, skill: '성운 용언 브레스 (전역 초토화)' },
-          { name: '무한의 성좌술사', role: '전장 시간왜곡 & 운석 (신화) [신규]', dmg: 1580, cd: 0.46, range: 360, splash: 160, slow: 0.50, skill: '아스트랄 메테오 (시공간 운석우)' },
-          { name: '심판의 오메가 군주', role: '최종 연쇄 참격 & 심판 (신화) [신규]', dmg: 1750, cd: 0.45, range: 330, splash: 155, slow: 0.40, skill: '오메가 라그나로크 (종언의 일격)' },
-          { name: '사막의 영혼황제', role: '사막 열파 & 영혼 수확 (신화) [신규]', dmg: 1680, cd: 0.47, range: 350, splash: 165, slow: 0.48, skill: '황금 영혼폭풍 (열파 & 영혼 착취)' }
+          { name: '성좌의 대천사', role: '전장 성좌 심판 (신화)', dmg: 1560, cd: 0.48, range: 350, splash: 150, slow: 0.40, skill: '천상 성좌 심판 (초광역 성광)' },
+          { name: '차원의 사신', role: '시공간 절단 처형 (신화)', dmg: 1680, cd: 0.52, range: 310, splash: 120, slow: 0.35, skill: '시공간 절단 (체력비례 추가피해)' },
+          { name: '창세의 용신', role: '은하 브레스 폭격 (신화)', dmg: 1620, cd: 0.50, range: 340, splash: 165, slow: 0.45, skill: '성운 용언 브레스 (전역 초토화)' },
+          { name: '무한의 성좌술사', role: '전장 시간왜곡 & 운석 (신화) [신규]', dmg: 1600, cd: 0.46, range: 360, splash: 160, slow: 0.50, skill: '아스트랄 메테오 (시공간 운석우)' },
+          { name: '심판의 오메가 군주', role: '최종 연쇄 참격 & 심판 (신화) [신규]', dmg: 1720, cd: 0.46, range: 330, splash: 155, slow: 0.40, skill: '오메가 라그나로크 (종언의 일격)' },
+          { name: '사막의 영혼황제', role: '사막 열파 & 영혼 수확 (신화) [신규]', dmg: 1640, cd: 0.48, range: 340, splash: 155, slow: 0.42, skill: '황금 영혼폭풍 (열파 & 영혼 착취)' }
         ],
         [
-          { name: '별빛 창세의 초월신', role: '전역 성좌 개벽 (초월)', dmg: 3800, cd: 0.42, range: 390, splash: 195, slow: 0.50, skill: '코스믹 제네시스 (초광역 성광)' },
-          { name: '무한 종언의 시공패왕', role: '차원 붕괴 극딜 (초월)', dmg: 4400, cd: 0.40, range: 365, splash: 175, slow: 0.45, skill: '시공 붕괴참 (차원 처형)' },
-          { name: '영겁 시공의 오메가 절대자', role: '절대 시공 지배 (초월)', dmg: 4100, cd: 0.38, range: 400, splash: 210, slow: 0.55, skill: '이터니티 아포칼립스 (전역 심판)' }
+          { name: '별빛 창세의 초월신', role: '전역 성좌 개벽 (초월)', dmg: 4200, cd: 0.42, range: 390, splash: 195, slow: 0.50, skill: '코스믹 제네시스 (초광역 성광)' },
+          { name: '무한 종언의 시공패왕', role: '차원 붕괴 극딜 (초월)', dmg: 4500, cd: 0.40, range: 370, splash: 180, slow: 0.45, skill: '시공 붕괴참 (차원 처형)' },
+          { name: '영겁 시공의 오메가 절대자', role: '절대 시공 지배 (초월)', dmg: 4100, cd: 0.40, range: 395, splash: 205, slow: 0.50, skill: '이터니티 아포칼립스 (전역 심판)' }
         ]
       ];
+
+      const UNIT_MECH_OVERRIDES = {
+        '0_0': { shred: 0.18 }, '0_1': { goldBonus: 3 }, '0_2': { auraAtk: 10, auraAspd: 8 },
+        '0_3': { shred: 0.20 }, '0_4': { shred: 0.25 }, '0_5': { goldBonus: 3 }, '0_6': { stun: 0.55 },
+        '1_0': { goldBonus: 6 }, '1_1': { shred: 0.25, defIgnore: 0.50 }, '1_2': { auraAtk: 15, auraAspd: 11 },
+        '2_0': { stun: 0.85, auraAtk: 18, auraAspd: 12, isFrost: true }, '2_1': { shred: 0.35, isFrost: true },
+        '2_2': { stun: 0.85 }, '2_3': { stun: 0.75, goldBonus: 9, isFrost: true }, '2_4': { stun: 0.90 },
+        '2_5': { auraAtk: 20, auraAspd: 14, isFrost: true }, '2_6': { shred: 0.30 },
+        '3_0': { shred: 0.42 }, '3_1': { stun: 0.95, bossBonus: 0.35 }, '3_2': { stun: 1.00, auraAtk: 25, auraAspd: 17, isFrost: true },
+        '3_3': { shred: 0.42, goldBonus: 12 }, '3_4': { shred: 0.44 }, '3_5': { shred: 0.40, isFrost: true },
+        '4_0': { auraAtk: 30, auraAspd: 20, bossBonus: 0.20 }, '4_1': { auraAtk: 28, auraAspd: 18 },
+        '4_2': { shred: 0.48, auraAtk: 26, auraAspd: 18 }, '4_3': { stun: 1.15 },
+        '4_4': { goldBonus: 15, bossBonus: 0.25 }, '4_5': { shred: 0.46, goldBonus: 15 },
+        '5_0': { auraAtk: 36, auraAspd: 24, isFrost: true }, '5_1': { shred: 0.55, hpPctDmg: 0.015 },
+        '5_2': { auraAtk: 35, auraAspd: 23, isFrost: true }, '5_3': { stun: 1.35, isFrost: true },
+        '5_4': { stun: 1.30, bossBonus: 0.25 }, '5_5': { shred: 0.52, goldBonus: 20 },
+        '6_0': { auraAtk: 42, auraAspd: 28, isFrost: true }, '6_1': { shred: 0.60, hpPctDmg: 0.020 },
+        '6_2': { shred: 0.48, stun: 1.45, isFrost: true }
+      };
 
       const MAPS_META = [
         { key: 'meadow',    worldNum: 1,  title: '초원 왕국 성곽',   mbName: '오크 대장군',            bbName: '고대 숲의 킹 트롤' },
@@ -903,8 +915,54 @@
         { id: 'tr_g_r1', name: '심연 마왕의 혈옥 반지', slot: 'ring', tier: 6, statType: 'critPct', baseVal: 78, costGold: 0, costGems: 320, gachaOnly: true, extraStat: 'splashPct', extraVal: 45 },
         { id: 'tr_g_r2', name: '태양신의 불멸 가락지', slot: 'ring', tier: 6, statType: 'critPct', baseVal: 75, costGold: 0, costGems: 320, gachaOnly: true, extraStat: 'aspdPct', extraVal: 26 },
         { id: 'tr_g_l1', name: '고대 용왕의 황금 성배', slot: 'relic', tier: 6, statType: 'startGold', baseVal: 340, costGold: 0, costGems: 315, gachaOnly: true, extraStat: 'goldKillPct', extraVal: 48 },
-        { id: 'tr_g_l2', name: '별빛 예언자의 시간 모래시계', slot: 'relic', tier: 6, statType: 'startGold', baseVal: 325, costGold: 0, costGems: 315, gachaOnly: true, extraStat: 'slowPct', extraVal: 38 }
+        { id: 'tr_g_l2', name: '별빛 예언자의 시간 모래시계', slot: 'relic', tier: 6, statType: 'startGold', baseVal: 325, costGold: 0, costGems: 315, gachaOnly: true, extraStat: 'slowPct', extraVal: 38 },
+        // 뽑기 전용 신화(Tier 5) 영웅 전용 아이템 6종
+        { id: 'ex_m0_a', name: '대천사의 성좌 대익갑', slot: 'armor', tier: 5, statType: 'aspdPct', baseVal: 38, costGold: 0, costGems: 260, gachaOnly: true, exclusiveGachaOnly: true, onlyGroup: 'group_mythic', extraStat: 'auraBoostPct', extraVal: 36, heroExclusive: { tier: 5, sub: 0, atkPct: 30, auraBoostPct: 35, critPct: 30 } },
+        { id: 'ex_m1_w', name: '사신의 시공간 단두낫', slot: 'weapon', tier: 5, statType: 'atkPct', baseVal: 122, costGold: 0, costGems: 265, gachaOnly: true, exclusiveGachaOnly: true, onlyGroup: 'group_mythic', extraStat: 'bossDmgPct', extraVal: 38, heroExclusive: { tier: 5, sub: 1, atkPct: 35, defIgnorePct: 25, hpPctDmgBonus: 0.008 } },
+        { id: 'ex_m2_r', name: '용신의 성운 역린 반지', slot: 'ring', tier: 5, statType: 'critPct', baseVal: 64, costGold: 0, costGems: 265, gachaOnly: true, exclusiveGachaOnly: true, onlyGroup: 'group_mythic', extraStat: 'splashPct', extraVal: 34, heroExclusive: { tier: 5, sub: 2, atkPct: 30, critPct: 45, splashPct: 25 } },
+        { id: 'ex_m3_l', name: '성좌술사의 아스트랄 천구의', slot: 'relic', tier: 5, statType: 'startGold', baseVal: 280, costGold: 0, costGems: 260, gachaOnly: true, exclusiveGachaOnly: true, onlyGroup: 'group_mythic', extraStat: 'slowPct', extraVal: 34, heroExclusive: { tier: 5, sub: 3, aspdPct: 28, critPct: 40, skillCycle: 4 } },
+        { id: 'ex_m4_w', name: '오메가 군주의 종언 대검', slot: 'weapon', tier: 5, statType: 'atkPct', baseVal: 124, costGold: 0, costGems: 270, gachaOnly: true, exclusiveGachaOnly: true, onlyGroup: 'group_mythic', extraStat: 'mythicDmgPct', extraVal: 34, heroExclusive: { tier: 5, sub: 4, atkPct: 30, bossDmgPct: 45, defIgnorePct: 20 } },
+        { id: 'ex_m5_l', name: '영혼황제의 황금 앙크 성물', slot: 'relic', tier: 5, statType: 'startGold', baseVal: 290, costGold: 0, costGems: 260, gachaOnly: true, exclusiveGachaOnly: true, onlyGroup: 'group_mythic', extraStat: 'goldKillPct', extraVal: 40, heroExclusive: { tier: 5, sub: 5, atkPct: 35, goldKillPct: 35, skillGoldPct: 50 } },
+        // 뽑기 전용 초월(Tier 6) 영웅 전용 아이템 3종
+        { id: 'ex_t0_w', name: '초월신의 코스믹 창세검', slot: 'weapon', tier: 6, statType: 'atkPct', baseVal: 156, costGold: 0, costGems: 380, gachaOnly: true, exclusiveGachaOnly: true, onlyGroup: 'group_mythic', extraStat: 'mythicDmgPct', extraVal: 46, heroExclusive: { tier: 6, sub: 0, atkPct: 45, critPct: 55, auraBoostPct: 40 } },
+        { id: 'ex_t1_r', name: '시공패왕의 붕괴 차원륜', slot: 'ring', tier: 6, statType: 'critPct', baseVal: 84, costGold: 0, costGems: 380, gachaOnly: true, exclusiveGachaOnly: true, onlyGroup: 'group_mythic', extraStat: 'bossDmgPct', extraVal: 48, heroExclusive: { tier: 6, sub: 1, atkPct: 45, defIgnorePct: 30, hpPctDmgBonus: 0.012 } },
+        { id: 'ex_t2_a', name: '오메가 절대자의 영겁 성의', slot: 'armor', tier: 6, statType: 'aspdPct', baseVal: 48, costGold: 0, costGems: 380, gachaOnly: true, exclusiveGachaOnly: true, onlyGroup: 'group_mythic', extraStat: 'splashPct', extraVal: 46, heroExclusive: { tier: 6, sub: 2, atkPct: 40, aspdPct: 30, skillCycle: 4 } }
       ];
+
+      const EQUIP_GROUP_LABELS = {
+        group_basic: '🟢 일반~레어 프리셋',
+        group_hero: '🟣 영웅~전설 프리셋',
+        group_mythic: '🌟 신화~초월 프리셋'
+      };
+
+      function getItemHeroExclusiveInfo(it) {
+        if (!it) return null;
+        const tpl = SHOP_CATALOG.find(x => x.id === it.id);
+        const he = (tpl && tpl.heroExclusive) || it.heroExclusive || null;
+        if (!he || typeof he.tier !== 'number' || typeof he.sub !== 'number') return null;
+        const u = UNIT_DB[he.tier] && UNIT_DB[he.tier][he.sub];
+        return Object.assign({}, he, { heroName: u ? u.name : '전용 영웅' });
+      }
+
+      function formatHeroExclusiveShort(it, extraLv = 0) {
+        const he = getItemHeroExclusiveInfo(it);
+        if (!he) return '';
+        const mult = 1 + Math.max(0, Math.min(5, Number(extraLv) || 0)) * 0.10;
+        const sc = (v) => (v > 0 ? Math.round(v * mult) : 0);
+        const parts = [];
+        if (he.atkPct) parts.push(`공+${sc(he.atkPct)}%`);
+        if (he.aspdPct) parts.push(`속+${sc(he.aspdPct)}%`);
+        if (he.critPct) parts.push(`스킬+${sc(he.critPct)}%`);
+        if (he.bossDmgPct) parts.push(`보스+${sc(he.bossDmgPct)}%`);
+        if (he.auraBoostPct) parts.push(`오라+${sc(he.auraBoostPct)}%`);
+        if (he.splashPct) parts.push(`범위+${sc(he.splashPct)}%`);
+        if (he.defIgnorePct) parts.push(`방관+${Math.min(45, sc(he.defIgnorePct))}%`);
+        if (he.hpPctDmgBonus) parts.push(`체비+${(he.hpPctDmgBonus * mult * 100).toFixed(1)}%`);
+        if (he.goldKillPct) parts.push(`처치골드+${sc(he.goldKillPct)}%`);
+        if (he.skillGoldPct) parts.push(`스킬골드+${sc(he.skillGoldPct)}%`);
+        if (he.skillCycle) parts.push(`${he.skillCycle}타스킬`);
+        return `[${he.heroName} 전용] ${parts.join(' · ')}`;
+      }
 
       const TALENT_DEFS = [
         { key: 'startGoldLv', title: '💰 풍요의 서약', unit: 'G', perLv: 40, maxLv: 20 },
@@ -915,9 +973,9 @@
       ];
 
       const DIFFICULTY_MODES = {
-        normal:    { key: 'normal',    label: '노멀',       badge: '🟢 노멀',       hpMult: 3.5,  defMult: 1.35, rewardMult: 1.35 },
-        hard:      { key: 'hard',      label: '하드',       badge: '🔥 하드',       hpMult: 12.0, defMult: 1.80, rewardMult: 2.20 },
-        nightmare: { key: 'nightmare', label: '나이트메어', badge: '💀 나이트메어', hpMult: 40.0, defMult: 2.40, rewardMult: 3.50 }
+        normal:    { key: 'normal',    label: '노멀',       badge: '🟢 노멀',       hpMult: 2.0,     defMult: 1.00, stepBase: 1.074, defBase: 1.018, rewardMult: 1.00, econBase: 1.0,   econStep: 1.036, idxOffset: 0,   bossGemBonus: 0, gemBase: 8,  gemStep: 0.28, shBase: 6,  shStep: 0.30 },
+        hard:      { key: 'hard',      label: '하드',       badge: '🔥 하드',       hpMult: 4200.0,  defMult: 7.80, stepBase: 1.020, defBase: 1.005, rewardMult: 2.30, econBase: 38.0,  econStep: 1.014, idxOffset: 100, bossGemBonus: 1, gemBase: 40, gemStep: 0.35, shBase: 40, shStep: 0.35 },
+        nightmare: { key: 'nightmare', label: '나이트메어', badge: '💀 나이트메어', hpMult: 50000.0, defMult: 17.0, stepBase: 1.014, defBase: 1.003, rewardMult: 4.20, econBase: 165.0, econStep: 1.011, idxOffset: 200, bossGemBonus: 2, gemBase: 82, gemStep: 0.45, shBase: 82, shStep: 0.45 }
       };
 
       // =====================================================================
@@ -928,22 +986,45 @@
           const raw = localStorage.getItem(ADMIN_AUTH_KEY);
           if (raw) {
             const obj = JSON.parse(raw);
-            if (obj && obj.passHash) {
-              return {
-                passHash: obj.passHash,
-                signSecret: obj.signSecret || DEFAULT_SIGN_SECRET
-              };
+            if (obj && typeof obj.passHash === 'string' && obj.passHash.length === 64) {
+              return { passHash: obj.passHash };
             }
           }
         } catch (_) {}
-        return {
-          passHash: sha256Hex(DEFAULT_PASS),
-          signSecret: DEFAULT_SIGN_SECRET
-        };
+        return { passHash: '' };
       }
 
       function saveAdminAuth(auth) {
-        try { localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify(auth)); } catch (_) {}
+        try { localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify({ passHash: auth.passHash || '' })); } catch (_) {}
+      }
+
+      function syncLoginGatePolicyUI() {
+        const remoteLocked = isRemoteFirebaseEnforced();
+        const offSec = document.getElementById('offlineLoginSection');
+        const subHint = document.getElementById('lblLoginSubHint');
+        const envTag = document.getElementById('lblSecurityEnvTag');
+        const promptEl = document.getElementById('lblLocalPassPrompt');
+        const submitBtn = document.getElementById('btnLocalPassSubmit');
+        const auth = getAdminAuth();
+
+        if (offSec) offSec.classList.toggle('hidden', remoteLocked);
+        if (envTag) {
+          envTag.textContent = remoteLocked ? '🔒 원격 배포 · Firebase Admin 전용' : '🛠️ 로컬 개발 환경';
+          envTag.className = remoteLocked ? 'text-[10px] font-bold text-emerald-400' : 'text-[10px] font-bold text-amber-300';
+        }
+        if (subHint) {
+          subHint.innerHTML = remoteLocked
+            ? '원격 배포 도메인 보안 정책에 따라 <strong class="text-emerald-300">Firebase 운영자 계정(<code class="px-1 py-0.5 rounded bg-slate-800 text-amber-200">admins/{uid}</code>)</strong> 로그인만 허용됩니다.'
+            : (auth.passHash
+              ? '로컬 개발 모드입니다. 등록한 로컬 패스코드 또는 Firebase 운영자 계정으로 로그인하세요.'
+              : '로컬 개발 최초 실행입니다. 아래 입력창에 4자 이상의 새 로컬 패스코드를 입력하면 등록됩니다.');
+        }
+        if (promptEl) {
+          promptEl.textContent = auth.passHash ? '로컬 개발 패스코드' : '초기 로컬 패스코드 등록 (4자 이상)';
+        }
+        if (submitBtn) {
+          submitBtn.textContent = auth.passHash ? '로컬 관리 콘솔 잠금 해제' : '로컬 패스코드 등록 및 잠금 해제';
+        }
       }
 
       function showToast(msg) {
@@ -996,29 +1077,45 @@
 
       document.getElementById('loginForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const pass = document.getElementById('txtAdminPass').value;
+        if (isRemoteFirebaseEnforced()) {
+          showToast('🔒 배포 서버에서는 Firebase 운영자 이메일 로그인만 허용됩니다.');
+          return;
+        }
+        const pass = (document.getElementById('txtAdminPass').value || '').trim();
+        const errEl = document.getElementById('lblLoginError');
         const auth = getAdminAuth();
+        if (!auth.passHash) {
+          if (pass.length < 4) {
+            errEl.textContent = '❌ 초기 로컬 패스코드는 4자 이상으로 설정하세요.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          auth.passHash = sha256Hex(pass);
+          saveAdminAuth(auth);
+          sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+          errEl.classList.add('hidden');
+          document.getElementById('txtAdminPass').value = '';
+          syncLoginGatePolicyUI();
+          unlockAdminUI();
+          showToast('🔐 로컬 개발용 운영자 패스코드가 설정되었습니다.');
+          return;
+        }
         if (sha256Hex(pass) === auth.passHash) {
           sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-          document.getElementById('lblLoginError').classList.add('hidden');
+          errEl.classList.add('hidden');
           document.getElementById('txtAdminPass').value = '';
           unlockAdminUI();
         } else {
-          document.getElementById('lblLoginError').classList.remove('hidden');
+          errEl.textContent = '❌ 패스코드가 올바르지 않습니다.';
+          errEl.classList.remove('hidden');
         }
-      });
-
-      document.getElementById('btnResetAdminPass').addEventListener('click', () => {
-        const auth = getAdminAuth();
-        auth.passHash = sha256Hex(DEFAULT_PASS);
-        saveAdminAuth(auth);
-        showToast(`기본 패스코드(${DEFAULT_PASS})로 복원되었습니다.`);
       });
 
       document.getElementById('btnLockAdmin').addEventListener('click', () => {
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
         document.getElementById('adminApp').classList.add('hidden');
         document.getElementById('loginGate').classList.remove('hidden');
+        syncLoginGatePolicyUI();
       });
 
       // Tab Switching
@@ -1078,11 +1175,13 @@
           const items = SHOP_CATALOG.filter(it => it.tier === t);
           if (!items.length) continue;
           const grp = document.createElement('optgroup');
-          grp.label = `[${TIER_META[t].name}] 등급`;
+          grp.label = `[${TIER_META[t].name}] 등급 (${items.length}종)`;
           items.forEach(it => {
             const opt = document.createElement('option');
             opt.value = it.id;
-            opt.textContent = `[${TIER_META[t].name}] ${it.name} (${it.slot})`;
+            const he = getItemHeroExclusiveInfo(it);
+            const exTag = he ? ` 🌟전용:${he.heroName}` : (it.gachaOnly ? ' 🎲뽑기전용' : '');
+            opt.textContent = `[${TIER_META[t].name}${exTag}] ${it.name} (${it.slot})`;
             grp.appendChild(opt);
           });
           selectEl.appendChild(grp);
@@ -1095,6 +1194,8 @@
       function getCouponFormData() {
         return {
           couponId: (document.getElementById('cpnId').value || '').trim().toUpperCase(),
+          label: (document.getElementById('cpnLabel')?.value || '').trim(),
+          maxUses: Math.max(0, Math.floor(Number(document.getElementById('cpnMaxUses')?.value) || 0)),
           gold: Math.max(0, Math.floor(Number(document.getElementById('cpnGold').value) || 0)),
           gems: Math.max(0, Math.floor(Number(document.getElementById('cpnGems').value) || 0)),
           shards: Math.max(0, Math.floor(Number(document.getElementById('cpnShards').value) || 0)),
@@ -1108,56 +1209,34 @@
         };
       }
 
-      function buildSignedCouponCode(data) {
-        const auth = getAdminAuth();
-        const payload = { c: data.couponId };
-        if (data.gold > 0) payload.g = data.gold;
-        if (data.gems > 0) payload.d = data.gems;
-        if (data.shards > 0) payload.s = data.shards;
-        if (data.goldPotion > 0) payload.gp = data.goldPotion;
-        if (data.shockScroll > 0) payload.ss = data.shockScroll;
-        if (data.bossBane > 0) payload.bb = data.bossBane;
-        if (data.itemId) {
-          payload.it = data.itemId;
-          if (data.itemLv > 0) payload.lv = data.itemLv;
-          if (data.itemEx > 0) payload.ex = data.itemEx;
+      function updateCouponPreviewBox() {
+        const d = getCouponFormData();
+        const sum = formatCouponSummaryText(d);
+        const inp = document.getElementById('txtIssuedCoupon');
+        const prev = document.getElementById('lblCouponPreviewSummary');
+        if (inp && d.couponId) inp.value = d.couponId;
+        if (prev) {
+          const quota = d.maxUses > 0 ? `선착순 ${d.maxUses}명` : '인원 무제한';
+          const exp = d.expiresAt || '무기한';
+          prev.textContent = sum
+            ? `[${d.label || d.couponId || '이벤트 쿠폰'}] 보상: ${sum} · ${quota} · 만료: ${exp}`
+            : '최소 1개 이상의 보상을 입력하세요.';
         }
-        if (data.expiresAt) payload.exp = data.expiresAt;
-        const b64 = encodeB64UrlUtf8(JSON.stringify(payload));
-        const sig = sha256Hex(`${auth.signSecret}|${b64}`).slice(0, 10).toUpperCase();
-        return `RCD1-${b64}-${sig}`;
       }
 
-      function verifySignedCouponAdmin(rawCode) {
-        const auth = getAdminAuth();
-        const raw = (rawCode || '').trim();
-        if (!raw.startsWith('RCD1-')) return { ok: false, msg: 'RCD1- 으로 시작하는 서명 쿠폰이 아닙니다.' };
-        const firstDash = raw.indexOf('-');
-        const lastDash = raw.lastIndexOf('-');
-        if (lastDash <= firstDash) return { ok: false, msg: '형식 오류입니다.' };
-        const b64 = raw.slice(firstDash + 1, lastDash);
-        const sig = raw.slice(lastDash + 1).toUpperCase();
-        const expected = sha256Hex(`${auth.signSecret}|${b64}`).slice(0, 10).toUpperCase();
-        if (sig !== expected) return { ok: false, msg: '서명 불일치 (비밀키가 다르거나 코드가 변조되었습니다).' };
-        try {
-          const obj = JSON.parse(decodeB64UrlUtf8(b64));
-          const expired = obj.exp && getTodayDateKey() > obj.exp;
-          const itemTpl = obj.it ? SHOP_CATALOG.find(x => x.id === obj.it) : null;
-          const parts = [];
-          if (obj.g) parts.push(`${Number(obj.g).toLocaleString()}G`);
-          if (obj.d) parts.push(`${obj.d}💎`);
-          if (obj.s) parts.push(`${obj.s}✨`);
-          if (obj.gp) parts.push(`비약x${obj.gp}`);
-          if (obj.ss) parts.push(`충격파x${obj.ss}`);
-          if (obj.bb) parts.push(`영약x${obj.bb}`);
-          if (itemTpl) parts.push(`${itemTpl.name} +${obj.lv || 0}${obj.ex ? ` ★${obj.ex}` : ''}`);
-          return {
-            ok: !expired,
-            msg: `ID: ${obj.c} | 보상: ${parts.join(', ') || '없음'} | 만료: ${obj.exp || '무기한'}${expired ? ' (만료됨)' : ' ✅ 유효'}`
-          };
-        } catch (_) {
-          return { ok: false, msg: '페이로드 디코딩 오류' };
-        }
+      function pushCouponHistoryRecord(d, channel) {
+        couponHistory.unshift({
+          couponId: d.couponId,
+          code: d.couponId,
+          channel,
+          label: d.label || d.couponId,
+          summary: formatCouponSummaryText(d),
+          expiresAt: d.expiresAt || '무기한',
+          issuedAt: new Date().toLocaleString()
+        });
+        if (couponHistory.length > 40) couponHistory.length = 40;
+        localStorage.setItem(ADMIN_COUPON_HISTORY_KEY, JSON.stringify(couponHistory));
+        renderCouponHistory();
       }
 
       document.querySelectorAll('.coupon-preset-btn').forEach(btn => {
@@ -1166,6 +1245,7 @@
           const d = getTodayDateKey().replace(/-/g, '').slice(2);
           if (p === 'welcome') {
             document.getElementById('cpnId').value = `OPEN_${d}`;
+            document.getElementById('cpnLabel').value = '오픈 기념 환영 선물';
             document.getElementById('cpnGold').value = 5000;
             document.getElementById('cpnGems').value = 30;
             document.getElementById('cpnShards').value = 20;
@@ -1175,6 +1255,7 @@
             document.getElementById('cpnItemId').value = '';
           } else if (p === 'weekend') {
             document.getElementById('cpnId').value = `WKND_${d}`;
+            document.getElementById('cpnLabel').value = '주말 핫타임 보너스';
             document.getElementById('cpnGold').value = 3000;
             document.getElementById('cpnGems').value = 50;
             document.getElementById('cpnShards').value = 40;
@@ -1184,6 +1265,7 @@
             document.getElementById('cpnItemId').value = '';
           } else if (p === 'compensate') {
             document.getElementById('cpnId').value = `PATCH_${d}`;
+            document.getElementById('cpnLabel').value = '업데이트 점검 보상';
             document.getElementById('cpnGold').value = 10000;
             document.getElementById('cpnGems').value = 80;
             document.getElementById('cpnShards').value = 50;
@@ -1193,6 +1275,7 @@
             document.getElementById('cpnItemId').value = '';
           } else if (p === 'legendary') {
             document.getElementById('cpnId').value = `LEGEND_${d}`;
+            document.getElementById('cpnLabel').value = '전설 장비 지원 패키지';
             document.getElementById('cpnGold').value = 2000;
             document.getElementById('cpnGems').value = 20;
             document.getElementById('cpnShards').value = 30;
@@ -1202,7 +1285,20 @@
             document.getElementById('cpnItemId').value = 'lg_w1';
             document.getElementById('cpnItemLv').value = 10;
             document.getElementById('cpnItemEx').value = 0;
+          } else if (p === 'hero_exclusive') {
+            document.getElementById('cpnId').value = `HEROEX_${d}`;
+            document.getElementById('cpnLabel').value = '영웅 전용 장비 업데이트 기념';
+            document.getElementById('cpnGold').value = 5000;
+            document.getElementById('cpnGems').value = 100;
+            document.getElementById('cpnShards').value = 60;
+            document.getElementById('cpnGp').value = 0;
+            document.getElementById('cpnSs').value = 2;
+            document.getElementById('cpnBb').value = 2;
+            document.getElementById('cpnItemId').value = 'ex_t0_w';
+            document.getElementById('cpnItemLv').value = 15;
+            document.getElementById('cpnItemEx').value = 1;
           }
+          updateCouponPreviewBox();
           showToast('프리셋 값이 채워졌습니다.');
         });
       });
@@ -1211,6 +1307,7 @@
         const d = getTodayDateKey().replace(/-/g, '').slice(2);
         const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
         document.getElementById('cpnId').value = `EVT_${d}_${rnd}`;
+        updateCouponPreviewBox();
       });
 
       function formatCouponSummaryText(d) {
@@ -1223,55 +1320,41 @@
         if (d.bossBane) parts.push(`영약+${d.bossBane}`);
         if (d.itemId) {
           const tpl = SHOP_CATALOG.find(x => x.id === d.itemId);
-          if (tpl) parts.push(`${tpl.name} ${d.itemEx ? `★${d.itemEx} +${d.itemLv || 0}` : `+${d.itemLv || 0}`}`);
+          if (tpl) {
+            const he = getItemHeroExclusiveInfo(tpl);
+            parts.push(`${he ? '🌟' : ''}${tpl.name} ${d.itemEx ? `★${d.itemEx} +${d.itemLv || 0}` : `+${d.itemLv || 0}`}`);
+          }
         }
         return parts.join(' · ');
       }
 
-      document.getElementById('btnIssueSignedCoupon').addEventListener('click', () => {
-        const data = getCouponFormData();
-        if (!data.couponId) return showToast('쿠폰 식별 ID를 입력하세요.');
-        if (!formatCouponSummaryText(data)) return showToast('최소 1개 이상의 보상을 입력하세요.');
-        const code = buildSignedCouponCode(data);
-        document.getElementById('txtIssuedCoupon').value = code;
-        document.getElementById('txtVerifyCoupon').value = code;
-        const vRes = verifySignedCouponAdmin(code);
-        const vrEl = document.getElementById('lblVerifyResult');
-        vrEl.textContent = vRes.msg;
-        vrEl.className = `text-[11px] font-bold ${vRes.ok ? 'text-emerald-300' : 'text-rose-400'}`;
-
-        couponHistory.unshift({
-          couponId: data.couponId,
-          code,
-          summary: formatCouponSummaryText(data),
-          expiresAt: data.expiresAt || '무기한',
-          issuedAt: new Date().toLocaleString()
-        });
-        if (couponHistory.length > 40) couponHistory.length = 40;
-        localStorage.setItem(ADMIN_COUPON_HISTORY_KEY, JSON.stringify(couponHistory));
-        renderCouponHistory();
-        showToast(`🎟️ 서명 쿠폰 [${data.couponId}] 발급 완료!`);
+      ['cpnId', 'cpnLabel', 'cpnMaxUses', 'cpnExp', 'cpnGold', 'cpnGems', 'cpnShards', 'cpnGp', 'cpnSs', 'cpnBb', 'cpnItemId', 'cpnItemLv', 'cpnItemEx'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', updateCouponPreviewBox);
+        document.getElementById(id)?.addEventListener('change', updateCouponPreviewBox);
       });
 
       document.getElementById('btnCopyIssuedCoupon').addEventListener('click', () => {
-        const v = document.getElementById('txtIssuedCoupon').value.trim();
-        if (!v) return showToast('먼저 쿠폰을 발급하세요.');
-        copyText(v, '서명 쿠폰 코드가 복사되었습니다!');
+        const d = getCouponFormData();
+        const v = (document.getElementById('txtIssuedCoupon').value || d.couponId || '').trim();
+        if (!v) return showToast('쿠폰 코드를 먼저 입력하세요.');
+        copyText(v, `쿠폰 코드 [${v}] 복사 완료!`);
       });
 
-      document.getElementById('btnVerifyCoupon').addEventListener('click', () => {
-        const raw = document.getElementById('txtVerifyCoupon').value.trim();
-        const res = verifySignedCouponAdmin(raw);
-        const el = document.getElementById('lblVerifyResult');
-        el.textContent = res.msg;
-        el.className = `text-[11px] font-bold ${res.ok ? 'text-emerald-300' : 'text-rose-400'}`;
+      document.getElementById('btnCopyCouponNotice')?.addEventListener('click', () => {
+        const d = getCouponFormData();
+        if (!d.couponId) return showToast('쿠폰 코드를 먼저 입력하세요.');
+        const sum = formatCouponSummaryText(d) || '특별 보상';
+        const quota = d.maxUses > 0 ? ` · 선착순 ${d.maxUses}명` : '';
+        const exp = d.expiresAt ? ` (~${d.expiresAt})` : '';
+        const notice = `🎁 [${d.label || '이벤트 쿠폰'}] 코드: ${d.couponId} | 보상: ${sum}${quota}${exp}`;
+        copyText(notice, '유저 안내용 쿠폰 공지 문구가 복사되었습니다!');
       });
 
       function renderCouponHistory() {
         const list = document.getElementById('couponHistoryList');
         list.innerHTML = '';
         if (!couponHistory.length) {
-          list.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">아직 발급한 서명 쿠폰 이력이 없습니다.</div>';
+          list.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">아직 생성·발행한 쿠폰 이력이 없습니다.</div>';
           return;
         }
         couponHistory.forEach((h, idx) => {
@@ -1281,18 +1364,19 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-black text-amber-300">${h.couponId}</span>
+                ${h.channel ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-bold text-sky-300">${h.channel}</span>` : ''}
                 <span class="text-[10px] text-slate-400">${h.expiresAt}</span>
               </div>
               <div class="text-[11px] text-emerald-300 truncate">${h.summary}</div>
-              <div class="text-[10px] text-slate-500 font-mono truncate">${h.code}</div>
+              <div class="text-[10px] text-slate-500 truncate">${h.label || h.code} · ${h.issuedAt || ''}</div>
             </div>
             <div class="flex gap-1 shrink-0">
-              <button type="button" class="btn-press px-2 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-[10px] font-bold text-white">복사</button>
+              <button type="button" class="btn-press px-2 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-[10px] font-bold text-white">코드복사</button>
               <button type="button" class="btn-press px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-[10px] font-bold text-rose-300">삭제</button>
             </div>
           `;
           const [copyBtn, delBtn] = row.querySelectorAll('button');
-          copyBtn.addEventListener('click', () => copyText(h.code, `[${h.couponId}] 복사 완료!`));
+          copyBtn.addEventListener('click', () => copyText(h.couponId || h.code, `[${h.couponId}] 복사 완료!`));
           delBtn.addEventListener('click', () => {
             couponHistory.splice(idx, 1);
             localStorage.setItem(ADMIN_COUPON_HISTORY_KEY, JSON.stringify(couponHistory));
@@ -1311,9 +1395,10 @@
 
       document.getElementById('btnAddToCouponTable').addEventListener('click', () => {
         const d = getCouponFormData();
-        if (!d.couponId) return showToast('쿠폰 식별 ID를 입력하세요.');
+        if (!d.couponId) return showToast('쿠폰 코드를 입력하세요.');
         if (!formatCouponSummaryText(d)) return showToast('보상을 최소 1개 이상 입력하세요.');
         couponTable[d.couponId] = {
+          label: d.label || d.couponId,
           gold: d.gold,
           gems: d.gems,
           shards: d.shards,
@@ -1327,9 +1412,13 @@
           enabled: true
         };
         localStorage.setItem(ADMIN_COUPON_TABLE_KEY, JSON.stringify(couponTable));
+        document.getElementById('txtIssuedCoupon').value = d.couponId;
+        updateCouponPreviewBox();
+        pushCouponHistoryRecord(d, 'live_config');
         renderCouponTable();
-        showToast(`[${d.couponId}] 원격/고정 쿠폰 테이블에 등록했습니다.`);
+        showToast(`[${d.couponId}] live_config / coupons.json 테이블에 등록했습니다.`);
       });
+      updateCouponPreviewBox();
 
       function renderCouponTable() {
         const list = document.getElementById('couponTableList');
@@ -1485,7 +1574,7 @@
           nextUid: 1,
           inventory: [],
           unitEquipped: {},
-          selectedForgeCharKey: 'u_t5_0',
+          selectedForgeCharKey: 'group_basic',
           consumables: { goldPotion: 1, shockScroll: 1, bossBane: 0 },
           currentMap: 'meadow',
           currentStageSub: 1,
@@ -1550,6 +1639,7 @@
           if (!slots) continue;
           for (const sk of ['weapon', 'armor', 'ring', 'relic']) {
             if (slots[sk] === uid) {
+              if (EQUIP_GROUP_LABELS[uKey]) return EQUIP_GROUP_LABELS[uKey];
               const m = /^u_t(\d+)_(\d+)$/.exec(uKey);
               if (m) {
                 const u = UNIT_DB[Number(m[1])] && UNIT_DB[Number(m[1])][Number(m[2])];
@@ -1627,18 +1717,20 @@
           editingSave.inventory.slice().reverse().forEach(it => {
             const meta = TIER_META[it.tier] || TIER_META[0];
             const owner = findOwnerLabel(it.uid);
+            const he = getItemHeroExclusiveInfo(it);
             const row = document.createElement('div');
             row.className = 'p-2 rounded-xl bg-slate-950/85 border border-slate-800 flex flex-wrap items-center justify-between gap-2';
             row.style.borderLeftWidth = '3px';
             row.style.borderLeftColor = meta.color;
             row.innerHTML = `
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-1.5 py-0.5 rounded text-[9px] font-black" style="background:${meta.badgeBg};color:${meta.color}">${meta.name}</span>
+                  ${he ? `<span class="px-1.5 py-0.5 rounded bg-teal-950 text-teal-200 border border-teal-400/45 text-[9px] font-black">🌟${he.heroName} 전용</span>` : ''}
                   <span class="text-xs font-bold text-white truncate">${it.name}</span>
                   ${owner ? `<span class="px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-500/35 text-[9px] font-bold">${owner}</span>` : ''}
                 </div>
-                <div class="text-[10px] text-slate-400">UID:${it.uid} · ★${it.extraLevel || 0} +${it.level || 0}</div>
+                <div class="text-[10px] text-slate-400">UID:${it.uid} · ★${it.extraLevel || 0} +${it.level || 0}${he ? ` · ${formatHeroExclusiveShort(it, it.extraLevel || 0)}` : ''}</div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" class="btn-press px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[10px] font-bold">풀강</button>
@@ -1844,6 +1936,10 @@
             extraVal: tpl.extraVal || 0,
             costGold: tpl.costGold,
             costGems: tpl.costGems,
+            gachaOnly: !!tpl.gachaOnly,
+            exclusiveGachaOnly: !!tpl.exclusiveGachaOnly,
+            onlyGroup: tpl.onlyGroup || (tpl.heroExclusive ? 'group_mythic' : null),
+            heroExclusive: tpl.heroExclusive ? Object.assign({}, tpl.heroExclusive) : null,
             level: lv,
             extraLevel: ex
           });
@@ -1860,18 +1956,57 @@
       });
 
       // =====================================================================
-      // TAB 3: BALANCE & DPS SIMULATOR (Exact Formula Parity)
+      // TAB 3: BALANCE & DPS SIMULATOR (100% Monotonic Curve & Combat Parity)
       // =====================================================================
       const simSubSel = document.getElementById('simSub');
       const dpsWorldSel = document.getElementById('dpsWorld');
       const dpsUnitSel = document.getElementById('dpsUnit');
-      for (let s = 1; s <= 10; s++) {
-        const opt = document.createElement('option');
-        opt.value = String(s);
-        opt.textContent = `${s}단계 (x${Math.pow(1.5, s - 1).toFixed(2)})`;
-        if (s === 10) opt.selected = true;
-        simSubSel.appendChild(opt);
+
+      function getGlobalStageIndex(wNum, subLv) {
+        return Math.max(0, (Math.max(1, Number(wNum) || 1) - 1) * 10 + (Math.max(1, Number(subLv) || 1) - 1));
       }
+
+      function getStageStepMult(wNum, subLv, diff) {
+        const dCfg = DIFFICULTY_MODES[diff] || DIFFICULTY_MODES.normal;
+        return Math.pow(dCfg.stepBase || 1.074, getGlobalStageIndex(wNum, subLv));
+      }
+
+      function getStageDisplayMult(wNum, subLv, diff) {
+        const dCfg = DIFFICULTY_MODES[diff] || DIFFICULTY_MODES.normal;
+        const baseHpMult = DIFFICULTY_MODES.normal.hpMult || 2.0;
+        return getStageStepMult(wNum, subLv, diff) * (dCfg.hpMult / baseHpMult);
+      }
+
+      function getStageBaseNormalDef(wNum, subLv, diff) {
+        const dCfg = DIFFICULTY_MODES[diff] || DIFFICULTY_MODES.normal;
+        const idx = getGlobalStageIndex(wNum, subLv);
+        return 10 * Math.pow(dCfg.defBase || 1.018, idx) * dCfg.defMult;
+      }
+
+      function getLateWorldBossBoost(wNum) {
+        if (wNum >= 10) return { hpMult: 1.35, defMult: 1.25, cd: 5.5 };
+        if (wNum === 9) return { hpMult: 1.22, defMult: 1.18, cd: 6.0 };
+        if (wNum === 8) return { hpMult: 1.12, defMult: 1.10, cd: 6.5 };
+        if (wNum >= 5) return { hpMult: 1.05, defMult: 1.05, cd: 7.5 };
+        return { hpMult: 1.0, defMult: 1.0, cd: 8.0 };
+      }
+
+      function syncSimSubLabels() {
+        const diff = document.getElementById('simDiff').value || 'normal';
+        const dCfg = DIFFICULTY_MODES[diff] || DIFFICULTY_MODES.normal;
+        const curVal = simSubSel.value || '10';
+        simSubSel.innerHTML = '';
+        for (let s = 1; s <= 10; s++) {
+          const opt = document.createElement('option');
+          opt.value = String(s);
+          const stepPow = Math.pow(dCfg.stepBase || 1.074, s - 1);
+          opt.textContent = `${s}단계 (월드 내 x${stepPow.toFixed(2)})`;
+          if (String(s) === curVal) opt.selected = true;
+          simSubSel.appendChild(opt);
+        }
+      }
+      syncSimSubLabels();
+
       MAPS_META.forEach(m => {
         const opt = document.createElement('option');
         opt.value = String(m.worldNum);
@@ -1892,68 +2027,104 @@
         dpsUnitSel.appendChild(grp);
       }
 
-      function getWorldBaseMult(wNum) {
-        const base = Math.pow(1.18, wNum - 1);
-        if (wNum === 8) return base * 1.35;
-        if (wNum === 9) return base * 1.68;
-        if (wNum >= 10) return base * 2.15;
-        return base;
+      // Compute exact ★5 +15 item set stats (main stat x5.20, extra stat x3.35, heroExclusive x1.50)
+      function calcMaxItemPair(itemId) {
+        const tpl = SHOP_CATALOG.find(x => x.id === itemId);
+        if (!tpl) return { mainType: null, mainVal: 0, exType: null, exVal: 0, tpl: null };
+        return {
+          mainType: tpl.statType,
+          mainVal: Math.round(tpl.baseVal * 5.20),
+          exType: tpl.extraStat || null,
+          exVal: tpl.extraStat && tpl.extraVal ? Math.round(tpl.extraVal * 3.35) : 0,
+          tpl
+        };
       }
 
-      function getLateWorldBossBoost(wNum) {
-        if (wNum === 8) return { hpMult: 1.25, defMult: 1.25 };
-        if (wNum === 9) return { hpMult: 1.45, defMult: 1.40 };
-        if (wNum >= 10) return { hpMult: 1.70, defMult: 1.60 };
-        if (wNum >= 5) return { hpMult: 1.10, defMult: 1.10 };
-        return { hpMult: 1.0, defMult: 1.0 };
-      }
-
-      function getRewardWorldMult(wNum) {
-        const base = Math.pow(1.16, wNum - 1);
-        if (wNum === 8) return base * 1.20;
-        if (wNum === 9) return base * 1.38;
-        if (wNum >= 10) return base * 1.65;
-        return base;
+      function buildDpsGearStats(gearKey, tier, sub) {
+        const st = { atk: 0, aspd: 0, crit: 0, boss: 0, myth: 0, defIgnorePct: 0, hpPctDmgBonus: 0, skillCycle: 5, exItemName: '' };
+        if (gearKey === 'none') return st;
+        let ids = [];
+        if (gearKey === 'legend') ids = ['lg_w1', 'lg_a1', 'r_4', 'lg_l1'];
+        else if (gearKey === 'mythic') ids = ['my_w1', 'my_a1', 'r_5', 'l_5'];
+        else if (gearKey === 'trans') ids = ['tr_g_w2', 'tr_g_a1', 'tr_g_r2', 'tr_g_l1'];
+        else if (gearKey === 'hero_ex') {
+          const baseBySlot = { weapon: 'tr_g_w2', armor: 'tr_g_a1', ring: 'tr_g_r2', relic: 'tr_g_l1' };
+          const matchEx = SHOP_CATALOG.find(x => x.heroExclusive && x.heroExclusive.tier === tier && x.heroExclusive.sub === sub);
+          if (matchEx) {
+            baseBySlot[matchEx.slot] = matchEx.id;
+            st.exItemName = matchEx.name;
+          }
+          ids = [baseBySlot.weapon, baseBySlot.armor, baseBySlot.ring, baseBySlot.relic];
+        }
+        const addStat = (type, val) => {
+          if (!type || !val) return;
+          if (type === 'atkPct') st.atk += val;
+          else if (type === 'aspdPct') st.aspd += val;
+          else if (type === 'critPct') st.crit += val;
+          else if (type === 'bossDmgPct') st.boss += val;
+          else if (type === 'mythicDmgPct') st.myth += val;
+        };
+        ids.forEach(id => {
+          const p = calcMaxItemPair(id);
+          addStat(p.mainType, p.mainVal);
+          addStat(p.exType, p.exVal);
+          if (p.tpl && p.tpl.heroExclusive && p.tpl.heroExclusive.tier === tier && p.tpl.heroExclusive.sub === sub) {
+            const he = p.tpl.heroExclusive;
+            const mult = 1.50; // ★5 초월 각성 배율
+            const sc = (v) => (v > 0 ? Math.round(v * mult) : 0);
+            st.atk += sc(he.atkPct || 0);
+            st.aspd += sc(he.aspdPct || 0);
+            st.crit += sc(he.critPct || 0);
+            st.boss += sc(he.bossDmgPct || 0);
+            st.defIgnorePct += Math.min(45, sc(he.defIgnorePct || 0));
+            if (he.hpPctDmgBonus > 0) st.hpPctDmgBonus += Number((he.hpPctDmgBonus * mult).toFixed(4));
+            if (he.skillCycle > 0) st.skillCycle = Math.min(st.skillCycle, he.skillCycle);
+          }
+        });
+        return st;
       }
 
       function renderBalanceSimulator() {
-        const diff = document.getElementById('simDiff').value;
+        const diff = document.getElementById('simDiff').value || 'normal';
         const subLv = Number(document.getElementById('simSub').value) || 1;
-        const dCfg = DIFFICULTY_MODES[diff];
-        const stepMult = Math.pow(1.5, subLv - 1);
+        const dCfg = DIFFICULTY_MODES[diff] || DIFFICULTY_MODES.normal;
 
         const tbody = document.getElementById('simBalanceTableBody');
         tbody.innerHTML = '';
         MAPS_META.forEach(m => {
           const wNum = m.worldNum;
-          const wm = getWorldBaseMult(wNum);
+          const idx = getGlobalStageIndex(wNum, subLv);
+          const stepMult = getStageStepMult(wNum, subLv, diff);
+          const dispMult = getStageDisplayMult(wNum, subLv, diff);
           const bb = getLateWorldBossBoost(wNum);
-          const w1Scale = stepMult * wm * dCfg.hpMult;
+          const w1Scale = stepMult * dCfg.hpMult;
           const w15Scale = Math.pow(1.13, 14) * w1Scale;
           const w30Scale = Math.pow(1.13, 29) * w1Scale;
 
+          const baseNDef = getStageBaseNormalDef(wNum, subLv, diff);
           const nHp = Math.round(120 * w1Scale);
-          const nDef = Math.round(12.5 * Math.pow(1.12, subLv - 1) * Math.pow(1.10, wNum - 1) * dCfg.defMult);
-          const eDef = nDef * 1.25 * 1.25;
+          const nDef = Math.round(baseNDef);
+          const eDef = baseNDef * 1.25 * 1.25;
           const mbHp = Math.round(2400 * w15Scale * bb.hpMult);
           const mbDef = Math.round(eDef * 1.5 * bb.defMult);
           const bbHp = Math.round(7600 * w30Scale * bb.hpMult);
           const bbDef = Math.round(eDef * 3.0 * bb.defMult);
 
-          const econScale = Math.pow(stepMult, 0.65) * getRewardWorldMult(wNum) * dCfg.rewardMult;
-          const rGold = Math.round(780 * econScale);
-          const rGems = Math.round((7 + Math.floor(wNum * 0.9) + subLv) * dCfg.rewardMult);
-          const rShards = Math.max(1, Math.round((5 + wNum * 1.2 + subLv * 0.5) * Math.pow(dCfg.rewardMult, 0.55)));
+          const econScale = (dCfg.econBase || 1.0) * Math.pow(dCfg.econStep || 1.036, idx);
+          const rGold = Math.round(900 * econScale);
+          const rGems = Math.max(1, Math.round((dCfg.gemBase ?? 8) + idx * (dCfg.gemStep ?? 0.28)));
+          const rShards = Math.max(1, Math.round((dCfg.shBase ?? 6) + idx * (dCfg.shStep ?? 0.30)));
 
-          const patTxt = wNum >= 10 ? '공허 도약·광폭화' : (wNum === 9 ? 'EMP 마비' : (wNum === 8 ? '성광 공속감소' : (wNum >= 5 ? '2.5% 재생' : '방어 배리어')));
+          const patTxt = wNum >= 10 ? '공허 도약·광폭화' : (wNum === 9 ? 'EMP 마비·장갑' : (wNum === 8 ? '성광 보호막·공속감소' : (wNum >= 5 ? '2.5% 재생·질주' : '강철 방벽')));
+          const multTag = dispMult >= 1000 ? `x${Math.round(dispMult).toLocaleString()}` : `x${dispMult.toFixed(2)}`;
 
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-slate-900/60';
           tr.innerHTML = `
-            <td class="py-2 px-2 font-bold text-white whitespace-nowrap">${wNum}-${subLv} ${m.title}</td>
-            <td class="py-2 px-2 tabular-nums text-emerald-300">${nHp.toLocaleString()} / ${nDef}</td>
-            <td class="py-2 px-2 tabular-nums text-amber-300">${mbHp.toLocaleString()} / ${mbDef}</td>
-            <td class="py-2 px-2 tabular-nums font-bold text-rose-300">${bbHp.toLocaleString()} / ${bbDef}</td>
+            <td class="py-2 px-2 font-bold text-white whitespace-nowrap">${wNum}-${subLv} ${m.title} <span class="text-[10px] text-slate-400">(${multTag})</span></td>
+            <td class="py-2 px-2 tabular-nums text-emerald-300">${nHp.toLocaleString()} / ${nDef.toLocaleString()}</td>
+            <td class="py-2 px-2 tabular-nums text-amber-300">${mbHp.toLocaleString()} / ${mbDef.toLocaleString()}</td>
+            <td class="py-2 px-2 tabular-nums font-bold text-rose-300">${bbHp.toLocaleString()} / ${bbDef.toLocaleString()}</td>
             <td class="py-2 px-2 text-slate-300">${patTxt}</td>
             <td class="py-2 px-2 tabular-nums text-sky-300">${rGold.toLocaleString()}G · ${rGems}💎 · ${rShards}✨</td>
             <td class="py-2 px-2 tabular-nums text-emerald-300 font-bold">${(rGold * 2).toLocaleString()}G · ${rGems * 2}💎 · ${rShards * 2}✨</td>
@@ -1961,53 +2132,77 @@
           tbody.appendChild(tr);
         });
 
-        // DPS Simulator
+        // DPS Simulator (Exact Parity: Multistrike ASPD conversion + Additive Skill Bonus + DefIgnore + HP% Bonus)
         const [tStr, sStr] = document.getElementById('dpsUnit').value.split(':');
         const tier = Number(tStr), sub = Number(sStr);
         const unit = UNIT_DB[tier][sub];
+        const mech = UNIT_MECH_OVERRIDES[`${tier}_${sub}`] || {};
         const gear = document.getElementById('dpsGear').value;
         const upgLv = Math.max(1, Number(document.getElementById('dpsUpgLv').value) || 1);
         const shred = Math.max(0, Math.min(80, Number(document.getElementById('dpsShred').value) || 0)) / 100;
         const targetW = Number(document.getElementById('dpsWorld').value) || 10;
         const synMax = document.getElementById('dpsTalentMax').checked;
 
-        const gearPresets = {
-          none:   { atk: 0,   aspd: 0,   crit: 0,   boss: 0,   myth: 0 },
-          legend: { atk: 419, aspd: 135, crit: 182, boss: 79,  myth: 0 },
-          mythic: { atk: 678, aspd: 205, crit: 347, boss: 149, myth: 224 },
-          trans:  { atk: 948, aspd: 247, crit: 441, boss: 25,  myth: 142 }
-        };
-        const gp = gearPresets[gear];
+        const gp = buildDpsGearStats(gear, tier, sub);
         const talentAtk = synMax ? 160 : 0;
+        const talentSkill = synMax ? 200 : 0;
         const synAtk = synMax ? 44 : 0;
         const synAspd = synMax ? 33 : 0;
-        const skillAmp = 1 + ((synMax ? 220 : 0)) / 100;
+        const synSkill = synMax ? 20 : 0;
         const upgStep = tier <= 2 ? 0.25 : (tier <= 4 ? 0.30 : (tier >= 6 ? 0.45 : 0.40));
         const mythBonus = tier >= 5 ? (1 + gp.myth / 100) : 1.0;
 
         const tierMult = (1 + (upgLv - 1) * upgStep) * (1 + (gp.atk + talentAtk + synAtk) / 100) * mythBonus;
-        const effCd = Math.max(0.18, unit.cd / (1 + (gp.aspd + synAspd) / 100));
+        const rawCd = unit.cd / (1 + (gp.aspd + synAspd) / 100);
+        const effCd = Math.max(0.18, rawCd);
+        const multistrikeMult = rawCd < 0.18 ? (0.18 / rawCd) : 1.0;
         const hits60 = 60.0 / effCd;
         const tierSkillMult = tier >= 6 ? 3.5 : (tier === 5 ? 2.8 : 2.1);
 
         const bbBoost = getLateWorldBossBoost(targetW);
-        const bossHp = Math.round(7600 * Math.pow(1.13, 29) * stepMult * getWorldBaseMult(targetW) * dCfg.hpMult * bbBoost.hpMult);
-        const nDefT = 12.5 * Math.pow(1.12, subLv - 1) * Math.pow(1.10, targetW - 1) * dCfg.defMult;
+        const stepMultT = getStageStepMult(targetW, subLv, diff);
+        const bossHp = Math.round(7600 * Math.pow(1.13, 29) * stepMultT * dCfg.hpMult * bbBoost.hpMult);
+        const nDefT = getStageBaseNormalDef(targetW, subLv, diff);
         const bossDef = Math.round((nDefT * 1.25 * 1.25) * 3.0 * bbBoost.defMult);
 
-        const rawHit = unit.dmg * tierMult * (1 + gp.boss / 100);
-        const dNorm = rawHit * (100 / (100 + bossDef * (1 - shred)));
-        const dSkill = rawHit * tierSkillMult * (1 + gp.crit / 100) * skillAmp * (100 / (100 + bossDef * (1 - shred) * 0.65));
-        const total60 = Math.round(((4 * dNorm + dSkill) / 5) * hits60);
+        const totalDefIgnore = Math.min(0.75, (mech.defIgnore || 0) + gp.defIgnorePct / 100);
+        const shreddedDef = bossDef * (1 - shred);
+        const effDefNorm = shreddedDef * (1 - totalDefIgnore);
+        const effDefSkill = shreddedDef * 0.65 * (1 - totalDefIgnore);
+
+        const baseHitDmg = Math.round(unit.dmg * tierMult * multistrikeMult);
+        const totalBossMult = 1 + (gp.boss + (mech.bossBonus ? mech.bossBonus * 100 : 0)) / 100;
+        const skillBonusMult = 1 + (gp.crit + talentSkill + synSkill) / 100;
+
+        const dNorm = baseHitDmg * totalBossMult * (100 / (100 + Math.max(0, effDefNorm)));
+        const rawSkillDmg = Math.round(baseHitDmg * tierSkillMult * skillBonusMult);
+        let dSkill = rawSkillDmg * totalBossMult * (100 / (100 + Math.max(0, effDefSkill)));
+
+        const totalHpPct = (mech.hpPctDmg || 0) + gp.hpPctDmgBonus;
+        if (totalHpPct > 0 && bossHp > 0) {
+          // 평균 잔여 체력(50% HP) 기준 스킬 타격당 체력비례 추가피해 (상한 baseHitDmg * 8 준수)
+          const avgPctBonus = Math.min(baseHitDmg * 8, (bossHp * 0.5) * totalHpPct);
+          dSkill += avgPctBonus;
+        }
+
+        const cycle = gp.skillCycle || 5;
+        const avgPerAttack = ((cycle - 1) * dNorm + dSkill) / cycle;
+        const total60 = Math.round(avgPerAttack * hits60);
         const ratio = bossHp > 0 ? ((total60 / bossHp) * 100) : 0;
+        const msTag = multistrikeMult > 1.005 ? ` · 멀티타격 x${multistrikeMult.toFixed(2)}` : '';
+        const exBadge = gp.exItemName ? ` <span class="text-teal-300 font-bold">(🌟전용: ${gp.exItemName} 각성 적용)</span>` : '';
 
         document.getElementById('dpsSimResult').innerHTML =
-          `대상: <strong class="text-white">[${dCfg.label}] ${targetW}-${subLv} 메인보스</strong> (HP <strong class="text-rose-300">${bossHp.toLocaleString()}</strong> · 방어 <strong class="text-amber-300">${bossDef}</strong>)<br/>` +
-          `선택 유닛: <strong class="text-cyan-300">${unit.name}</strong> · 실공속 <strong class="text-emerald-300">${effCd.toFixed(2)}s</strong> (${Math.round(hits60)}타/60초)<br/>` +
+          `대상: <strong class="text-white">[${dCfg.label}] ${targetW}-${subLv} 메인보스</strong> (HP <strong class="text-rose-300">${bossHp.toLocaleString()}</strong> · 방어 <strong class="text-amber-300">${bossDef.toLocaleString()}</strong>)<br/>` +
+          `선택 유닛: <strong class="text-cyan-300">${unit.name}</strong>${exBadge} · 실공속 <strong class="text-emerald-300">${effCd.toFixed(2)}s</strong> (${Math.round(hits60)}타/60초 · ${cycle}타 스킬${msTag})<br/>` +
           `60초 예상 누적 피해량: <strong class="text-amber-300 text-sm">${total60.toLocaleString()}</strong> (보스 체력의 <strong class="${ratio >= 100 ? 'text-emerald-300' : 'text-rose-300'}">${ratio.toFixed(1)}%</strong> — 필요 동일급 유닛 약 <strong>${Math.max(1, Math.ceil(bossHp / Math.max(1, total60)))}기</strong>)`;
       }
 
-      ['simDiff', 'simSub', 'dpsUnit', 'dpsGear', 'dpsUpgLv', 'dpsShred', 'dpsWorld', 'dpsTalentMax'].forEach(id => {
+      document.getElementById('simDiff').addEventListener('change', () => {
+        syncSimSubLabels();
+        renderBalanceSimulator();
+      });
+      ['simSub', 'dpsUnit', 'dpsGear', 'dpsUpgLv', 'dpsShred', 'dpsWorld', 'dpsTalentMax'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderBalanceSimulator);
         document.getElementById(id).addEventListener('change', renderBalanceSimulator);
       });
@@ -2019,37 +2214,27 @@
       let masterTab = 'units';
 
       function renderSecurityTab() {
-        const auth = getAdminAuth();
-        document.getElementById('txtSignSecret').value = auth.signSecret;
-        document.getElementById('lblSecretSnippet').textContent = `const COUPON_SIGN_SECRET = '${auth.signSecret}';`;
+        const remoteLocked = isRemoteFirebaseEnforced();
+        const box = document.getElementById('localPassChangeBox');
+        const sum = document.getElementById('securityModeSummary');
+        if (box) box.classList.toggle('hidden', remoteLocked);
+        if (sum) {
+          sum.innerHTML = remoteLocked
+            ? '🔒 <strong class="text-emerald-300">원격 배포 보안 잠금 활성</strong>: 현재 도메인에서는 <code class="text-amber-200">Firebase Auth + Firestore admins/{uid}</code> 서버 검증을 통과한 운영자만 접근·수정할 수 있으며, 오프라인 패스코드 게이트는 완전히 비활성화되어 있습니다.'
+            : '🛠️ <strong class="text-amber-300">로컬 개발 환경</strong>: <code class="text-sky-200">localhost / file://</code>에서는 로컬 패스코드(SHA-256 해시 저장, 평문 기본값 없음)로 오프라인 시뮬레이터·로컬 세이브를 테스트할 수 있습니다. 클라우드 DB 쓰기는 동일하게 Firebase 운영자 인증이 필요합니다.';
+        }
       }
 
       document.getElementById('btnSaveAdminPass').addEventListener('click', () => {
+        if (isRemoteFirebaseEnforced()) return showToast('원격 배포 환경에서는 Firebase 계정 비밀번호를 사용합니다.');
         const p = document.getElementById('txtNewAdminPass').value;
-        if (!p || p.length < 4) return showToast('패스코드는 4자 이상 입력하세요.');
+        if (!p || p.length < 4) return showToast('로컬 패스코드는 4자 이상 입력하세요.');
         const auth = getAdminAuth();
         auth.passHash = sha256Hex(p);
         saveAdminAuth(auth);
         document.getElementById('txtNewAdminPass').value = '';
-        showToast('🔐 운영자 패스코드가 변경되었습니다.');
-      });
-
-      document.getElementById('btnSaveSignSecret').addEventListener('click', () => {
-        const s = document.getElementById('txtSignSecret').value.trim();
-        if (!s) return showToast('서명 비밀키를 입력하세요.');
-        const auth = getAdminAuth();
-        auth.signSecret = s;
-        saveAdminAuth(auth);
-        renderSecurityTab();
-        showToast('쿠폰 서명 키가 저장되었습니다. (변경 시 본체 파일 상수도 동기화하세요)');
-      });
-
-      document.getElementById('btnResetSignSecret').addEventListener('click', () => {
-        const auth = getAdminAuth();
-        auth.signSecret = DEFAULT_SIGN_SECRET;
-        saveAdminAuth(auth);
-        renderSecurityTab();
-        showToast('기본 서명 비밀키로 복원되었습니다.');
+        syncLoginGatePolicyUI();
+        showToast('🔐 로컬 개발용 패스코드가 변경되었습니다.');
       });
 
       function renderMasterData() {
@@ -2058,7 +2243,7 @@
         list.innerHTML = '';
         if (masterTab === 'units') {
           for (let t = 6; t >= 0; t--) {
-            UNIT_DB[t].forEach((u, sub) => {
+            UNIT_DB[t].forEach((u) => {
               const txt = `${u.name} ${u.role} ${u.skill}`.toLowerCase();
               if (q && !txt.includes(q)) return;
               const meta = TIER_META[t];
@@ -2079,7 +2264,9 @@
           }
         } else {
           SHOP_CATALOG.slice().reverse().forEach(it => {
-            const txt = `${it.id} ${it.name} ${it.slot} ${it.statType} ${it.extraStat || ''}`.toLowerCase();
+            const he = getItemHeroExclusiveInfo(it);
+            const exTxt = he ? formatHeroExclusiveShort(it, 0) : '';
+            const txt = `${it.id} ${it.name} ${it.slot} ${it.statType} ${it.extraStat || ''} ${exTxt}`.toLowerCase();
             if (q && !txt.includes(q)) return;
             const meta = TIER_META[it.tier];
             const card = document.createElement('div');
@@ -2088,11 +2275,12 @@
             card.style.borderLeftColor = meta.color;
             card.innerHTML = `
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-black text-white">${it.name}</span>
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-black" style="background:${meta.badgeBg};color:${meta.color}">${meta.name}</span>
+                <span class="text-xs font-black text-white">${he ? '🌟 ' : ''}${it.name}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-black" style="background:${meta.badgeBg};color:${meta.color}">${meta.name}${he ? ' 전용' : ''}</span>
               </div>
               <div class="text-[10px] text-slate-400 mt-0.5">ID: <code class="text-sky-300">${it.id}</code> · ${it.slot} · 기본 ${it.statType} +${it.baseVal}</div>
-              <div class="text-[10px] text-emerald-300 mt-0.5">보조: ${it.extraStat} +${it.extraVal}${it.gachaOnly ? ' · 뽑기·승급' : ''}</div>
+              <div class="text-[10px] text-emerald-300 mt-0.5">보조: ${it.extraStat} +${it.extraVal}${it.exclusiveGachaOnly ? ' · 전용픽업' : (it.gachaOnly ? ' · 뽑기·승급' : '')}</div>
+              ${exTxt ? `<div class="text-[10px] text-teal-300 font-bold mt-0.5">${exTxt}</div>` : ''}
             `;
             list.appendChild(card);
           });
@@ -2145,9 +2333,12 @@
         }
         if (modeNote) {
           modeNote.textContent = configured
-            ? `🔥 Firebase 연동 감지 (${cfg.projectId}) · 운영자 이메일로 로그인하거나 오프라인 패스코드를 사용하세요.`
-            : '⚡ firebase-config.js 미설정 상태 · 기본 패스코드로 로그인한 뒤 [마스터·보안 설정]에서 Firebase를 연결할 수 있습니다.';
+            ? (isRemoteFirebaseEnforced()
+              ? `🔥 Firebase 원격 보안 모드 (${cfg.projectId}) · 운영자 이메일/비밀번호로 로그인하세요.`
+              : `🔥 Firebase 연동 감지 (${cfg.projectId}) · 운영자 이메일 또는 로컬 개발 패스코드를 사용하세요.`)
+            : '⚡ firebase-config.js 미설정 상태 · 로컬 패스코드 등록 후 [마스터·보안 설정]에서 Firebase를 연결할 수 있습니다.';
         }
+        syncLoginGatePolicyUI();
         if (badge) {
           if (!configured) {
             badge.textContent = '⚡ 로컬 모드';
@@ -2467,11 +2658,11 @@
           return showToast('🔥 Firebase 운영자 계정으로 로그인해야 서버 쿠폰을 발급할 수 있습니다.');
         }
         const d = getCouponFormData();
-        if (!d.couponId) return showToast('쿠폰 식별 ID를 입력하세요.');
+        if (!d.couponId) return showToast('쿠폰 코드를 입력하세요.');
         if (!formatCouponSummaryText(d)) return showToast('보상을 최소 1개 이상 입력하세요.');
-        const maxUses = Math.max(0, Math.floor(Number(document.getElementById('cpnMaxUses')?.value) || 0));
         try {
           await fbMod.setDoc(fbMod.doc(fbDb, 'coupons', d.couponId), {
+            label: d.label || d.couponId,
             gold: d.gold,
             gems: d.gems,
             shards: d.shards,
@@ -2482,12 +2673,15 @@
             itemLv: d.itemId ? d.itemLv : 0,
             itemEx: d.itemId ? d.itemEx : 0,
             expiresAt: d.expiresAt || '',
-            maxUses,
+            maxUses: d.maxUses,
             usedCount: 0,
             enabled: true,
             createdAtMs: Date.now(),
             createdBy: fbAdminUser?.uid || ''
           }, { merge: true });
+          document.getElementById('txtIssuedCoupon').value = d.couponId;
+          updateCouponPreviewBox();
+          pushCouponHistoryRecord(d, 'Firestore');
           showToast(`🔥 [${d.couponId}] Firestore 서버 쿠폰 즉시 발급 완료!`);
           await loadFbCoupons();
         } catch (err) {
@@ -2724,8 +2918,9 @@
         showToast('테스트용 로컬 Firebase 설정이 초기화되었습니다. 페이지를 새로고침하세요.');
       });
 
-      // Auto-unlock if active session exists
-      if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+      // Auto-unlock only in local dev mode (remote production strictly waits for Firebase admins/{uid} verification)
+      syncLoginGatePolicyUI();
+      if (!isRemoteFirebaseEnforced() && sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
         unlockAdminUI();
       }
       initAdminFirebase();

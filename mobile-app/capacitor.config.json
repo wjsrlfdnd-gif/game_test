@@ -10,6 +10,11 @@
     "androidScheme": "https",
     "allowNavigation": [
       "wjsrlfdnd-gif.github.io",
+      "woong-5af1a.firebaseapp.com",
+      "*.firebaseapp.com",
+      "accounts.google.com",
+      "apis.google.com",
+      "www.gstatic.com",
       "cdn.tailwindcss.com",
       "fonts.googleapis.com",
       "fonts.gstatic.com"
