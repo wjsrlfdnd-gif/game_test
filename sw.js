@@ -1,5 +1,5 @@
-// Random Character Defense — Mobile Game Real-Time OTA & Offline Service Worker (v30)
-const CACHE_NAME = 'rcd-offline-v30';
+// Random Character Defense — Mobile Game Real-Time OTA & Offline Service Worker (v31)
+const CACHE_NAME = 'rcd-offline-v31';
 const CANONICAL_HTML = './random_character_defense.html';
 const CORE_ASSETS = [
   CANONICAL_HTML,

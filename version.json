@@ -1,8 +1,8 @@
 {
-  "buildId": "2026.12.09-ui-readability-v16",
+  "buildId": "2026.12.10-arcade-hud-v17",
   "commit": "local",
-  "cacheName": "rcd-offline-v30",
-  "deployedAt": "2026-12-09T11:35:00Z",
-  "notes": "전반 UI/UX 간소화 및 고대비 시인성 개선(헤더·로비 5탭 네비게이션·뽑기 3그룹화·시련 카드 경량화·전투 액션 위계 분리)",
+  "cacheName": "rcd-offline-v31",
+  "deployedAt": "2026-12-10T13:40:00Z",
+  "notes": "다크 아케이드/전술 RPG 클라이언트형 HUD UI/UX 테마 적용(메탈릭 베벨 패널·3D 입체 버튼·HUD 폰트·전술 계기판)",
   "forceReload": false
 }
