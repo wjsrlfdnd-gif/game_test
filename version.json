@@ -1,8 +1,8 @@
 {
-  "buildId": "2026.12.14-security-audio-perf-v18",
+  "buildId": "2026.12.14-balance-audit-v11",
   "commit": "local",
-  "cacheName": "rcd-offline-v32",
-  "deployedAt": "2026-12-14T06:45:00Z",
-  "notes": "보안(XSS·Firestore 규칙)·웨이브 스킵 익스플로잇 수정, 오디오 리버브/믹서·게임 필·성능·세이브 백업·OTA 리로드 가드 개선",
+  "cacheName": "rcd-offline-v25",
+  "deployedAt": "2026-12-14T12:55:00Z",
+  "notes": "전 13개 맵 사각 슬롯 제거, 사거리·오라 자동 배치, 2.5D 타원 히트박스, 초월 재료 보호, 난이도·리롤 완화, 보스·배경 해상도 상향",
   "forceReload": false
 }
