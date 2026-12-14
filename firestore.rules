@@ -18,9 +18,34 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
-    // 2. 플레이어 클라우드 세이브 (본인 UID 또는 운영자만 읽기·쓰기 가능)
+    // 2. 플레이어 클라우드 세이브 (본인 UID 또는 운영자만 읽기·쓰기 가능, 일반 유저의 adminEditedAt 변조 차단 및 필드 검증)
     match /saves/{uid} {
-      allow read, write: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.saveJson is string
+        && request.resource.data.saveJson.size() <= 350000
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 128))
+        && (!('accountGold' in request.resource.data) || (request.resource.data.accountGold is number && request.resource.data.accountGold >= 0))
+        && (!('accountGems' in request.resource.data) || (request.resource.data.accountGems is number && request.resource.data.accountGems >= 0))
+        && (!('accountShards' in request.resource.data) || (request.resource.data.accountShards is number && request.resource.data.accountShards >= 0))
+        && (!('adminEditedAt' in request.resource.data) || request.resource.data.adminEditedAt == 0)
+      );
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.saveJson is string
+        && request.resource.data.saveJson.size() <= 350000
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 128))
+        && (!('accountGold' in request.resource.data) || (request.resource.data.accountGold is number && request.resource.data.accountGold >= 0))
+        && (!('accountGems' in request.resource.data) || (request.resource.data.accountGems is number && request.resource.data.accountGems >= 0))
+        && (!('accountShards' in request.resource.data) || (request.resource.data.accountShards is number && request.resource.data.accountShards >= 0))
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['adminEditedAt'])
+      );
+      allow delete: if isAdmin();
     }
 
     // 3. 실시간 공지 · 이벤트 배율 (전체 읽기, 운영자만 쓰기)
@@ -48,22 +73,35 @@ service cloud.firestore {
         allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
         allow create: if isSignedIn()
           && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/coupons/$(code))
           && !exists(/databases/$(database)/documents/coupons/$(code)/claims/$(uid));
         allow update, delete: if isAdmin();
       }
     }
 
-    // 5. 실시간 챌린지 리더보드 (전체 읽기, 로그인 유저 본인 최고기록 등록, 보드별 정상 범위 검증, 운영자 삭제)
+    // 5. 실시간 챌린지 리더보드 (전체 읽기, 로그인 유저 본인 최고기록 등록, 보드별 정상 범위·닉네임·필드 검증, 운영자 삭제)
     match /leaderboards/{board}/entries/{uid} {
       allow read: if true;
       allow create, update: if isSignedIn()
         && request.auth.uid == uid
         && request.resource.data.uid == uid
+        && request.resource.data.board == board
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'score', 'board', 'updatedAtMs'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 1
+        && request.resource.data.nickname.size() <= 16
         && request.resource.data.score is number
+        && request.resource.data.updatedAtMs is number
         && (
           (board == 'endless' && request.resource.data.score >= 1 && request.resource.data.score <= 500) ||
           (board == 'speed_rush' && request.resource.data.score >= 1 && request.resource.data.score <= 200) ||
           (board == 'boss_rush' && request.resource.data.score >= 15 && request.resource.data.score <= 3600)
+        )
+        && (
+          resource == null
+          || (board == 'boss_rush'
+              ? request.resource.data.score <= resource.data.score
+              : request.resource.data.score >= resource.data.score)
         );
       allow delete: if isAdmin();
     }

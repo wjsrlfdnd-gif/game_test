@@ -1350,6 +1350,15 @@
         copyText(notice, '유저 안내용 쿠폰 공지 문구가 복사되었습니다!');
       });
 
+      function escapeHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       function renderCouponHistory() {
         const list = document.getElementById('couponHistoryList');
         list.innerHTML = '';
@@ -1363,12 +1372,12 @@
           row.innerHTML = `
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-black text-amber-300">${h.couponId}</span>
-                ${h.channel ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-bold text-sky-300">${h.channel}</span>` : ''}
-                <span class="text-[10px] text-slate-400">${h.expiresAt}</span>
+                <span class="text-xs font-black text-amber-300">${escapeHtml(h.couponId)}</span>
+                ${h.channel ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-bold text-sky-300">${escapeHtml(h.channel)}</span>` : ''}
+                <span class="text-[10px] text-slate-400">${escapeHtml(h.expiresAt)}</span>
               </div>
-              <div class="text-[11px] text-emerald-300 truncate">${h.summary}</div>
-              <div class="text-[10px] text-slate-500 truncate">${h.label || h.code} · ${h.issuedAt || ''}</div>
+              <div class="text-[11px] text-emerald-300 truncate">${escapeHtml(h.summary)}</div>
+              <div class="text-[10px] text-slate-500 truncate">${escapeHtml(h.label || h.code)} · ${escapeHtml(h.issuedAt || '')}</div>
             </div>
             <div class="flex gap-1 shrink-0">
               <button type="button" class="btn-press px-2 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-[10px] font-bold text-white">코드복사</button>
@@ -1435,10 +1444,10 @@
           row.innerHTML = `
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-black ${entry.enabled !== false ? 'text-indigo-300' : 'text-slate-500 line-through'}">${code}</span>
-                <span class="text-[10px] text-slate-400">${entry.expiresAt || '무기한'}</span>
+                <span class="text-xs font-black ${entry.enabled !== false ? 'text-indigo-300' : 'text-slate-500 line-through'}">${escapeHtml(code)}</span>
+                <span class="text-[10px] text-slate-400">${escapeHtml(entry.expiresAt || '무기한')}</span>
               </div>
-              <div class="text-[11px] text-slate-300 truncate">${summary}</div>
+              <div class="text-[11px] text-slate-300 truncate">${escapeHtml(summary)}</div>
             </div>
             <div class="flex gap-1 shrink-0">
               <button type="button" class="btn-press px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-200">${entry.enabled !== false ? '활성' : '중지'}</button>
@@ -1725,12 +1734,12 @@
             row.innerHTML = `
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black" style="background:${meta.badgeBg};color:${meta.color}">${meta.name}</span>
-                  ${he ? `<span class="px-1.5 py-0.5 rounded bg-teal-950 text-teal-200 border border-teal-400/45 text-[9px] font-black">🌟${he.heroName} 전용</span>` : ''}
-                  <span class="text-xs font-bold text-white truncate">${it.name}</span>
-                  ${owner ? `<span class="px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-500/35 text-[9px] font-bold">${owner}</span>` : ''}
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black" style="background:${escapeHtml(meta.badgeBg)};color:${escapeHtml(meta.color)}">${escapeHtml(meta.name)}</span>
+                  ${he ? `<span class="px-1.5 py-0.5 rounded bg-teal-950 text-teal-200 border border-teal-400/45 text-[9px] font-black">🌟${escapeHtml(he.heroName)} 전용</span>` : ''}
+                  <span class="text-xs font-bold text-white truncate">${escapeHtml(it.name)}</span>
+                  ${owner ? `<span class="px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-500/35 text-[9px] font-bold">${escapeHtml(owner)}</span>` : ''}
                 </div>
-                <div class="text-[10px] text-slate-400">UID:${it.uid} · ★${it.extraLevel || 0} +${it.level || 0}${he ? ` · ${formatHeroExclusiveShort(it, it.extraLevel || 0)}` : ''}</div>
+                <div class="text-[10px] text-slate-400">UID:${escapeHtml(it.uid)} · ★${Number(it.extraLevel) || 0} +${Number(it.level) || 0}${he ? ` · ${escapeHtml(formatHeroExclusiveShort(it, it.extraLevel || 0))}` : ''}</div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" class="btn-press px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[10px] font-bold">풀강</button>
@@ -2442,11 +2451,11 @@
           row.innerHTML = `
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs font-black ${c.enabled !== false ? 'text-emerald-300' : 'text-slate-500 line-through'}">${code}</span>
-                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-amber-200">${quotaText}</span>
-                <span class="text-[10px] text-slate-400">${c.expiresAt || '무기한'}</span>
+                <span class="text-xs font-black ${c.enabled !== false ? 'text-emerald-300' : 'text-slate-500 line-through'}">${escapeHtml(code)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-amber-200">${escapeHtml(quotaText)}</span>
+                <span class="text-[10px] text-slate-400">${escapeHtml(c.expiresAt || '무기한')}</span>
               </div>
-              <div class="text-[11px] text-slate-300 truncate">${summary}</div>
+              <div class="text-[11px] text-slate-300 truncate">${escapeHtml(summary)}</div>
             </div>
             <div class="flex gap-1 shrink-0">
               <button type="button" class="btn-press px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-200">${c.enabled !== false ? '활성' : '중지'}</button>
@@ -2517,15 +2526,26 @@
           const active = editingCloudUid === item.uid;
           row.className = `p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${active ? 'bg-sky-950/60 border-sky-400' : 'bg-slate-950/85 border-slate-800'}`;
           const dt = item.updatedAtMs ? new Date(item.updatedAtMs).toLocaleString('ko-KR') : '-';
-          const who = item.email ? `${item.email} (${item.uid.slice(0, 8)}...)` : `게스트 ${item.uid.slice(0, 12)}...`;
-          row.innerHTML = `
-            <div class="min-w-0 flex-1">
-              <div class="text-xs font-extrabold text-white truncate">${who}</div>
-              <div class="text-[10px] text-slate-400">${(item.accountGold || 0).toLocaleString()}G · ${item.accountGems || 0}💎 · ${item.accountShards || 0}✨ · 최근 ${dt}</div>
-            </div>
-            <button type="button" class="btn-press px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[10px] font-extrabold text-white shrink-0">편집기로 열기</button>
-          `;
-          row.querySelector('button').addEventListener('click', () => {
+          const rawUid = String(item.uid || '');
+          const rawEmail = typeof item.email === 'string' ? item.email.trim().slice(0, 120) : '';
+          const who = rawEmail ? `${rawEmail} (${rawUid.slice(0, 8)}...)` : `게스트 ${rawUid.slice(0, 12)}...`;
+          const infoBox = document.createElement('div');
+          infoBox.className = 'min-w-0 flex-1';
+          const whoEl = document.createElement('div');
+          whoEl.className = 'text-xs font-extrabold text-white truncate';
+          whoEl.textContent = who;
+          const metaEl = document.createElement('div');
+          metaEl.className = 'text-[10px] text-slate-400';
+          metaEl.textContent = `${(Number(item.accountGold) || 0).toLocaleString()}G · ${Number(item.accountGems) || 0}💎 · ${Number(item.accountShards) || 0}✨ · 최근 ${dt}`;
+          infoBox.appendChild(whoEl);
+          infoBox.appendChild(metaEl);
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'btn-press px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[10px] font-extrabold text-white shrink-0';
+          openBtn.textContent = '편집기로 열기';
+          row.appendChild(infoBox);
+          row.appendChild(openBtn);
+          openBtn.addEventListener('click', () => {
             try {
               if (!item.saveJson) return showToast('saveJson 데이터가 비어 있습니다.');
               editingSave = normalizeSaveObject(JSON.parse(item.saveJson));

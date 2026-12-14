@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <script src="./firebase-config.js"></script>
-  <script src="./game-assets.js"></script>
+  <script defer src="./game-assets.js"></script>
   <title>랜덤 캐릭터 디펜스 (Random Character Defense)</title>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
   <style id="tailwind-static">
@@ -2592,6 +2592,7 @@
         <div class="hud-card hud-card-primary">
           <span class="hud-lbl-full text-[10px] text-amber-200/80 font-bold whitespace-nowrap shrink-0">웨이브</span>
           <span id="hudWave" class="text-xs font-black text-white whitespace-nowrap tabular-nums">W1/30 (18s)</span>
+          <span id="hudNextWavePreview" class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-slate-900/90 border border-slate-700/80 text-[9px] font-bold text-sky-300 whitespace-nowrap" title="다음 웨이브 예고">다음: 일반</span>
         </div>
         <div class="hud-card hud-card-primary">
           <span class="hud-lbl-full text-[10px] text-amber-200/80 font-bold whitespace-nowrap shrink-0">골드</span>
@@ -2915,7 +2916,7 @@
   <div id="globalToast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-amber-400/70 text-xs font-bold text-amber-200 shadow-2xl pointer-events-none"></div>
 
   <!-- Mythic & Transcendent Recipe Modal (Opened from Top Menu) -->
-  <div id="mythicRecipeModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="mythicRecipeModal" role="dialog" aria-modal="true" aria-label="신화 및 초월 조합식" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
       <div class="bg-slate-900 border border-rose-500/50 rounded-2xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-4 flex flex-col gap-2 shadow-2xl custom-scrollbar">
         <div class="flex items-center justify-between sticky top-0 bg-slate-900 pb-1.5 border-b border-slate-800 z-10">
           <div>
@@ -3058,7 +3059,7 @@
   </div>
 
   <!-- Mobile Game App Install (PWA + Android APK) Guide Modal -->
-  <div id="installAppModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="installAppModal" role="dialog" aria-modal="true" aria-label="모바일 게임 앱 설치" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-slate-900 border border-emerald-500/50 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/70 sticky top-0">
         <h3 class="text-sm sm:text-base font-extrabold text-emerald-300">📲 모바일 게임 앱 설치 (PWA · APK)</h3>
@@ -3096,7 +3097,7 @@
 
   <!-- Unit Codex Modal -->
   <!-- Settings Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="settingsModal" role="dialog" aria-modal="true" aria-label="게임 설정" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/60 shrink-0">
         <h3 class="text-base font-extrabold text-white">⚙️ 게임 설정</h3>
@@ -3165,14 +3166,17 @@
           </label>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+        <div class="grid grid-cols-2 gap-1.5">
           <button id="btnToggleDmgNum" type="button" class="game-btn px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">
             💥 데미지표시: ON
           </button>
           <button id="btnToggleLowFx" type="button" class="game-btn px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300">
             ✨ 이펙트간소화: OFF
           </button>
-          <button id="btnOpenOnboarding" type="button" class="game-btn col-span-2 sm:col-span-1 px-2 py-2 rounded-lg bg-indigo-950/70 hover:bg-indigo-900/70 border border-indigo-400/50 text-xs font-bold text-indigo-200">
+          <button id="btnToggleReduceMotion" type="button" class="game-btn px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300">
+            🌀 흔들림·플래시 감소: OFF
+          </button>
+          <button id="btnOpenOnboarding" type="button" class="game-btn px-2 py-2 rounded-lg bg-indigo-950/70 hover:bg-indigo-900/70 border border-indigo-400/50 text-xs font-bold text-indigo-200">
             📘 게임 가이드
           </button>
         </div>
@@ -3266,7 +3270,7 @@
     </div>
   </div>
 
-  <div id="codexModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="codexModal" role="dialog" aria-modal="true" aria-label="유닛 및 장비 도감" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl">
       <div id="codexModalHeader" class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2.5">
@@ -3284,7 +3288,7 @@
   </div>
 
     <!-- Exit to Main Screen Confirmation Modal -->
-  <div id="exitMainModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="exitMainModal" role="dialog" aria-modal="true" aria-label="메인화면으로 나가기" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="panel-glass border border-slate-700/80 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-3.5">
       <div class="flex items-center gap-2.5">
         <span class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-400/40 flex items-center justify-center text-lg">🏠</span>
@@ -3329,7 +3333,7 @@
   </div>
 
   <!-- Real-Time Challenge Leaderboard Modal -->
-  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="leaderboardModal" role="dialog" aria-modal="true" aria-label="실시간 챌린지 리더보드" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="panel-glass border border-amber-500/45 rounded-2xl max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-950/60">
         <div class="flex items-center gap-2 min-w-0">
@@ -3362,7 +3366,7 @@
   </div>
 
   <!-- High-Tier / Equipped / Promotion Confirmation Modal -->
-  <div id="itemConfirmModal" class="hidden fixed inset-0 z-[95] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="itemConfirmModal" role="dialog" aria-modal="true" aria-label="작업 확인" class="hidden fixed inset-0 z-[95] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="panel-glass border border-amber-500/50 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-3.5">
       <div class="flex items-center gap-2.5">
         <span class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-center text-lg shrink-0">⚠️</span>
@@ -3381,7 +3385,7 @@
   </div>
 
   <!-- 3-Step First-Run Onboarding Guide Modal -->
-  <div id="onboardingModal" class="hidden fixed inset-0 z-[95] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="onboardingModal" role="dialog" aria-modal="true" aria-label="게임 가이드" class="hidden fixed inset-0 z-[95] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="panel-glass border border-indigo-400/55 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 shadow-2xl flex flex-col gap-3.5 custom-scrollbar">
       <div class="flex items-center justify-between gap-2">
         <span id="onboardStepBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/50 text-[10px] font-black text-indigo-200 tracking-wide">STEP 1 / 3 · 소환 &amp; 합성</span>
@@ -3413,7 +3417,12 @@
       if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
 
       // All Asset Paths (10 maps, 20 bosses, 18 units, 6 regular mobs, 6 VFX sheets)
-      const ASSET_PATHS = (typeof window !== 'undefined' && window.RCD_ASSET_PATHS) ? window.RCD_ASSET_PATHS : {};
+      const ASSET_PATHS = Object.assign({}, (typeof window !== 'undefined' && window.RCD_ASSET_PATHS) ? window.RCD_ASSET_PATHS : {});
+      function syncDeferredAssetPaths() {
+        if (typeof window !== 'undefined' && window.RCD_ASSET_PATHS && typeof window.RCD_ASSET_PATHS === 'object') {
+          Object.assign(ASSET_PATHS, window.RCD_ASSET_PATHS);
+        }
+      }
 
       // =====================================================================
       // Procedural Sprite Generator (Offline Single-File Portable Assets)
@@ -3585,10 +3594,12 @@
 
       const IMGS = {};
       function loadAssets(cb) {
+        syncDeferredAssetPaths();
         if (!ASSET_PATHS.vfx_t6 || !ASSET_PATHS.m_treasure) initProceduralAssets();
         if (typeof initUiCatalogAssets === 'function' && !ASSET_PATHS.item_w_0) initUiCatalogAssets();
         const keys = Object.keys(ASSET_PATHS);
         let done = 0;
+        if (keys.length === 0) { cb(); return; }
         keys.forEach(k => {
           const img = new Image();
           img.onload = img.onerror = () => {
@@ -3599,7 +3610,6 @@
           img.src = ASSET_PATHS[k];
         });
       }
-      initProceduralAssets();
 
       // Tier Meta
       const TIER_META = [
@@ -4101,6 +4111,8 @@
 
       // Persistent Account State & Stage Clear Records
       const SAVE_KEY = 'rcd_save_v1';
+      const SAVE_BACKUP_KEY = 'rcd_save_v1_bak';
+      const SAVE_SCHEMA_VERSION = 2;
       let accountGold = 1500;
       let accountGems = 10;
       let accountShards = 10;
@@ -4126,6 +4138,8 @@
       let promoteFailStack = 0;
       let showDamageNumbers = true;
       let lowFxMode = false;
+      let reduceMotion = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? true : false;
+      let importedFromManualBackup = false;
       let onboardingSeen = false;
       let playerNickname = '';
       let currentMap = 'meadow';
@@ -4708,7 +4722,6 @@
           g.fillStyle = '#ffffff'; g.font = 'bold 20px sans-serif'; g.textAlign = 'center'; g.fillText('₩', 48, 55);
         });
       }
-      initUiCatalogAssets();
 
       // Explicit cached per-unit tactical mechanic table (eliminates regex bugs & aligns flavor text with real effects)
       const _MECH_CACHE = Object.create(null);
@@ -4910,14 +4923,51 @@
 
       let saveUpdatedAt = 0;
       let lastAdminEditedAt = 0;
+      let _combatSaveTimer = null;
+
+      function safeNonNegNum(val, fallback = 0, maxVal = 1e12) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n < 0) return fallback;
+        return Math.min(maxVal, Math.floor(n));
+      }
+
+      function migrateSaveSchema(data) {
+        if (!data || typeof data !== 'object') return null;
+        let ver = Math.floor(Number(data.saveSchemaVersion) || 1);
+        if (ver > SAVE_SCHEMA_VERSION) {
+          return { __newerVersion: ver };
+        }
+        // Step-by-step schema migrations (1 -> 2)
+        if (ver < 2) {
+          if (data.equipped && !data.unitEquipped) {
+            data.unitEquipped = { group_basic: Object.assign({ weapon: null, armor: null, ring: null, relic: null }, data.equipped) };
+          }
+          ver = 2;
+          data.saveSchemaVersion = 2;
+        }
+        return data;
+      }
+
+      function scheduleCombatSave() {
+        if (_combatSaveTimer) return;
+        _combatSaveTimer = setTimeout(() => {
+          _combatSaveTimer = null;
+          saveGameData();
+        }, 1500);
+      }
+
       function saveGameData() {
         try {
+          if (_combatSaveTimer) {
+            clearTimeout(_combatSaveTimer);
+            _combatSaveTimer = null;
+          }
           const payload = {
-            saveSchemaVersion: 2,
-            accountGold,
-            accountGems,
-            accountShards,
-            nextUid,
+            saveSchemaVersion: SAVE_SCHEMA_VERSION,
+            accountGold: safeNonNegNum(accountGold, 0),
+            accountGems: safeNonNegNum(accountGems, 0),
+            accountShards: safeNonNegNum(accountShards, 0),
+            nextUid: Math.max(1, safeNonNegNum(nextUid, 1)),
             inventory,
             unitEquipped,
             selectedForgeCharKey,
@@ -4927,9 +4977,9 @@
             stageDifficulty,
             autoProtectMythicMats,
             stageRecords,
-            bestEndlessWave,
-            bestBossRushSec,
-            bestSpeedRushWave,
+            bestEndlessWave: safeNonNegNum(bestEndlessWave, 0, 500),
+            bestBossRushSec: (Number.isFinite(bestBossRushSec) && bestBossRushSec >= 0) ? Math.min(3600, bestBossRushSec) : 0,
+            bestSpeedRushWave: safeNonNegNum(bestSpeedRushWave, 0, 200),
             mutatorDate,
             mutatorClearsToday,
             trialBonusDate,
@@ -4941,6 +4991,8 @@
             promoteFailStack,
             showDamageNumbers,
             lowFxMode,
+            reduceMotion,
+            importedFromManualBackup,
             onboardingSeen,
             playerNickname,
             questStats,
@@ -4965,46 +5017,91 @@
           saveUpdatedAt = Date.now();
           payload.saveUpdatedAt = saveUpdatedAt;
           if (lastAdminEditedAt > 0) payload.adminEditedAt = lastAdminEditedAt;
-          localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+          const serialized = JSON.stringify(payload);
+          try {
+            const prevRaw = localStorage.getItem(SAVE_KEY);
+            if (prevRaw && prevRaw.length > 20) {
+              localStorage.setItem(SAVE_BACKUP_KEY, prevRaw);
+            }
+          } catch (_) {}
+          localStorage.setItem(SAVE_KEY, serialized);
           const el = document.getElementById('lblSaveStatus');
           if (el) el.textContent = '💾 자동저장됨';
           if (typeof scheduleCloudSavePush === 'function') scheduleCloudSavePush();
-        } catch (_) {}
+        } catch (err) {
+          console.warn('[SaveGameData Error]', err);
+          const el = document.getElementById('lblSaveStatus');
+          if (el) el.textContent = '⚠️ 저장 실패 (용량/권한 확인)';
+          if (typeof showToast === 'function') {
+            showToast('⚠️ 저장 공간 부족 또는 브라우저 제한으로 자동저장에 실패했습니다!');
+          }
+        }
       }
 
       function loadGameData() {
+        let parsed = null;
+        let recoveredFromBackup = false;
+        for (const key of [SAVE_KEY, SAVE_BACKUP_KEY]) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+            const obj = JSON.parse(raw);
+            if (obj && typeof obj === 'object') {
+              parsed = obj;
+              recoveredFromBackup = (key === SAVE_BACKUP_KEY);
+              break;
+            }
+          } catch (_) {}
+        }
+        if (!parsed) return false;
         try {
-          const raw = localStorage.getItem(SAVE_KEY);
-          if (!raw) return false;
-          const data = JSON.parse(raw);
-          if (typeof data.accountGold === 'number') accountGold = data.accountGold;
-          if (typeof data.accountGems === 'number') accountGems = data.accountGems;
-          if (typeof data.accountShards === 'number') accountShards = data.accountShards;
+          const data = migrateSaveSchema(parsed);
+          if (!data) return false;
+          if (data.__newerVersion) {
+            console.warn('[SaveGameData] Newer schema version refused:', data.__newerVersion);
+            if (typeof showToast === 'function') {
+              showToast(`⚠️ 최신 버전(v${data.__newerVersion}) 세이브입니다. 앱을 업데이트한 뒤 다시 열어주세요.`);
+            }
+            return false;
+          }
+          if (recoveredFromBackup) {
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (_) {}
+            setTimeout(() => {
+              if (typeof showToast === 'function') showToast('🛡️ 손상된 세이브를 백업에서 자동 복구했습니다.');
+            }, 600);
+          }
+          if (typeof data.accountGold === 'number') accountGold = safeNonNegNum(data.accountGold, accountGold);
+          if (typeof data.accountGems === 'number') accountGems = safeNonNegNum(data.accountGems, accountGems);
+          if (typeof data.accountShards === 'number') accountShards = safeNonNegNum(data.accountShards, accountShards);
           if (data.consumables && typeof data.consumables === 'object') {
             ['goldPotion', 'shockScroll', 'bossBane'].forEach(k => {
-              if (typeof data.consumables[k] === 'number') consumables[k] = data.consumables[k];
+              if (typeof data.consumables[k] === 'number') consumables[k] = safeNonNegNum(data.consumables[k], consumables[k], 9999);
             });
           }
-          if (typeof data.bestEndlessWave === 'number') bestEndlessWave = data.bestEndlessWave;
-          if (typeof data.bestBossRushSec === 'number') bestBossRushSec = data.bestBossRushSec;
-          if (typeof data.bestSpeedRushWave === 'number') bestSpeedRushWave = data.bestSpeedRushWave;
+          if (typeof data.bestEndlessWave === 'number') bestEndlessWave = safeNonNegNum(data.bestEndlessWave, 0, 500);
+          if (typeof data.bestBossRushSec === 'number' && Number.isFinite(data.bestBossRushSec) && data.bestBossRushSec >= 0) {
+            bestBossRushSec = Math.min(3600, data.bestBossRushSec);
+          }
+          if (typeof data.bestSpeedRushWave === 'number') bestSpeedRushWave = safeNonNegNum(data.bestSpeedRushWave, 0, 200);
           if (typeof data.mutatorDate === 'string') mutatorDate = data.mutatorDate;
-          if (typeof data.mutatorClearsToday === 'number') mutatorClearsToday = data.mutatorClearsToday;
+          if (typeof data.mutatorClearsToday === 'number') mutatorClearsToday = safeNonNegNum(data.mutatorClearsToday, 0, 100);
           if (typeof data.trialBonusDate === 'string') trialBonusDate = data.trialBonusDate;
           if (data.trialClearsToday && typeof data.trialClearsToday === 'object') {
             ['trial_gold', 'trial_shard', 'trial_forge'].forEach(k => {
-              if (typeof data.trialClearsToday[k] === 'number') trialClearsToday[k] = Math.max(0, Math.floor(data.trialClearsToday[k]));
+              if (typeof data.trialClearsToday[k] === 'number') trialClearsToday[k] = safeNonNegNum(data.trialClearsToday[k], 0, 100);
             });
           }
-          if (typeof data.dailyQuestRefreshesUsed === 'number') dailyQuestRefreshesUsed = Math.max(0, Math.floor(data.dailyQuestRefreshesUsed));
-          if (typeof data.dailyBonusQuestsClaimed === 'number') dailyBonusQuestsClaimed = Math.max(0, Math.floor(data.dailyBonusQuestsClaimed));
-          if (typeof data.gemGachaPity === 'number') gemGachaPity = Math.max(0, Math.floor(data.gemGachaPity));
-          if (typeof data.heroGachaPity === 'number') heroGachaPity = Math.max(0, Math.floor(data.heroGachaPity));
-          if (typeof data.promoteFailStack === 'number') promoteFailStack = Math.max(0, Math.min(6, Math.floor(data.promoteFailStack)));
+          if (typeof data.dailyQuestRefreshesUsed === 'number') dailyQuestRefreshesUsed = safeNonNegNum(data.dailyQuestRefreshesUsed, 0, 100);
+          if (typeof data.dailyBonusQuestsClaimed === 'number') dailyBonusQuestsClaimed = safeNonNegNum(data.dailyBonusQuestsClaimed, 0, 100);
+          if (typeof data.gemGachaPity === 'number') gemGachaPity = safeNonNegNum(data.gemGachaPity, 0, 500);
+          if (typeof data.heroGachaPity === 'number') heroGachaPity = safeNonNegNum(data.heroGachaPity, 0, 500);
+          if (typeof data.promoteFailStack === 'number') promoteFailStack = Math.max(0, Math.min(6, safeNonNegNum(data.promoteFailStack, 0, 6)));
           if (typeof data.showDamageNumbers === 'boolean') showDamageNumbers = data.showDamageNumbers;
           if (typeof data.lowFxMode === 'boolean') lowFxMode = data.lowFxMode;
+          if (typeof data.reduceMotion === 'boolean') reduceMotion = data.reduceMotion;
+          if (typeof data.importedFromManualBackup === 'boolean') importedFromManualBackup = data.importedFromManualBackup;
           if (typeof data.onboardingSeen === 'boolean') onboardingSeen = data.onboardingSeen;
-          if (typeof data.playerNickname === 'string') playerNickname = data.playerNickname;
+          if (typeof data.playerNickname === 'string') playerNickname = data.playerNickname.slice(0, 16);
           if (data.questStats && typeof data.questStats === 'object') {
             Object.assign(questStats, data.questStats);
           }
@@ -5916,27 +6013,72 @@
         return 'slash';
       }
 
-      // Audio Synthesizer v2 (Studio Reverb Bus + 3-Track Dynamic BGM + Multi-Layer Spatial SFX)
+      // Audio Synthesizer v3 (Bus-Routed Reverb + Perceptual Squared Volume + Lookahead BGM + Auto-Ducking)
       let audioCtx = null;
       let audioMaster = null;
       let sfxGain = null;
       let bgmGain = null;
+      let bgmDuckGain = null;
+      let sfxRevSendGain = null;
+      let bgmRevSendGain = null;
       let reverbSend = null;
       let bgmTimer = null;
+      let bgmNextStepTime = 0;
       let bgmStepIdx = 0;
       let noiseBuffer = null;
       const _sfxLastPlayed = Object.create(null);
 
+      // Map 0..1 slider perceptually (squared curve) with true silence at 0
+      function sliderToPerceptualGain(v) {
+        const clamped = Math.max(0, Math.min(1, Number(v) || 0));
+        return clamped <= 0.001 ? 0 : clamped * clamped;
+      }
+
+      function isBgmAudibleNow() {
+        const docHidden = (typeof document !== 'undefined' && document.hidden);
+        return Boolean(soundOn && bgmOn && bgmVolume > 0.001 && !docHidden && !(!inLobby && (paused || gameOver)));
+      }
+
+      function duckBgm(holdSec = 0.65, dipLevel = 0.35) {
+        if (!audioCtx || !bgmDuckGain) return;
+        const now = audioCtx.currentTime;
+        try {
+          bgmDuckGain.gain.cancelScheduledValues(now);
+          bgmDuckGain.gain.setTargetAtTime(dipLevel, now, 0.03);
+          bgmDuckGain.gain.setTargetAtTime(1.0, now + holdSec, 0.28);
+        } catch (_) {}
+      }
+
       function updateBgmGain() {
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
+        const effSfx = soundOn ? sliderToPerceptualGain(sfxVolume) : 0;
+        const effBgm = isBgmAudibleNow() ? (0.34 * sliderToPerceptualGain(bgmVolume)) : 0;
         if (sfxGain) {
-          sfxGain.gain.setTargetAtTime(soundOn ? Math.max(0.0001, sfxVolume) : 0.0001, now, 0.04);
+          sfxGain.gain.setTargetAtTime(effSfx, now, 0.035);
+        }
+        if (sfxRevSendGain) {
+          sfxRevSendGain.gain.setTargetAtTime(effSfx * 0.24, now, 0.035);
         }
         if (bgmGain) {
-          const active = soundOn && bgmOn && !(!inLobby && (paused || gameOver));
-          bgmGain.gain.setTargetAtTime(active ? Math.max(0.0001, 0.30 * bgmVolume) : 0.0001, now, 0.09);
+          bgmGain.gain.setTargetAtTime(effBgm, now, 0.08);
         }
+        if (bgmRevSendGain) {
+          bgmRevSendGain.gain.setTargetAtTime(effBgm * 0.24, now, 0.08);
+        }
+        if (effBgm > 0) {
+          startBgmLoop();
+        } else {
+          stopBgmLoop();
+        }
+      }
+
+      function stopBgmLoop() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+        bgmNextStepTime = 0;
       }
 
       function playKick(startT, gainAmt, destNode) {
@@ -5972,18 +6114,15 @@
         src.stop(startT + dur + 0.015);
       }
 
-      function playBgmStep() {
-        if (!soundOn || !bgmOn || !audioCtx || audioCtx.state !== 'running' || !bgmGain) return 260;
-        if (!inLobby && (paused || gameOver)) return 260;
+      function scheduleBgmStepAt(startT) {
+        if (!isBgmAudibleNow() || !audioCtx || audioCtx.state !== 'running' || !bgmGain) return 0.26;
 
-        const now = audioCtx.currentTime;
         const isBossTrack = !inLobby && (mobs.some(m => m.isBoss) || wave === 15 || wave === 30);
         const trackMode = inLobby ? 'lobby' : (isBossTrack ? 'boss' : 'battle');
         const step = bgmStepIdx % 32;
         bgmStepIdx++;
 
         if (trackMode === 'lobby') {
-          // [로비 테마] 서정적 판타지 하프 아르페지오 + 따뜻한 스트링 패드 (C장조/A단조)
           const chordRoots = [220.00, 174.61, 261.63, 196.00]; // Am - F - C - G
           const arpNotes = [
             440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 440.00, 329.63,
@@ -5994,17 +6133,16 @@
           const bar = Math.floor(step / 8);
           const root = chordRoots[bar];
           if (step % 8 === 0) {
-            playTone('triangle', root * 0.5, root * 0.5, now, 1.85, 0.14, 520, bgmGain, 0, true);
-            playTone('sine', root * 1.5, root * 1.5, now, 1.75, 0.06, 900, bgmGain, -0.18, true);
+            playTone('triangle', root * 0.5, root * 0.5, startT, 1.85, 0.14, 520, bgmGain, 0, true);
+            playTone('sine', root * 1.5, root * 1.5, startT, 1.75, 0.06, 900, bgmGain, -0.18, true);
           }
           const harpF = arpNotes[step];
-          playTone('triangle', harpF, harpF, now, 0.36, 0.075, 2200, bgmGain, (step % 2 === 0 ? -0.22 : 0.22), true);
+          playTone('triangle', harpF, harpF, startT, 0.36, 0.075, 2200, bgmGain, (step % 2 === 0 ? -0.22 : 0.22), true);
           if (step % 4 === 0) {
-            playTone('sine', harpF * 1.5, harpF * 1.5, now + 0.04, 0.45, 0.032, 1800, bgmGain, 0.12, true);
+            playTone('sine', harpF * 1.5, harpF * 1.5, startT + 0.04, 0.45, 0.032, 1800, bgmGain, 0.12, true);
           }
-          return 275;
+          return 0.275;
         } else if (trackMode === 'battle') {
-          // [일반 전투 테마] 리듬감 있는 판타지 어드벤처 (D단조, 킥+하이햇+베이스+리드)
           const bassSeq = [146.83, 146.83, 116.54, 116.54, 130.81, 130.81, 110.00, 138.59];
           const leadSeq = [
             587.33, 0, 698.46, 880.00, 783.99, 698.46, 659.25, 587.33,
@@ -6012,20 +6150,19 @@
             523.25, 0, 659.25, 783.99, 880.00, 783.99, 698.46, 659.25,
             587.33, 659.25, 698.46, 880.00, 659.25, 587.33, 554.37, 0
           ];
-          if (step % 4 === 0) playKick(now, 0.22, bgmGain);
-          if (step % 2 === 1) playHat(now, 0.038, 0.035, bgmGain);
+          if (step % 4 === 0) playKick(startT, 0.22, bgmGain);
+          if (step % 2 === 1) playHat(startT, 0.038, 0.035, bgmGain);
           if (step % 2 === 0) {
             const bf = bassSeq[Math.floor(step / 4) % bassSeq.length];
-            playTone('sawtooth', bf, bf * 0.995, now, 0.22, 0.095, 540, bgmGain, -0.06);
+            playTone('sawtooth', bf, bf * 0.995, startT, 0.22, 0.095, 540, bgmGain, -0.06);
           }
           const lf = leadSeq[step];
           if (lf > 0) {
-            playTone('triangle', lf, lf, now, 0.21, 0.085, 2400, bgmGain, (step % 2 === 0 ? -0.16 : 0.16), true);
-            if (step % 4 === 0) playTone('sine', lf * 0.5, lf * 0.5, now, 0.34, 0.055, 1100, bgmGain, 0);
+            playTone('triangle', lf, lf, startT, 0.21, 0.085, 2400, bgmGain, (step % 2 === 0 ? -0.16 : 0.16), true);
+            if (step % 4 === 0) playTone('sine', lf * 0.5, lf * 0.5, startT, 0.34, 0.055, 1100, bgmGain, 0);
           }
-          return 225;
+          return 0.225;
         } else {
-          // [보스전 테마] 박진감 있는 E단조 에픽 신스 오케스트라 (더블 킥 + 브라스 베이스 + 긴박한 리드)
           const bassSeq = [82.41, 82.41, 98.00, 98.00, 110.00, 110.00, 123.47, 116.54];
           const leadSeq = [
             659.25, 783.99, 987.77, 932.33, 783.99, 659.25, 739.99, 659.25,
@@ -6033,31 +6170,42 @@
             659.25, 987.77, 1174.66, 987.77, 880.00, 783.99, 659.25, 739.99,
             783.99, 880.00, 987.77, 1174.66, 1318.51, 987.77, 739.99, 622.25
           ];
-          if (step % 4 === 0 || step % 8 === 6) playKick(now, 0.28, bgmGain);
-          playHat(now, (step % 2 === 0 ? 0.032 : 0.052), 0.03, bgmGain);
+          if (step % 4 === 0 || step % 8 === 6) playKick(startT, 0.28, bgmGain);
+          playHat(startT, (step % 2 === 0 ? 0.032 : 0.052), 0.03, bgmGain);
           if (step % 2 === 0) {
             const bf = bassSeq[Math.floor(step / 4) % bassSeq.length];
-            playTone('sawtooth', bf, bf, now, 0.20, 0.125, 680, bgmGain, -0.10);
-            playTone('square', bf * 2, bf * 2, now, 0.16, 0.045, 950, bgmGain, 0.10);
+            playTone('sawtooth', bf, bf, startT, 0.20, 0.125, 680, bgmGain, -0.10);
+            playTone('square', bf * 2, bf * 2, startT, 0.16, 0.045, 950, bgmGain, 0.10);
           }
           const lf = leadSeq[step];
-          playTone('sawtooth', lf, lf, now, 0.18, 0.068, 2600, bgmGain, (step % 2 === 0 ? -0.22 : 0.22), true);
-          playTone('triangle', lf * 0.5, lf * 0.5, now, 0.22, 0.06, 1400, bgmGain, 0, true);
-          return 192;
+          playTone('sawtooth', lf, lf, startT, 0.18, 0.068, 2600, bgmGain, (step % 2 === 0 ? -0.22 : 0.22), true);
+          playTone('triangle', lf * 0.5, lf * 0.5, startT, 0.22, 0.06, 1400, bgmGain, 0, true);
+          return 0.192;
         }
       }
 
+      // Web Audio Lookahead Scheduler (sample-accurate timing, zero jitter, stops cleanly when muted/paused)
       function startBgmLoop() {
-        if (bgmTimer) return;
-        const tick = () => {
-          let nextMs = 240;
+        if (bgmTimer || !audioCtx || !isBgmAudibleNow()) return;
+        const LOOKAHEAD_SEC = 0.14;
+        bgmNextStepTime = audioCtx.currentTime + 0.05;
+        bgmTimer = setInterval(() => {
           try {
-            updateBgmGain();
-            nextMs = playBgmStep() || 240;
+            if (!audioCtx || !isBgmAudibleNow()) {
+              stopBgmLoop();
+              return;
+            }
+            if (audioCtx.state !== 'running') return;
+            const now = audioCtx.currentTime;
+            if (bgmNextStepTime < now - 0.15) bgmNextStepTime = now + 0.02;
+            let guard = 0;
+            while (bgmNextStepTime < now + LOOKAHEAD_SEC && guard < 4) {
+              const stepDur = scheduleBgmStepAt(bgmNextStepTime) || 0.24;
+              bgmNextStepTime += stepDur;
+              guard++;
+            }
           } catch (_) {}
-          bgmTimer = setTimeout(tick, nextMs);
-        };
-        bgmTimer = setTimeout(tick, 180);
+        }, 50);
       }
 
       function ensureAudioGraph() {
@@ -6090,7 +6238,7 @@
           comp.connect(audioCtx.destination);
           audioMaster = masterGain;
 
-          // Studio Stereo Reverb Bus (1.35s smooth hall decay)
+          // Studio Stereo Reverb Bus (1.35s smooth hall decay) fed ONLY via bus-tracked send gains (zero slider bypass)
           const sr = audioCtx.sampleRate;
           const irLen = Math.floor(sr * 1.35);
           const irBuf = audioCtx.createBuffer(2, irLen, sr);
@@ -6102,19 +6250,31 @@
           }
           const conv = audioCtx.createConvolver();
           conv.buffer = irBuf;
-          const revGain = audioCtx.createGain();
-          revGain.gain.value = 0.24;
-          conv.connect(revGain);
-          revGain.connect(masterGain);
+          conv.connect(masterGain);
           reverbSend = conv;
 
+          const initSfx = soundOn ? sliderToPerceptualGain(sfxVolume) : 0;
+          const initBgm = isBgmAudibleNow() ? (0.34 * sliderToPerceptualGain(bgmVolume)) : 0;
+
           sfxGain = audioCtx.createGain();
-          sfxGain.gain.value = soundOn ? Math.max(0.0001, sfxVolume) : 0.0001;
+          sfxGain.gain.value = initSfx;
           sfxGain.connect(masterGain);
 
+          sfxRevSendGain = audioCtx.createGain();
+          sfxRevSendGain.gain.value = initSfx * 0.24;
+          sfxRevSendGain.connect(conv);
+
+          bgmDuckGain = audioCtx.createGain();
+          bgmDuckGain.gain.value = 1.0;
+          bgmDuckGain.connect(masterGain);
+
           bgmGain = audioCtx.createGain();
-          bgmGain.gain.value = (soundOn && bgmOn) ? Math.max(0.0001, 0.30 * bgmVolume) : 0.0001;
-          bgmGain.connect(masterGain);
+          bgmGain.gain.value = initBgm;
+          bgmGain.connect(bgmDuckGain);
+
+          bgmRevSendGain = audioCtx.createGain();
+          bgmRevSendGain.gain.value = initBgm * 0.24;
+          bgmRevSendGain.connect(conv);
 
           noiseBuffer = audioCtx.createBuffer(1, Math.floor(sr * 0.75), sr);
           const data = noiseBuffer.getChannelData(0);
@@ -6122,7 +6282,6 @@
         }
         if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         updateBgmGain();
-        startBgmLoop();
         return true;
       }
 
@@ -6136,8 +6295,9 @@
           out = panner;
         }
         out.connect(dest);
-        if (sendReverb && reverbSend) {
-          out.connect(reverbSend);
+        if (sendReverb) {
+          const revBus = (dest === bgmGain) ? bgmRevSendGain : sfxRevSendGain;
+          if (revBus) out.connect(revBus);
         }
       }
 
@@ -6244,6 +6404,7 @@
             playTone('sine', 1380 + lvPitch, 1365 + lvPitch, now + 0.008, 0.28, 0.09, null, sfxGain, 0, true);
             playTone('triangle', 2070 + lvPitch * 1.4, 2040 + lvPitch * 1.4, now + 0.01, 0.22, 0.055, null, sfxGain, 0, true);
           } else if (kind === 'bossWarn') {
+            duckBgm(0.60, 0.35);
             // 웅장한 전쟁 뿔피리 + 저음 경보
             playTone('sawtooth', 146.83, 138.59, now, 0.55, 0.13, 720, sfxGain, -0.15, true);
             playTone('sawtooth', 148.00, 139.60, now, 0.55, 0.12, 720, sfxGain, 0.15, true);
@@ -6314,6 +6475,7 @@
               }
             }
           } else if (kind === 'ultimate') {
+            duckBgm(0.55, 0.35);
             playTone('sine', 190, 32, now, 0.48, 0.24, null, sfxGain, 0);
             playNoise(now, 0.34, 0.14, 'bandpass', 1800, 320, 0, true);
             [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => {
@@ -6363,6 +6525,7 @@
             playTone('sawtooth', root * 1.5, root * 1.52, now + 0.10, 0.26, 0.085, 2900, sfxGain, -0.1, true);
             playTone('sine', root * 2.0, root * 2.0, now + 0.12, 0.30, 0.085, null, sfxGain, 0, true);
           } else if (kind === 'mythic') {
+            duckBgm(0.75, 0.30);
             playTone('sine', 165, 30, now, 0.56, 0.25, null, sfxGain, 0);
             playNoise(now, 0.38, 0.13, 'lowpass', 3400, 460, 0, true);
             playTone('sawtooth', 220, 440, now + 0.015, 0.32, 0.085, 2700, sfxGain, -0.2, true);
@@ -6400,8 +6563,26 @@
       let bountyCd = 0;
       let ultCd = 0;
       let dangerTimeLeft = 15.0;
-      let screenShake = 0;
+      let screenShake = 0; // Trauma 0..1 (real-time decaying, squared curve)
+      let _shakePhase = 0;
+      let _hitStopRemain = 0;
+      let _hitStopScale = 0.08;
+      let _needsStaticBattleRedraw = true;
+      const _renderEntities = [];
+      const _slotUnitMap = [];
       let battleElapsed = 0;
+
+      function addScreenShake(amount) {
+        if (reduceMotion) return;
+        const scale = lowFxMode ? 0.45 : 1.0;
+        screenShake = Math.min(1.0, screenShake + Math.max(0, amount) * scale);
+      }
+
+      function triggerHitStop(durationSec = 0.06, slowScale = 0.08) {
+        if (reduceMotion || lowFxMode) return;
+        _hitStopRemain = Math.max(_hitStopRemain, Math.min(0.14, durationSec));
+        _hitStopScale = Math.max(0.04, Math.min(0.3, slowScale));
+      }
       let lastInspRefreshTime = 0;
       let runUnitStats = Object.create(null);
 
@@ -7281,17 +7462,20 @@
         const isTrans = tier >= 6;
         const mainColor = isTrans ? '#2dd4bf' : '#fb7185';
         const vfxImgKey = isTrans ? 'vfx_t6' : 'vfx_t5';
-        screenShake = Math.max(screenShake, isTrans ? 0.72 : 0.55);
+        addScreenShake(isTrans ? 0.85 : 0.65);
+        triggerHitStop(isTrans ? 0.11 : 0.075, 0.08);
 
-        // 1. Radiant full-canvas flash centered on unit
-        vfxSprites.push({
-          kind: 'screenFlash',
-          x,
-          y,
-          color: mainColor,
-          life: isTrans ? 0.58 : 0.45,
-          maxLife: isTrans ? 0.58 : 0.45
-        });
+        // 1. Radiant full-canvas flash centered on unit (respects reduceMotion accessibility setting)
+        if (!reduceMotion) {
+          vfxSprites.push({
+            kind: 'screenFlash',
+            x,
+            y,
+            color: mainColor,
+            life: isTrans ? 0.58 : 0.45,
+            maxLife: isTrans ? 0.58 : 0.45
+          });
+        }
 
         // 2. Ascending celestial light pillar
         vfxSprites.push({
@@ -7751,8 +7935,9 @@
         const brWave = Math.max(1, Math.min(10, wave));
         const brMapKey = Object.keys(MAPS).find(k => MAPS[k].worldNum === brWave) || 'meadow';
         const brMap = MAPS[brMapKey];
-        const brBossHp = Math.round(85000 * Math.pow(2.60, brWave - 1));
-        const brBossDef = Math.round(25 * Math.pow(1.28, brWave - 1));
+        // Tuned Boss Rush curve (2.25^w): steep late challenge without an unscaled 461M HP wall
+        const brBossHp = Math.round(85000 * Math.pow(2.25, brWave - 1));
+        const brBossDef = Math.round(25 * Math.pow(1.22, brWave - 1));
         const isFinalChallengeBossRush = isBossRush && brWave >= 10;
 
         const effPatternWorld = isStageMode
@@ -8004,7 +8189,7 @@
             def: brBossDef,
             speed: 35,
             size: isFinalChallengeBossRush ? 118 : 108,
-            gold: Math.round(280 + brWave * 85),
+            gold: Math.round(280 + brWave * 115 + brWave * brWave * 15),
             accGold: 0,
             gems: 0,
             shards: 0,
@@ -8016,6 +8201,23 @@
           ? 75.0
           : (kind === 'boss' ? 60.0 : ((kind === 'midboss' || kind === 'boss_rush') ? 45.0 : 0));
         const initSh = presets.initShieldPct ? Math.round(presets.hp * presets.initShieldPct) : 0;
+        let endlessMilestoneReward = null;
+        if (gameMode === 'endless' && presets.isBoss && wave > 1 && wave % 5 === 0) {
+          const ev = getLiveEventMultipliers();
+          if (wave % 10 === 0) {
+            endlessMilestoneReward = {
+              gold: Math.round((800 + wave * 120) * ev.goldMult),
+              gems: Math.round((6 + Math.floor(wave / 10) * 3) * ev.gemMult),
+              shards: Math.round((8 + Math.floor(wave / 5) * 2) * ev.shardMult)
+            };
+          } else {
+            endlessMilestoneReward = {
+              gold: Math.round((500 + wave * 75) * ev.goldMult),
+              gems: Math.round((3 + Math.floor(wave / 10) * 2) * ev.gemMult),
+              shards: Math.round((4 + Math.floor(wave / 5) * 1.2) * ev.shardMult)
+            };
+          }
+        }
         mobs.push({
           kind,
           imgKey: presets.imgKey,
@@ -8033,6 +8235,7 @@
           accGold: presets.accGold,
           gems: presets.gems,
           shards: presets.shards || 0,
+          endlessMilestoneReward,
           isBoss: presets.isBoss,
           isBounty: Boolean(presets.isBounty),
           isSpecial: Boolean(presets.isSpecial),
@@ -8066,7 +8269,44 @@
         });
       }
 
-      function advanceToWave(targetWave) {
+      function getNextWavePreviewText() {
+        const targetMax = getTargetMaxWave();
+        if (gameMode !== 'endless' && gameMode !== 'speed_rush' && wave >= targetMax) {
+          return '최종 웨이브';
+        }
+        const nw = wave + 1;
+        if (gameMode === 'boss_rush') return `다음 W${nw}: 👑보스`;
+        if (gameMode === 'speed_rush') {
+          if (nw % 10 === 0) return `다음 W${nw}: 👑메인보스`;
+          if (nw % 5 === 0) return `다음 W${nw}: 🚨중간보스`;
+          return `다음 W${nw}: ⚡폭풍·술사`;
+        }
+        if (gameMode === 'endless') {
+          if (nw % 10 === 0) return `다음 W${nw}: 👑심연보스`;
+          if (nw % 5 === 0) return `다음 W${nw}: 🚨중간보스`;
+          return `다음 W${nw}: 🌌심연군단`;
+        }
+        if (gameMode === 'trial_gold' || gameMode === 'trial_shard' || gameMode === 'trial_forge') {
+          if (nw === 5) return `다음 W5: 🚨중간보스`;
+          if (nw === 10) return `다음 W10: 👑최종보스`;
+          return gameMode === 'trial_gold' ? `다음 W${nw}: 🪙미믹` : (gameMode === 'trial_forge' ? `다음 W${nw}: 🛡️강철거신` : `다음 W${nw}: ✨보호막술사`);
+        }
+        if (gameMode === 'daily_mutator') {
+          if (nw === 5 || nw === 10) return `다음 W${nw}: 🚨중간보스`;
+          if (nw === 15) return `다음 W15: 👑최종보스`;
+          return `다음 W${nw}: 🎲변이군단`;
+        }
+        if (nw === 15) return '다음 W15: 🚨중간보스';
+        if (nw === 30) return '다음 W30: 👑메인보스';
+        if (nw === 4 || nw === 8 || nw === 12 || nw === 18 || nw === 22 || nw === 26) return `다음 W${nw}: 🎁보물·정예`;
+        if (nw === 3) return '다음 W3: ⚡고속척후';
+        if (nw === 6) return '다음 W6: 🛡️철갑수호';
+        if (nw === 9) return '다음 W9: ⚔️중급정예';
+        if (nw === 19) return '다음 W19: 💀상급정예';
+        return `다음 W${nw}: ${nw >= 19 ? '상급·특수' : (nw >= 9 ? '중급·특수' : '일반·특수')}`;
+      }
+
+      function advanceToWave(targetWave, opt = {}) {
         const isStageMode = (gameMode === 'stage');
         const activeMap = getActiveBattleMap();
         const targetMaxWave = getTargetMaxWave();
@@ -8077,10 +8317,10 @@
           waveSpawnLeft = 0;
         } else if (gameMode === 'speed_rush') {
           waveTimer = 4.5;
-          waveSpawnLeft = 6 + Math.floor(wave / 3);
+          waveSpawnLeft = Math.min(45, waveSpawnLeft + 6 + Math.floor(wave / 3));
         } else {
           waveTimer = (mutRule && mutRule.waveDuration) ? mutRule.waveDuration : (gameMode === 'endless' ? 16 : 18);
-          waveSpawnLeft = 10 + Math.floor(wave / 3);
+          waveSpawnLeft = Math.min(50, waveSpawnLeft + 10 + Math.floor(wave / 3));
         }
         const rw = isStageMode
           ? getStageRewardSummary(currentMap, currentStageSub)
@@ -8088,11 +8328,12 @@
         const waveGoldBonus = gameMode === 'boss_rush'
           ? Math.round(120 + wave * 35)
           : Math.round((50 + wave * 5) * rw.battleScale * (gameMode === 'trial_gold' ? 1.5 : 1.0));
-        gold += waveGoldBonus;
+        const earlyBonus = Math.max(0, Math.round(Number(opt.earlyBonus) || 0));
+        gold += waveGoldBonus + earlyBonus;
 
         if (gameMode === 'boss_rush') {
           spawnWaveMob('boss_rush');
-          screenShake = 0.35;
+          addScreenShake(0.45);
           playSound('bossWarn');
           showToast(wave >= 10
             ? '👑 [최종 성좌 보스] 성좌 심연의 수호신 강림!'
@@ -8100,16 +8341,17 @@
         } else if (gameMode === 'speed_rush') {
           if (wave > bestSpeedRushWave) {
             bestSpeedRushWave = wave;
-            saveGameData();
+            importedFromManualBackup = false;
+            scheduleCombatSave();
           }
           if (wave % 10 === 0) {
             spawnWaveMob('boss');
-            screenShake = 0.4;
+            addScreenShake(0.5);
             playSound('bossWarn');
             showToast(`⚡ 폭풍 러시 W${wave} [${activeMap.bbName}] 돌격!`);
           } else if (wave % 5 === 0) {
             spawnWaveMob('midboss');
-            screenShake = 0.3;
+            addScreenShake(0.38);
             playSound('bossWarn');
             showToast(`⚡ 폭풍 러시 W${wave} 정예 [${activeMap.mbName}] 출현!`);
           } else if (wave <= 3) {
@@ -8118,88 +8360,73 @@
         } else if (gameMode === 'endless') {
           if (wave > bestEndlessWave) {
             bestEndlessWave = wave;
-            saveGameData();
+            importedFromManualBackup = false;
+            scheduleCombatSave();
           }
           if (wave > 1 && wave % 10 === 0) {
-            const ev = getLiveEventMultipliers();
-            const mGold = Math.round((800 + wave * 120) * ev.goldMult);
-            const eGems = Math.round((6 + Math.floor(wave / 10) * 3) * ev.gemMult);
-            const eShards = Math.round((8 + Math.floor(wave / 5) * 2) * ev.shardMult);
-            accountGold += mGold;
-            accountGems += eGems;
-            accountShards += eShards;
-            saveGameData();
             spawnWaveMob('boss');
-            screenShake = 0.45;
+            addScreenShake(0.55);
             playSound('bossWarn');
-            showToast(`🌌 심연 W${wave} [${activeMap.bbName}] 강림 & 보상: +${mGold.toLocaleString()}G · +${eGems}💎 · +${eShards}✨!`);
+            showToast(`🌌 심연 W${wave} [${activeMap.bbName}] 강림! 격파 시 특별 계정 보상 지급!`);
           } else if (wave > 1 && wave % 5 === 0) {
-            const ev = getLiveEventMultipliers();
-            const mGold = Math.round((500 + wave * 75) * ev.goldMult);
-            const mGems = Math.round((3 + Math.floor(wave / 10) * 2) * ev.gemMult);
-            const mShards = Math.round((4 + Math.floor(wave / 5) * 1.2) * ev.shardMult);
-            accountGold += mGold;
-            accountGems += mGems;
-            accountShards += mShards;
-            saveGameData();
             spawnWaveMob('midboss');
-            screenShake = 0.35;
+            addScreenShake(0.42);
             playSound('bossWarn');
-            showToast(`🌌 심연 W${wave} [${activeMap.mbName}] 출현 & 보상: +${mGold.toLocaleString()}G · +${mGems}💎 · +${mShards}✨!`);
+            showToast(`🌌 심연 W${wave} [${activeMap.mbName}] 출현! 격파 시 계정 보상 지급!`);
           } else {
-            showToast(`🌌 성좌 콜로세움 · 심연의 공허 사도 Wave ${wave}!`);
+            showToast(`🌌 성좌 콜로세움 · 심연의 공허 사도 Wave ${wave}!${earlyBonus > 0 ? ` (조기호출 +${earlyBonus}G)` : ''}`);
           }
         } else if (gameMode === 'trial_gold' || gameMode === 'trial_shard' || gameMode === 'trial_forge') {
           if (wave === 5) {
             spawnWaveMob('midboss');
-            screenShake = 0.35;
+            addScreenShake(0.42);
             playSound('bossWarn');
             showToast(`🚨 시련 Wave 5 중간보스 [${activeMap.mbName}] 출현!`);
           } else if (wave === 10) {
             spawnWaveMob('boss');
-            screenShake = 0.45;
+            addScreenShake(0.55);
             playSound('bossWarn');
             showToast(`👑 시련 최종 Wave 10 [${activeMap.bbName}] 강림!`);
           } else {
             showToast(gameMode === 'trial_gold'
-              ? `🪙 황금 미믹 군단 진격! Wave ${wave} / 10`
+              ? `🪙 황금 미믹 군단 진격! Wave ${wave} / 10${earlyBonus > 0 ? ` (+${earlyBonus}G)` : ''}`
               : (gameMode === 'trial_forge'
-                ? `🔨 용광로 강철 거신단 진격! Wave ${wave} / 10`
-                : `✨ 수정 균열 술사단 진격! Wave ${wave} / 10`));
+                ? `🔨 용광로 강철 거신단 진격! Wave ${wave} / 10${earlyBonus > 0 ? ` (+${earlyBonus}G)` : ''}`
+                : `✨ 수정 균열 술사단 진격! Wave ${wave} / 10${earlyBonus > 0 ? ` (+${earlyBonus}G)` : ''}`));
           }
         } else if (gameMode === 'daily_mutator') {
           if (wave === 5 || wave === 10) {
             spawnWaveMob('midboss');
-            screenShake = 0.35;
+            addScreenShake(0.42);
             playSound('bossWarn');
             showToast(`🎲 변이 Wave ${wave} 중간보스 [${activeMap.mbName}] 출현!`);
           } else if (wave === 15) {
             spawnWaveMob('boss');
-            screenShake = 0.45;
+            addScreenShake(0.55);
             playSound('bossWarn');
             showToast(`👑 변이 최종 Wave 15 [${activeMap.bbName}] 강림!`);
           } else {
             playSound('waveStart');
-            showToast(`🎲 변이 [${mutRule ? mutRule.name : '도전'}] Wave ${wave} / 15`);
+            showToast(`🎲 변이 [${mutRule ? mutRule.name : '도전'}] Wave ${wave} / 15${earlyBonus > 0 ? ` (+${earlyBonus}G)` : ''}`);
           }
         } else {
           if (wave === 15) {
             spawnWaveMob('midboss');
-            screenShake = 0.35;
+            addScreenShake(0.42);
             playSound('bossWarn');
             showToast(`🚨 Wave 15 중간보스 [${activeMap.mbName}] 출현!`);
           } else if (wave === 30) {
             spawnWaveMob('boss');
-            screenShake = 0.45;
+            addScreenShake(0.55);
             playSound('bossWarn');
             playSound('mythic');
             showToast(`👑 최종 Wave 30 메인보스 [${activeMap.bbName}] 강림!`);
           } else if (wave === 4 || wave === 8 || wave === 12 || wave === 18 || wave === 22 || wave === 26) {
             spawnWaveMob('treasure');
-            showToast(`⚡ 특수 웨이브 W${wave}! 보물 운반병 & 정예 정찰대 출현!`);
+            showToast(`⚡ 특수 웨이브 W${wave}! 보물 운반병 & 정예 정찰대 출현!${earlyBonus > 0 ? ` (조기호출 +${earlyBonus}G)` : ''}`);
           } else {
             playSound('waveStart');
-            showToast(`Wave ${wave} / 30 시작!`);
+            showToast(`Wave ${wave} / 30 시작!${earlyBonus > 0 ? ` (조기호출 +${earlyBonus}G)` : ''}`);
           }
         }
         syncUI();
@@ -8545,10 +8772,17 @@
         document.getElementById('hudWave').textContent = gameMode === 'speed_rush'
           ? `W${wave} (${formatClockStr(speedRushTimeLeft)})`
           : `W${wave}/${getMaxWaveLabel()} (${Math.ceil(Math.max(0, waveTimer))}s)`;
+        const nextPreviewEl = document.getElementById('hudNextWavePreview');
+        if (nextPreviewEl) {
+          const prevTxt = getNextWavePreviewText();
+          if (nextPreviewEl.textContent !== prevTxt) nextPreviewEl.textContent = prevTxt;
+        }
         const btnNextW = document.getElementById('btnNextWaveNow');
         if (btnNextW) {
-          btnNextW.disabled = (gameMode !== 'endless' && gameMode !== 'speed_rush' && wave >= getTargetMaxWave());
+          const atMaxWave = (gameMode !== 'endless' && gameMode !== 'speed_rush' && wave >= getTargetMaxWave());
+          btnNextW.disabled = atMaxWave || waveSpawnLeft > 0;
         }
+        _needsStaticBattleRedraw = true;
         document.getElementById('hudGold').textContent = `${gold} G`;
         document.getElementById('hudGems').textContent = `${accountGems} 💎`;
 
@@ -8930,12 +9164,129 @@
         }
       }
 
-      // Main Game Loop (Fixed-Timestep Substepping for 3x Speed Stability + Throttled UI Sync)
+      // Cached HUD element references for 1x-per-frame battle updates (never polled inside 3x substeps)
+      let _hudDomCache = null;
+      function getHudDomCache() {
+        if (_hudDomCache) return _hudDomCache;
+        _hudDomCache = {
+          bountyEl: document.getElementById('lblBountyCd'),
+          ultEl: document.getElementById('lblUltCd'),
+          bossBanner: document.getElementById('bossTimerBanner'),
+          bossName: document.getElementById('bossBannerName'),
+          bossTime: document.getElementById('bossBannerTime'),
+          bossBar: document.getElementById('bossBannerBar'),
+          dangerBanner: document.getElementById('dangerBanner'),
+          dangerTimer: document.getElementById('dangerTimer'),
+          hudWave: document.getElementById('hudWave'),
+          hudNextPreview: document.getElementById('hudNextWavePreview'),
+          btnNextW: document.getElementById('btnNextWaveNow'),
+          selUnitDps: document.getElementById('selUnitDps')
+        };
+        return _hudDomCache;
+      }
+
+      function findActiveBossMob() {
+        let best = null;
+        for (let i = 0; i < mobs.length; i++) {
+          const m = mobs[i];
+          if (m.isBoss && (!best || m.bossTimer < best.bossTimer)) best = m;
+        }
+        return best;
+      }
+
+      function updateBattleHudPerFrame() {
+        const dom = getHudDomCache();
+        const rwNow = getActiveRewardSummary();
+        const isCompactMobile = window.innerWidth <= 960 || window.innerHeight <= 580;
+
+        if (dom.bountyEl) {
+          const nextBountyTxt = bountyCd > 0
+            ? (isCompactMobile ? `${Math.ceil(bountyCd)}s` : `대기: ${Math.ceil(bountyCd)}초`)
+            : (autoBountyOn
+              ? (isCompactMobile ? '자동대기' : `자동 대기 (+${rwNow.bountyGold}G)`)
+              : (isCompactMobile ? `+${rwNow.bountyGold}G` : `전투 +${rwNow.bountyGold}G · 30s`));
+          if (dom.bountyEl.textContent !== nextBountyTxt) dom.bountyEl.textContent = nextBountyTxt;
+        }
+
+        if (dom.ultEl) {
+          const nextUltTxt = ultCd > 0
+            ? (isCompactMobile ? `${Math.ceil(ultCd)}s` : `쿨타임: ${Math.ceil(ultCd)}초`)
+            : (isCompactMobile ? '준비' : '즉시 발동 가능');
+          if (dom.ultEl.textContent !== nextUltTxt) dom.ultEl.textContent = nextUltTxt;
+        }
+
+        const activeBoss = findActiveBossMob();
+        if (dom.bossBanner) {
+          if (activeBoss) {
+            if (dom.bossBanner.classList.contains('hidden')) dom.bossBanner.classList.remove('hidden');
+            const rem = Math.max(0, activeBoss.bossTimer);
+            const pct = activeBoss.bossMaxTimer > 0 ? (rem / activeBoss.bossMaxTimer) * 100 : 100;
+            const shieldTxt = activeBoss.shieldHp > 0 ? ` · 🛡️보호막 ${Math.ceil(activeBoss.shieldHp).toLocaleString()}` : '';
+            const enrageTxt = activeBoss.enraged ? ' · 🔥광폭화' : (activeBoss.buffDefTimer > 0 ? ' · 🛡️방어강화' : '');
+            const bNameTxt = `${activeBoss.name} (HP ${Math.max(0, Math.ceil(activeBoss.hp)).toLocaleString()}${shieldTxt}${enrageTxt}${activeBoss.shredTimer > 0 ? ` · 방깎-${Math.round(activeBoss.shredPct * 100)}%` : ''})`;
+            const bTimeTxt = `⏱️ 제한시간: ${rem.toFixed(1)}초`;
+            if (dom.bossName && dom.bossName.textContent !== bNameTxt) dom.bossName.textContent = bNameTxt;
+            if (dom.bossTime && dom.bossTime.textContent !== bTimeTxt) dom.bossTime.textContent = bTimeTxt;
+            if (dom.bossBar) dom.bossBar.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`;
+          } else if (!dom.bossBanner.classList.contains('hidden')) {
+            dom.bossBanner.classList.add('hidden');
+          }
+        }
+
+        updateChallengeStatusPill();
+
+        if (dom.dangerBanner) {
+          if (mobs.length >= 60) {
+            if (dom.dangerBanner.classList.contains('hidden')) dom.dangerBanner.classList.remove('hidden');
+            const dTxt = Math.max(0, dangerTimeLeft).toFixed(1);
+            if (dom.dangerTimer && dom.dangerTimer.textContent !== dTxt) dom.dangerTimer.textContent = dTxt;
+          } else if (!dom.dangerBanner.classList.contains('hidden')) {
+            dom.dangerBanner.classList.add('hidden');
+          }
+        }
+
+        if (dom.hudWave) {
+          const nextWaveTxt = gameMode === 'speed_rush'
+            ? `W${wave} (${formatClockStr(speedRushTimeLeft)})`
+            : `W${wave}/${getMaxWaveLabel()} (${Math.ceil(Math.max(0, waveTimer))}s)`;
+          if (dom.hudWave.textContent !== nextWaveTxt) dom.hudWave.textContent = nextWaveTxt;
+        }
+        if (dom.btnNextW) {
+          const atMaxWave = (gameMode !== 'endless' && gameMode !== 'speed_rush' && wave >= getTargetMaxWave());
+          const shouldDisable = atMaxWave || waveSpawnLeft > 0;
+          if (dom.btnNextW.disabled !== shouldDisable) dom.btnNextW.disabled = shouldDisable;
+        }
+
+        // Live DPS refresh in inspector (throttled to 0.35s)
+        if (selectedSlotIdx !== null && battleElapsed - lastInspRefreshTime >= 0.35) {
+          lastInspRefreshTime = battleElapsed;
+          const selU = units.find(u => u.slotIdx === selectedSlotIdx);
+          if (selU && dom.selUnitDps) {
+            const aliveSec = Math.max(0.8, battleElapsed - (selU.spawnTime ?? 0));
+            const curDps = Math.round((selU.totalDmg || 0) / aliveSec);
+            dom.selUnitDps.textContent = `📊 누적: ${formatCompactNum(selU.totalDmg || 0)} | 처치: ${selU.kills || 0} | DPS: ${formatCompactNum(curDps)}/s`;
+          }
+        }
+      }
+
+      // Main Game Loop (Fixed-Timestep Substepping + Real-Time Trauma/Hit-Stop + 1x/Frame HUD Sync + Pause Idle Skip)
       let lastTime = performance.now();
       function gameLoop(now) {
-        const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+        const rawDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
         lastTime = now;
-        const dt = (inLobby || paused || gameOver) ? 0 : rawDt * speedMult;
+
+        // Real-time screen shake trauma decay & hit-stop countdown (independent of 2x/3x speed)
+        if (screenShake > 0) {
+          screenShake = Math.max(0, screenShake - rawDt * 1.45);
+          _shakePhase += rawDt * 32.0;
+        }
+        let effSpeedMult = speedMult;
+        if (_hitStopRemain > 0) {
+          _hitStopRemain = Math.max(0, _hitStopRemain - rawDt);
+          effSpeedMult = speedMult * _hitStopScale;
+        }
+
+        const dt = (inLobby || paused || gameOver) ? 0 : rawDt * effSpeedMult;
         const t = now / 1000;
 
         if (dt > 0) {
@@ -8946,12 +9297,16 @@
             updateGame(subDt);
             if (gameOver) break;
           }
+          updateBattleHudPerFrame();
           if (uiSyncNeeded && (now - lastUiSyncMs >= 120 || gameOver)) {
             syncUI();
           }
-        }
-        if (!inLobby) {
           renderGame(t);
+          _needsStaticBattleRedraw = false;
+        } else if (!inLobby && (_needsStaticBattleRedraw || screenShake > 0)) {
+          // Pause / GameOver: render only when UI/selection changed or shake is finishing (saves mobile battery)
+          renderGame(t);
+          _needsStaticBattleRedraw = false;
         }
         requestAnimationFrame(gameLoop);
       }
@@ -8966,7 +9321,6 @@
           }
         }
         const syn = getActiveFieldSynergies();
-        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
         if (bountyCd > 0) bountyCd = Math.max(0, bountyCd - dt);
         if (autoBountyOn && bountyCd <= 0 && !inLobby && !gameOver && !paused) {
           summonBountyBoss({ auto: true });
@@ -8981,21 +9335,7 @@
           }
         });
         if (consCdChanged) syncConsumableButtonsUI();
-        const rwNow = getActiveRewardSummary();
-        const isCompactMobile = window.innerWidth <= 960 || window.innerHeight <= 580;
-        const bountyEl = document.getElementById('lblBountyCd');
-        const nextBountyTxt = bountyCd > 0
-          ? (isCompactMobile ? `${Math.ceil(bountyCd)}s` : `대기: ${Math.ceil(bountyCd)}초`)
-          : (autoBountyOn
-            ? (isCompactMobile ? '자동대기' : `자동 대기 (+${rwNow.bountyGold}G)`)
-            : (isCompactMobile ? `+${rwNow.bountyGold}G` : `전투 +${rwNow.bountyGold}G · 30s`));
-        if (bountyEl && bountyEl.textContent !== nextBountyTxt) bountyEl.textContent = nextBountyTxt;
         if (ultCd > 0) ultCd = Math.max(0, ultCd - dt);
-        const ultEl = document.getElementById('lblUltCd');
-        const nextUltTxt = ultCd > 0
-          ? (isCompactMobile ? `${Math.ceil(ultCd)}s` : `쿨타임: ${Math.ceil(ultCd)}초`)
-          : (isCompactMobile ? '준비' : '즉시 발동 가능');
-        if (ultEl && ultEl.textContent !== nextUltTxt) ultEl.textContent = nextUltTxt;
 
         // Wave Spawning & Progression
         waveTimer -= dt;
@@ -9006,31 +9346,14 @@
           spawnWaveMob(null);
         }
 
-        const bossList = mobs.filter(m => m.isBoss);
-        const activeBoss = bossList.length > 0
-          ? bossList.reduce((a, b) => (a.bossTimer <= b.bossTimer ? a : b))
-          : null;
-        const bossBanner = document.getElementById('bossTimerBanner');
+        const activeBoss = findActiveBossMob();
         if (activeBoss) {
-          bossBanner.classList.remove('hidden');
           activeBoss.bossTimer -= dt;
-          const rem = Math.max(0, activeBoss.bossTimer);
-          const pct = activeBoss.bossMaxTimer > 0 ? (rem / activeBoss.bossMaxTimer) * 100 : 100;
-          const shieldTxt = activeBoss.shieldHp > 0 ? ` · 🛡️보호막 ${Math.ceil(activeBoss.shieldHp).toLocaleString()}` : '';
-          const enrageTxt = activeBoss.enraged ? ' · 🔥광폭화' : (activeBoss.buffDefTimer > 0 ? ' · 🛡️방어강화' : '');
-          document.getElementById('bossBannerName').textContent =
-            `${activeBoss.name} (HP ${Math.max(0, Math.ceil(activeBoss.hp)).toLocaleString()}${shieldTxt}${enrageTxt}${activeBoss.shredTimer > 0 ? ` · 방깎-${Math.round(activeBoss.shredPct*100)}%` : ''})`;
-          document.getElementById('bossBannerTime').textContent = `⏱️ 제한시간: ${rem.toFixed(1)}초`;
-          document.getElementById('bossBannerBar').style.width = `${ Math.max(0, Math.min(100, pct)) }%`;
           if (activeBoss.bossTimer <= 0) {
             triggerGameOver('보스 처치 제한시간 초과!');
             return;
           }
-        } else {
-          bossBanner.classList.add('hidden');
         }
-
-        updateChallengeStatusPill();
 
         const targetMaxWave = getTargetMaxWave();
         if (gameMode === 'boss_rush') {
@@ -9060,18 +9383,14 @@
         }
 
         // Monster Limit Danger Check (60 max)
-        const dangerBanner = document.getElementById('dangerBanner');
         if (mobs.length >= 60) {
-          dangerBanner.classList.remove('hidden');
           dangerTimeLeft -= dt;
-          document.getElementById('dangerTimer').textContent = Math.max(0, dangerTimeLeft).toFixed(1);
           if (dangerTimeLeft <= 0) {
             triggerGameOver('몬스터 허용 한계(60마리) 초과!');
             return;
           }
         } else {
           dangerTimeLeft = Math.min(15.0, dangerTimeLeft + dt * 2);
-          dangerBanner.classList.add('hidden');
         }
 
         // Update Monsters
@@ -9122,7 +9441,7 @@
             const wNum = m.patternWorldNum || activeBattleMap.worldNum;
             if (wNum >= 10 && !m.enraged && m.hp <= m.maxHp * 0.40) {
               m.enraged = true;
-              screenShake = 0.35;
+              addScreenShake(0.45);
               playSound('mythic');
               showToast(`🔥 [10월드 최종 패턴] ${m.name} 공허 광폭화 돌입! (방어력 +35% · 이속 +25%)`);
               floatTexts.push({ x: m.x, y: m.y - 55, text: '🔥공허 광폭화!', color: '#f43f5e', big: true, life: 1.1, maxLife: 1.1 });
@@ -9154,7 +9473,7 @@
                 m.shredTimer *= 0.5;
                 const shuffled = [...units].sort(() => Math.random() - 0.5).slice(0, 4);
                 shuffled.forEach(u => { u.empTimer = 1.4; });
-                screenShake = 0.25;
+                addScreenShake(0.32);
                 floatTexts.push({ x: m.x, y: m.y - 50, text: '⚡EMP 마비 & 장갑강화!', color: '#38bdf8', big: true, life: 0.95, maxLife: 0.95 });
               } else if (pat.code === 'void') {
                 // World 10: Void Blink forward + 4.5% Void Shield + Corrupt 5 units
@@ -9173,7 +9492,7 @@
                 }
                 const shuffled = [...units].sort(() => Math.random() - 0.5).slice(0, 5);
                 shuffled.forEach(u => { u.blindTimer = 2.0; });
-                screenShake = 0.30;
+                addScreenShake(0.38);
                 floatTexts.push({ x: m.x, y: m.y - 52, text: '🌌차원 도약 & 공허 보호막!', color: '#c084fc', big: true, life: 1.0, maxLife: 1.0 });
               } else if (pat.code === 'berserk') {
                 // World 5~7: Heal 2.5% + Haste
@@ -9204,17 +9523,27 @@
             }
             if (m.isBoss || m.isBounty) {
               questStats.bossKills++;
+              if (m.isBoss) {
+                addScreenShake(0.50);
+                triggerHitStop(0.07, 0.08);
+              }
               const noMainReward = m.isBounty || (gameMode === 'stage' && m.kind === 'midboss') || gameMode === 'boss_rush';
               const bonusShards = noMainReward ? 0 : (m.isBoss ? 4 : 2);
               accountShards += bonusShards;
-              if (noMainReward) {
+              const em = m.endlessMilestoneReward;
+              if (em) {
+                accountGold += em.gold;
+                accountGems += em.gems;
+                accountShards += em.shards;
+                showToast(`🌌 ${m.name} 격파! 보상: +${(m.accGold + em.gold).toLocaleString()}G · +${m.gems + em.gems}💎 · +${bonusShards + em.shards}✨!`);
+              } else if (noMainReward) {
                 showToast(`🎉 ${m.name} 격파! (전투 골드 +${Math.round(m.gold * killBonusMult)}G)`);
               } else {
                 showToast(`🎉 ${m.name} 격파! (+${m.gold}G · +${m.accGold.toLocaleString()}G · +${m.gems}💎 · +${bonusShards}✨)`);
               }
-              saveGameData();
+              scheduleCombatSave();
             } else if ((m.accGold > 0 || m.gems > 0 || m.shards > 0) && m.isSpecial) {
-              saveGameData();
+              scheduleCombatSave();
               if (m.kind === 'treasure' || m.shards > 0 || m.gems > 0) {
                 const drops = [];
                 if (m.accGold > 0) drops.push(`+${m.accGold}G`);
@@ -9240,23 +9569,30 @@
 
           if (m.stunTimer > 0) continue; // Stunned monsters cannot move
 
-          const wp = path[m.wpIdx];
-          const dx = wp.x - m.x;
-          const dy = wp.y - m.y;
-          const dist = Math.hypot(dx, dy);
           const hasteMult = (m.hasteTimer > 0 ? 1.32 : 1.0) * (m.enraged ? 1.25 : 1.0) * (m.voidFrenzied ? 1.22 : 1.0);
           const effSpeed = Math.max(4, m.speed * hasteMult * (1 - Math.min(0.70, m.slowFactor)));
-          const step = effSpeed * dt;
-          if (dist <= Math.max(6, step)) {
-            m.x = wp.x;
-            m.y = wp.y;
-            m.distTraveled = (m.distTraveled || 0) + dist;
-            m.wpIdx = (m.wpIdx + 1) % path.length;
-          } else {
-            m.facing = dx >= 0 ? 1 : -1;
-            m.x += (dx / dist) * step;
-            m.y += (dy / dist) * step;
-            m.distTraveled = (m.distTraveled || 0) + step;
+          // Exact waypoint carryover loop (no corner slowdown/overshoot, no early snap on slow mobs)
+          let remStep = effSpeed * dt;
+          let wpGuard = 0;
+          while (remStep > 0.0001 && wpGuard < 6) {
+            wpGuard++;
+            const wp = path[m.wpIdx];
+            const dx = wp.x - m.x;
+            const dy = wp.y - m.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist <= remStep) {
+              m.x = wp.x;
+              m.y = wp.y;
+              m.distTraveled = (m.distTraveled || 0) + dist;
+              remStep -= dist;
+              m.wpIdx = (m.wpIdx + 1) % path.length;
+            } else {
+              m.facing = dx >= 0 ? 1 : -1;
+              m.x += (dx / dist) * remStep;
+              m.y += (dy / dist) * remStep;
+              m.distTraveled = (m.distTraveled || 0) + remStep;
+              remStep = 0;
+            }
           }
         }
 
@@ -9286,13 +9622,16 @@
             for (const m of mobs) {
               const d = Math.hypot(m.x - u.x, m.y - u.y);
               if (d <= db.range) {
-                let score = d;
+                let score = -(m.distTraveled || 0);
                 if (mode === 'boss') {
-                  score = (m.isBoss ? -10000 : (m.isBounty || m.isSpecial ? -2000 : 0)) + d;
+                  // Prioritize Boss -> Bounty/Special -> furthest along path (first)
+                  score = (m.isBoss ? -1e9 : (m.isBounty || m.isSpecial ? -1e7 : 0)) - (m.distTraveled || 0);
                 } else if (mode === 'hp') {
                   score = -(m.hp + (m.shieldHp || 0));
                 } else if (mode === 'front') {
                   score = -(m.distTraveled || 0);
+                } else {
+                  score = d;
                 }
                 if (score < bestScore) {
                   bestScore = score;
@@ -9327,6 +9666,19 @@
               });
             } else if (p.target.hp > 0) {
               applyDamage(p.target, p.dmg, p.color, false, p.slow, p.mech, p.eqOpt, p.attacker || null);
+            } else {
+              // Single-target overkill fallback: retarget nearest living mob within 65px so shot isn't wasted
+              let alt = null;
+              let bestAltD = 65;
+              for (let mi = 0; mi < mobs.length; mi++) {
+                const cand = mobs[mi];
+                if (cand.hp <= 0) continue;
+                const ad = Math.hypot(cand.x - tx, cand.y - ty);
+                if (ad <= bestAltD) { bestAltD = ad; alt = cand; }
+              }
+              if (alt) {
+                applyDamage(alt, p.dmg, p.color, false, p.slow, p.mech, p.eqOpt, p.attacker || null);
+              }
             }
             if (!lowFxMode || p.tier >= 4 || vfxSprites.length < 40) {
               vfxSprites.push({
@@ -9398,24 +9750,6 @@
         const maxFloatCap = lowFxMode ? 45 : 100;
         if (vfxSprites.length > maxVfxCap) vfxSprites.splice(0, vfxSprites.length - maxVfxCap);
         if (floatTexts.length > maxFloatCap) floatTexts.splice(0, floatTexts.length - maxFloatCap);
-
-        const nextWaveTxt = gameMode === 'speed_rush'
-          ? `W${wave} (${formatClockStr(speedRushTimeLeft)})`
-          : `W${wave}/${getMaxWaveLabel()} (${Math.ceil(Math.max(0, waveTimer))}s)`;
-        const hudWaveEl = document.getElementById('hudWave');
-        if (hudWaveEl && hudWaveEl.textContent !== nextWaveTxt) hudWaveEl.textContent = nextWaveTxt;
-
-        // Live DPS refresh in inspector (throttled to 0.35s)
-        if (selectedSlotIdx !== null && battleElapsed - lastInspRefreshTime >= 0.35) {
-          lastInspRefreshTime = battleElapsed;
-          const selU = units.find(u => u.slotIdx === selectedSlotIdx);
-          const dpsEl = document.getElementById('selUnitDps');
-          if (selU && dpsEl) {
-            const aliveSec = Math.max(0.8, battleElapsed - (selU.spawnTime ?? 0));
-            const curDps = Math.round((selU.totalDmg || 0) / aliveSec);
-            dpsEl.textContent = `📊 누적: ${formatCompactNum(selU.totalDmg || 0)} | 처치: ${selU.kills || 0} | DPS: ${formatCompactNum(curDps)}/s`;
-          }
-        }
       }
 
       function renderGameOverSummary() {
@@ -10492,8 +10826,10 @@
       function renderGame(t) {
         ctx.save();
         ctx.setTransform(CANVAS_DPR, 0, 0, CANVAS_DPR, 0, 0);
-        if (screenShake > 0) {
-          ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+        if (screenShake > 0 && !reduceMotion) {
+          // Trauma-squared smooth summed-sine camera shake (no per-frame random static buzz)
+          const mag = screenShake * screenShake * 11;
+          ctx.translate(Math.sin(_shakePhase * 1.7) * mag, Math.sin(_shakePhase * 2.3) * mag * 0.72);
         }
 
         const activeMapKey = getActiveBattleMapKey();
@@ -10511,10 +10847,16 @@
         // World-Specific Living 2.5D Ground FX (water glints, oasis ripples, magma pulse, caustics, galaxy)
         drawWorld25DGroundFX(ctx, activeMapKey, t);
 
-        // 3D Extruded Beveled Pedestals & Recessed Empty Rune Sockets
+        // 3D Extruded Beveled Pedestals & Recessed Empty Rune Sockets (O(1) slot lookup)
+        _slotUnitMap.length = mapObj.slots.length;
+        for (let si = 0; si < mapObj.slots.length; si++) _slotUnitMap[si] = null;
+        for (let ui = 0; ui < units.length; ui++) {
+          const u = units[ui];
+          if (u && u.slotIdx >= 0 && u.slotIdx < _slotUnitMap.length) _slotUnitMap[u.slotIdx] = u;
+        }
         mapObj.slots.forEach((slot, idx) => {
           const isSel = idx === selectedSlotIdx;
-          const occUnit = units.find(u => u.slotIdx === idx);
+          const occUnit = _slotUnitMap[idx];
           const isMoveTarget = (moveModeSlotIdx !== null && moveModeSlotIdx !== idx) || (isDraggingUnit && dragSourceSlotIdx !== null && dragSourceSlotIdx !== idx);
           const isDragHover = isDraggingUnit && dragHoverSlotIdx === idx && dragSourceSlotIdx !== idx;
 
@@ -10554,14 +10896,21 @@
           }
         });
 
-        // Strict Y-Depth Sorting for 2.5D Overlap Realism
-        const entities = [
-          ...mobs.map(m => ({ type: 'mob', y: m.y, obj: m })),
-          ...units.map(u => ({ type: 'unit', y: u.y, obj: u }))
-        ].sort((a, b) => a.y - b.y);
+        // Strict Y-Depth Sorting for 2.5D Overlap Realism (reused buffer to cut per-frame GC allocations)
+        _renderEntities.length = 0;
+        for (let i = 0; i < mobs.length; i++) {
+          const m = mobs[i];
+          _renderEntities.push({ type: 0, y: m.y, obj: m });
+        }
+        for (let i = 0; i < units.length; i++) {
+          const u = units[i];
+          _renderEntities.push({ type: 1, y: u.y, obj: u });
+        }
+        _renderEntities.sort((a, b) => a.y - b.y);
 
-        for (const ent of entities) {
-          if (ent.type === 'mob') drawMob(ent.obj, t);
+        for (let i = 0; i < _renderEntities.length; i++) {
+          const ent = _renderEntities[i];
+          if (ent.type === 0) drawMob(ent.obj, t);
           else drawUnitSprite(ent.obj, t);
         }
 
@@ -13524,6 +13873,13 @@
             ? 'game-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-emerald-500/50 text-xs font-semibold text-emerald-300'
             : 'game-btn px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-400';
         }
+        const btnRm = document.getElementById('btnToggleReduceMotion');
+        if (btnRm) {
+          btnRm.textContent = `🌀 흔들림·플래시 감소: ${reduceMotion ? 'ON' : 'OFF'}`;
+          btnRm.className = reduceMotion
+            ? 'game-btn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/50 text-xs font-semibold text-cyan-300'
+            : 'game-btn px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-400';
+        }
       }
 
       function renderLobbyLabTab() {
@@ -14499,7 +14855,8 @@
             const dmg = Math.round(m.maxHp * pct);
             applyDamage(m, dmg, '#38bdf8', true, 0.3, null);
           });
-          screenShake = 0.35;
+          addScreenShake(0.45);
+          triggerHitStop(0.06, 0.10);
           playSound('mythic');
           showToast(`⚡ 성광 충격파 발동! 일반 18%·보스 5% 피해 & 기절 (잔여 ${remUses}회 · 쿨 20s)`);
         } else if (id === 'bossBane') {
@@ -14644,7 +15001,15 @@
         if (mobs.some(m => m.isBoss)) {
           return showToast('보스를 처치한 후 다음 웨이브로 즉시 진행할 수 있습니다!');
         }
-        advanceToWave(wave + 1);
+        if (waveSpawnLeft > 0) {
+          return showToast(`⏳ 현재 웨이브 몬스터 출현 중(${waveSpawnLeft}마리 남음)에는 조기 호출할 수 없습니다!`);
+        }
+        const rw = getActiveRewardSummary();
+        const skippedSec = Math.max(0, Math.min(20, waveTimer));
+        const earlyBonus = (gameMode === 'boss_rush')
+          ? 0
+          : Math.round(skippedSec * (1.8 + wave * 0.15) * rw.battleScale);
+        advanceToWave(wave + 1, { earlyBonus });
       });
       document.getElementById('btnMythicRecipeModal').addEventListener('click', () => {
         syncUI();
@@ -14671,7 +15036,7 @@
         units.splice(idx, 1);
         moveModeSlotIdx = null;
         markSynergyCacheDirty();
-        playSound('summon');
+        playSound('sell');
         showToast(`${UNIT_DB[u.tier][u.sub].name} 판매 완료 (+${refund} G)`);
         syncUI();
       });
@@ -14725,8 +15090,9 @@
         if (ultCd > 0) return showToast(`전체 궁극기 쿨타임: ${Math.ceil(ultCd)}초`);
         if (mobs.length === 0) return showToast('공격할 몬스터가 없습니다!');
         ultCd = 14;
-        screenShake = 0.35;
-        playSound('mythic');
+        addScreenShake(0.55);
+        triggerHitStop(0.08, 0.08);
+        playSound('ultimate');
         units.forEach(u => {
           const target = mobs[Math.floor(Math.random() * mobs.length)];
           if (target) fireUnitAttack(u, target, true);
@@ -14825,6 +15191,13 @@
         saveGameData();
         syncAudioButtonsUI();
         showToast(lowFxMode ? '✨ 이펙트 간소화 ON (배터리·프레임 최적화)' : '✨ 이펙트 간소화 OFF (전체 이펙트)');
+      });
+      document.getElementById('btnToggleReduceMotion')?.addEventListener('click', () => {
+        reduceMotion = !reduceMotion;
+        if (reduceMotion) { screenShake = 0; _hitStopRemain = 0; }
+        saveGameData();
+        syncAudioButtonsUI();
+        showToast(reduceMotion ? '🌀 흔들림·플래시 감소 ON (광과민·멀미 완화)' : '🌀 흔들림·플래시 감소 OFF');
       });
 
       // 3-Step First-Run Onboarding Guide Controller
@@ -14953,20 +15326,30 @@
             raw = new TextDecoder().decode(bytes);
           }
           const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object' || typeof parsed.accountGold !== 'number' || !Array.isArray(parsed.inventory)) {
+          if (!parsed || typeof parsed !== 'object' || typeof parsed.accountGold !== 'number' || !Number.isFinite(parsed.accountGold) || parsed.accountGold < 0 || !Array.isArray(parsed.inventory)) {
             return showToast('❌ 올바른 랜덤 캐릭터 디펜스 세이브 형식이 아닙니다.');
           }
-          parsed.saveUpdatedAt = Date.now();
-          saveUpdatedAt = parsed.saveUpdatedAt;
-          localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+          const migrated = migrateSaveSchema(parsed);
+          if (!migrated || migrated.__newerVersion) {
+            return showToast(`❌ 호환되지 않는 상위 버전(v${migrated?.__newerVersion || '?'}) 세이브입니다.`);
+          }
+          try {
+            const curRaw = localStorage.getItem(SAVE_KEY);
+            if (curRaw && curRaw.length > 20) localStorage.setItem(SAVE_BACKUP_KEY, curRaw);
+          } catch (_) {}
+          migrated.saveUpdatedAt = Date.now();
+          migrated.importedFromManualBackup = true;
+          saveUpdatedAt = migrated.saveUpdatedAt;
+          localStorage.setItem(SAVE_KEY, JSON.stringify(migrated));
           loadGameData();
+          saveGameData();
           syncAudioButtonsUI();
           updateBgmGain();
           resetGame();
           renderLobbyAll();
           syncUI();
           if (typeof pushSaveToCloud === 'function') pushSaveToCloud(true, true);
-          showToast('✅ 세이브 데이터를 성공적으로 불러왔습니다!');
+          showToast('✅ 세이브 데이터를 성공적으로 불러왔습니다! (수동 복원 기록은 리더보드 자동 등록 제외)');
         } catch (_) {
           showToast('❌ 세이브 데이터 해석에 실패했습니다. JSON/코드를 확인하세요.');
         }
@@ -15055,8 +15438,30 @@
         }
       });
 
+      // Unified Modal Stack ESC Closer (works in both Lobby & Battle)
+      const MODAL_STACK_IDS = ['itemConfirmModal', 'onboardingModal', 'leaderboardModal', 'installAppModal', 'codexModal', 'mythicRecipeModal', 'settingsModal', 'exitMainModal'];
+      function closeTopmostModal() {
+        for (let i = 0; i < MODAL_STACK_IDS.length; i++) {
+          const mid = MODAL_STACK_IDS[i];
+          const el = document.getElementById(mid);
+          if (el && !el.classList.contains('hidden')) {
+            if (mid === 'exitMainModal' && typeof closeExitMainModal === 'function') closeExitMainModal(true);
+            else if (mid === 'onboardingModal' && typeof closeOnboardingModal === 'function') closeOnboardingModal();
+            else el.classList.add('hidden');
+            return true;
+          }
+        }
+        return false;
+      }
+
       // Keyboard Shortcuts
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (closeTopmostModal()) {
+            e.preventDefault();
+            return;
+          }
+        }
         if (inLobby) return;
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
         if (e.code === 'Space') { e.preventDefault(); summonRandomUnit(null); }
@@ -15088,7 +15493,7 @@
       // =====================================================================
       // Mobile Game Runtime (PWA + Android APK) & Real-Time OTA / Live-Ops
       // =====================================================================
-      const APP_BUILD_ID = '2026.12.09-ui-readability-v16';
+      const APP_BUILD_ID = '2026.12.14-security-audio-perf-v18';
       let deferredInstallPrompt = null;
       let pwaSwRegistered = false;
       let swRegistrationRef = null;
@@ -15442,8 +15847,22 @@
         if (banner) banner.classList.remove('hidden');
         updateLiveVersionLabel('새 버전 준비됨!');
 
-        // 로비 대기 상태(모달 미열림) 또는 강제 업데이트 플래그 시 자동 동기화
-        if ((inLobby && !hasOpenModal) || (remoteInfo && remoteInfo.forceReload)) {
+        // 로비 대기 상태(모달 미열림) 또는 강제 업데이트 플래그 시 자동 동기화 (무한 리로드 서킷브레이커 포함)
+        const targetKey = `${remoteInfo?.buildId || ''}_${remoteInfo?.commit || ''}`;
+        let canAutoReload = true;
+        try {
+          const lastKey = sessionStorage.getItem('rcd_auto_reload_key') || '';
+          const lastAt = Number(sessionStorage.getItem('rcd_auto_reload_at') || '0');
+          if (lastKey === targetKey && (Date.now() - lastAt) < 60000) {
+            canAutoReload = false;
+          }
+        } catch (_) {}
+
+        if (canAutoReload && ((inLobby && !hasOpenModal) || (remoteInfo && remoteInfo.forceReload))) {
+          try {
+            sessionStorage.setItem('rcd_auto_reload_key', targetKey);
+            sessionStorage.setItem('rcd_auto_reload_at', String(Date.now()));
+          } catch (_) {}
           showToast(`✨ 새 업데이트(${remoteInfo?.commit || '최신'}) 감지! 자동 적용 중...`);
           setTimeout(applyLatestUpdateNow, 1200);
         } else {
@@ -15748,17 +16167,15 @@
         try {
           const u = fbAuth.currentUser;
           const updatedMs = Number(localObj.saveUpdatedAt) || saveUpdatedAt || Date.now();
-          const adminMs = Number(localObj.adminEditedAt) || lastAdminEditedAt || 0;
           await fbMod.setDoc(fbMod.doc(fbDb, 'saves', u.uid), {
             uid: u.uid,
-            email: u.email || '',
+            email: (u.email || '').slice(0, 120),
             isAnonymous: !!u.isAnonymous,
             saveJson: JSON.stringify(localObj),
-            accountGold: Number(localObj.accountGold) || 0,
-            accountGems: Number(localObj.accountGems) || 0,
-            accountShards: Number(localObj.accountShards) || 0,
+            accountGold: safeNonNegNum(localObj.accountGold, 0),
+            accountGems: safeNonNegNum(localObj.accountGems, 0),
+            accountShards: safeNonNegNum(localObj.accountShards, 0),
             updatedAtMs: updatedMs,
-            adminEditedAt: adminMs,
             appVersion: typeof APP_LIVE_VERSION !== 'undefined' ? APP_LIVE_VERSION : ''
           }, { merge: true });
           lastCloudSyncAt = Date.now();
@@ -16044,6 +16461,7 @@
       }
 
       async function syncPersonalBestsToLeaderboard() {
+        if (importedFromManualBackup) return;
         if (!fbReady || !fbDb || !fbMod || !fbAuth || !fbAuth.currentUser) return;
         if (bestEndlessWave > 0) await submitLeaderboardScore('endless', bestEndlessWave, true);
         if (bestBossRushSec > 0) await submitLeaderboardScore('boss_rush', bestBossRushSec, true);
@@ -16637,6 +17055,9 @@
       window.onload = () => {
         const bar = document.getElementById('splashProgressBar');
         if (bar) bar.style.width = '68%';
+        syncDeferredAssetPaths();
+        initProceduralAssets();
+        initUiCatalogAssets();
         hydrateStaticAssetImages();
         syncHapticBtnUI();
         syncAudioButtonsUI();
