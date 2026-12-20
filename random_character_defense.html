@@ -6473,12 +6473,14 @@
         if (slots[item.slot] === item.uid) {
           slots[item.slot] = null;
           markEquipmentCacheDirty();
+          playSound('equip', { unequip: true });
           showToast(`${getUnitDisplayName(gKey)} [${item.name}] 장착 해제`);
           return;
         }
         if (onlyGrp && gKey !== onlyGrp) {
           selectedForgeCharKey = onlyGrp;
           const he = getItemHeroExclusive(item);
+          playSound('warning');
           showToast(`🌟 [${item.name}]은(는) ${he ? `${he.heroName} ` : ''}신화·초월 전용 장비입니다! [신화 · 초월] 프리셋으로 전환했습니다.`);
           return;
         }
@@ -6486,6 +6488,7 @@
         slots[item.slot] = item.uid;
         markEquipmentCacheDirty();
         const he = getItemHeroExclusive(item);
+        playSound('equip', { isExclusive: Boolean(he) });
         if (prevOwner && prevOwner !== gKey) {
           showToast(`[${item.name}]을(를) ${getUnitShortName(prevOwner)}에서 이동하여 ${getUnitShortName(gKey)}에 장착!`);
         } else if (he) {
@@ -6703,22 +6706,106 @@
       // Audio Synthesizer v3 (Bus-Routed Reverb + Perceptual Squared Volume + Lookahead BGM + Auto-Ducking)
       let audioCtx = null;
       let audioMaster = null;
+      let uiGain = null;
       let sfxGain = null;
+      let sfxBusComp = null;
       let bgmGain = null;
       let bgmDuckGain = null;
+      let bgmRevDuckGain = null;
       let sfxRevSendGain = null;
       let bgmRevSendGain = null;
       let reverbSend = null;
       let bgmTimer = null;
       let bgmNextStepTime = 0;
       let bgmStepIdx = 0;
+      let _lastBgmTrackMode = 'lobby';
+      let _bgmFadeUntil = 0;
+      let _activeVoices = 0;
+      let _lastAnySfxMs = 0;
+      let _lastDangerTickSec = -1;
       let noiseBuffer = null;
       const _sfxLastPlayed = Object.create(null);
 
-      // Map 0..1 slider perceptually (squared curve) with true silence at 0
+      // 지각적 볼륨 곡선 (x^1.35): 0에서 완전 무음 보장, 기본 30%에서도 소형 스피커 가청성 확보
       function sliderToPerceptualGain(v) {
         const clamped = Math.max(0, Math.min(1, Number(v) || 0));
-        return clamped <= 0.001 ? 0 : clamped * clamped;
+        return clamped <= 0.001 ? 0 : Math.pow(clamped, 1.35);
+      }
+
+      // 동시 발음 보이스 상한(저사양 모드 축소) 및 우선순위 스틸링
+      function getMaxActiveVoices() {
+        return lowFxMode ? 18 : 28;
+      }
+      function canSpawnVoice(priority = 1) {
+        const maxV = getMaxActiveVoices();
+        if (priority >= 3) return _activeVoices < maxV + 8;
+        if (priority === 2) return _activeVoices < maxV;
+        return _activeVoices < Math.floor(maxV * 0.72);
+      }
+      function trackVoiceCleanup(sourceNode, nodesToDisconnect = []) {
+        _activeVoices++;
+        let cleaned = false;
+        const cleanup = () => {
+          if (cleaned) return;
+          cleaned = true;
+          _activeVoices = Math.max(0, _activeVoices - 1);
+          try { sourceNode.onended = null; } catch (_) {}
+          for (let i = 0; i < nodesToDisconnect.length; i++) {
+            try { nodesToDisconnect[i].disconnect(); } catch (_) {}
+          }
+          try { sourceNode.disconnect(); } catch (_) {}
+        };
+        try { sourceNode.onended = cleanup; } catch (_) { cleanup(); }
+        return cleanup;
+      }
+
+      // 결정적(Deterministic) PRNG — 매 부팅 시 동일한 리버브 IR 음색 보장
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // 소프트 클리핑 커브 (부드러운 tanh 포화로 순간 피크 깨짐 방지)
+      function makeSoftClipCurve(samples = 256, drive = 1.35) {
+        const curve = new Float32Array(samples);
+        const norm = Math.tanh(drive);
+        for (let i = 0; i < samples; i++) {
+          const x = (i * 2) / (samples - 1) - 1;
+          curve[i] = Math.tanh(x * drive) / norm;
+        }
+        return curve;
+      }
+
+      // 월드(1~10)별 BGM 조성·밝기·템포 변주 프로파일
+      function getWorldAudioProfile(worldNum) {
+        const w = Math.max(1, Math.min(10, Number(worldNum) || 1));
+        const profiles = {
+          1: { semi: 0, tempo: 1.00, cut: 1.00, lead: 'triangle', rev: 0.20 }, // 초원 (밝은 기본)
+          2: { semi: -2, tempo: 0.96, cut: 0.88, lead: 'triangle', rev: 0.26 }, // 사막
+          3: { semi: 3, tempo: 0.97, cut: 1.18, lead: 'sine', rev: 0.32 }, // 빙하 (투명·차가움)
+          4: { semi: -3, tempo: 1.04, cut: 0.82, lead: 'sawtooth', rev: 0.22 }, // 화산 (묵직·긴장)
+          5: { semi: 1, tempo: 0.95, cut: 0.94, lead: 'sine', rev: 0.34 }, // 아틀란티스 (공간감)
+          6: { semi: -1, tempo: 0.98, cut: 0.92, lead: 'triangle', rev: 0.28 }, // 유적
+          7: { semi: 2, tempo: 1.02, cut: 1.12, lead: 'triangle', rev: 0.24 }, // 하늘섬
+          8: { semi: -4, tempo: 1.03, cut: 0.80, lead: 'sawtooth', rev: 0.30 }, // 심연
+          9: { semi: 4, tempo: 1.01, cut: 1.15, lead: 'sine', rev: 0.33 }, // 성소
+          10: { semi: -5, tempo: 1.05, cut: 0.96, lead: 'sawtooth', rev: 0.30 } // 최종 결전
+        };
+        return profiles[w] || profiles[1];
+      }
+
+      // iOS/모바일 오디오 세션 선언 (무음 스위치 대응)
+      function configureAudioSession() {
+        try {
+          if (typeof navigator !== 'undefined' && navigator.audioSession && 'type' in navigator.audioSession) {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (_) {}
       }
 
       function isBgmAudibleNow() {
@@ -6726,32 +6813,46 @@
         return Boolean(soundOn && bgmOn && bgmVolume > 0.001 && !docHidden && !(!inLobby && (paused || gameOver)));
       }
 
-      function duckBgm(holdSec = 0.65, dipLevel = 0.35) {
-        if (!audioCtx || !bgmDuckGain) return;
+      // 덕킹 선행 여유(leadSec) 적용: 어택이 먼저 치고 부드럽게 눌린 뒤 복귀 (리버브 센드까지 동시 덕킹!)
+      function duckBgm(holdSec = 0.65, dipLevel = 0.34, leadSec = 0.09) {
+        if (!audioCtx) return;
         const now = audioCtx.currentTime;
-        try {
-          bgmDuckGain.gain.cancelScheduledValues(now);
-          bgmDuckGain.gain.setTargetAtTime(dipLevel, now, 0.03);
-          bgmDuckGain.gain.setTargetAtTime(1.0, now + holdSec, 0.28);
-        } catch (_) {}
+        const safeDip = Math.max(0.08, Math.min(1, dipLevel));
+        const safeLead = Math.max(0.015, Math.min(0.18, leadSec));
+        [bgmDuckGain, bgmRevDuckGain].forEach((node) => {
+          if (!node) return;
+          try {
+            node.gain.cancelScheduledValues(now);
+            const curVal = Math.max(0.08, Math.min(1.0, node.gain.value || 1.0));
+            node.gain.setValueAtTime(curVal, now);
+            node.gain.linearRampToValueAtTime(safeDip, now + safeLead);
+            node.gain.setTargetAtTime(1.0, now + safeLead + holdSec, 0.24);
+          } catch (_) {}
+        });
       }
 
       function updateBgmGain() {
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
         const effSfx = soundOn ? sliderToPerceptualGain(sfxVolume) : 0;
-        const effBgm = isBgmAudibleNow() ? (0.34 * sliderToPerceptualGain(bgmVolume)) : 0;
+        const effUi = soundOn ? Math.min(1.0, effSfx * 1.15) : 0;
+        const effBgm = isBgmAudibleNow() ? (0.56 * sliderToPerceptualGain(bgmVolume)) : 0;
+        const wProf = getWorldAudioProfile(typeof currentMap !== 'undefined' && MAPS[currentMap] ? MAPS[currentMap].worldNum : 1);
+        const revScale = lowFxMode ? 0 : 1;
         if (sfxGain) {
-          sfxGain.gain.setTargetAtTime(effSfx, now, 0.035);
+          sfxGain.gain.setTargetAtTime(effSfx, now, 0.03);
+        }
+        if (uiGain) {
+          uiGain.gain.setTargetAtTime(effUi, now, 0.025);
         }
         if (sfxRevSendGain) {
-          sfxRevSendGain.gain.setTargetAtTime(effSfx * 0.24, now, 0.035);
+          sfxRevSendGain.gain.setTargetAtTime(effSfx * 0.20 * revScale, now, 0.035);
         }
         if (bgmGain) {
           bgmGain.gain.setTargetAtTime(effBgm, now, 0.08);
         }
         if (bgmRevSendGain) {
-          bgmRevSendGain.gain.setTargetAtTime(effBgm * 0.24, now, 0.08);
+          bgmRevSendGain.gain.setTargetAtTime(effBgm * wProf.rev * revScale, now, 0.08);
         }
         if (effBgm > 0) {
           startBgmLoop();
@@ -6769,22 +6870,24 @@
       }
 
       function playKick(startT, gainAmt, destNode) {
+        if (!canSpawnVoice(2)) return;
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(145, startT);
-        osc.frequency.exponentialRampToValueAtTime(42, startT + 0.11);
+        osc.frequency.exponentialRampToValueAtTime(44, startT + 0.11);
         g.gain.setValueAtTime(0.0001, startT);
         g.gain.linearRampToValueAtTime(gainAmt, startT + 0.004);
         g.gain.exponentialRampToValueAtTime(0.0001, startT + 0.14);
         osc.connect(g);
         g.connect(destNode);
+        trackVoiceCleanup(osc, [g]);
         osc.start(startT);
         osc.stop(startT + 0.16);
       }
 
       function playHat(startT, gainAmt, dur, destNode) {
-        if (!noiseBuffer) return;
+        if (!noiseBuffer || !canSpawnVoice(1)) return;
         const src = audioCtx.createBufferSource();
         src.buffer = noiseBuffer;
         const flt = audioCtx.createBiquadFilter();
@@ -6797,6 +6900,7 @@
         src.connect(flt);
         flt.connect(g);
         g.connect(destNode);
+        trackVoiceCleanup(src, [flt, g]);
         src.start(startT);
         src.stop(startT + dur + 0.015);
       }
@@ -6806,10 +6910,35 @@
 
         const isBossTrack = !inLobby && (mobs.some(m => m.isBoss) || wave === 15 || wave === 30);
         const trackMode = inLobby ? 'lobby' : (isBossTrack ? 'boss' : 'battle');
+        const worldNum = (typeof currentMap !== 'undefined' && MAPS[currentMap]) ? MAPS[currentMap].worldNum : 1;
+        const wProf = getWorldAudioProfile(worldNum);
+        const transpose = Math.pow(2, wProf.semi / 12);
+
+        // 트랙 전환(로비↔전투↔보스) 시 부드러운 크로스페이드 + 보스 진입 스위프
+        if (trackMode !== _lastBgmTrackMode) {
+          _lastBgmTrackMode = trackMode;
+          _bgmFadeUntil = startT + 0.36;
+          [bgmDuckGain, bgmRevDuckGain].forEach((node) => {
+            if (!node) return;
+            try {
+              node.gain.cancelScheduledValues(startT);
+              node.gain.setValueAtTime(Math.max(0.18, node.gain.value || 1.0), startT);
+              node.gain.linearRampToValueAtTime(0.22, startT + 0.14);
+              node.gain.linearRampToValueAtTime(1.0, startT + 0.48);
+            } catch (_) {}
+          });
+          if (trackMode === 'boss' && noiseBuffer) {
+            playTimpani(startT, 98, 0.45, 0.24, sfxGain, 0, 2);
+            playNoise(startT, 0.36, 0.065, 'bandpass', 380, 1750, 0, true, 2, sfxGain);
+          }
+        }
+
         const step = bgmStepIdx % 32;
         bgmStepIdx++;
+        const fadeMul = startT < _bgmFadeUntil ? 0.65 : 1.0;
 
         if (trackMode === 'lobby') {
+          // 에픽 판타지 오케스트라 로비: 현악 패드 + 하프 아르페지오 + 셀레스타/플루트 FM + 은은한 팀파니
           const chordRoots = [220.00, 174.61, 261.63, 196.00]; // Am - F - C - G
           const arpNotes = [
             440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 440.00, 329.63,
@@ -6820,16 +6949,18 @@
           const bar = Math.floor(step / 8);
           const root = chordRoots[bar];
           if (step % 8 === 0) {
-            playTone('triangle', root * 0.5, root * 0.5, startT, 1.85, 0.14, 520, bgmGain, 0, true);
-            playTone('sine', root * 1.5, root * 1.5, startT, 1.75, 0.06, 900, bgmGain, -0.18, true);
+            playEnsemble('sawtooth', root * 0.5, lowFxMode ? [0] : [-10, 10], startT, 2.05, 0.085 * fadeMul, 420, 820, bgmGain, 0, true, 2, 0.14);
+            playEnsemble('triangle', root * 1.5, lowFxMode ? [0] : [-8, 8], startT, 1.95, 0.048 * fadeMul, 900, 1400, bgmGain, -0.18, true, 2, 0.16);
+            playTimpani(startT, root * 0.5, 0.42, 0.10 * fadeMul, bgmGain, 0, 2);
           }
           const harpF = arpNotes[step];
-          playTone('triangle', harpF, harpF, startT, 0.36, 0.075, 2200, bgmGain, (step % 2 === 0 ? -0.22 : 0.22), true);
+          playPluck(harpF, startT, 0.44, 0.085 * fadeMul, 3200, (step % 2 === 0 ? -0.26 : 0.26), bgmGain, true, 2, 'triangle');
           if (step % 4 === 0) {
-            playTone('sine', harpF * 1.5, harpF * 1.5, startT + 0.04, 0.45, 0.032, 1800, bgmGain, 0.12, true);
+            playFM(harpF * 1.5, 2.0, 0.85, startT + 0.03, 0.52, 0.034 * fadeMul, bgmGain, 0.14, true, 2);
           }
           return 0.275;
         } else if (trackMode === 'battle') {
+          // 에픽 판타지 오케스트라 전투: 행진 팀파니 + 첼로/비올라 오스티나토 + 호른 스웰 + 하프/플루트 선율
           const bassSeq = [146.83, 146.83, 116.54, 116.54, 130.81, 130.81, 110.00, 138.59];
           const leadSeq = [
             587.33, 0, 698.46, 880.00, 783.99, 698.46, 659.25, 587.33,
@@ -6837,19 +6968,25 @@
             523.25, 0, 659.25, 783.99, 880.00, 783.99, 698.46, 659.25,
             587.33, 659.25, 698.46, 880.00, 659.25, 587.33, 554.37, 0
           ];
-          if (step % 4 === 0) playKick(startT, 0.22, bgmGain);
-          if (step % 2 === 1) playHat(startT, 0.038, 0.035, bgmGain);
-          if (step % 2 === 0) {
-            const bf = bassSeq[Math.floor(step / 4) % bassSeq.length];
-            playTone('sawtooth', bf, bf * 0.995, startT, 0.22, 0.095, 540, bgmGain, -0.06);
+          const curRoot = bassSeq[Math.floor(step / 4) % bassSeq.length] * transpose;
+          if (step % 4 === 0) playTimpani(startT, curRoot * 0.75, 0.34, 0.22 * fadeMul, bgmGain, step % 8 === 0 ? -0.14 : 0.14, 2);
+          if (step % 8 === 6) playTimpani(startT, curRoot, 0.24, 0.15 * fadeMul, bgmGain, 0.18, 2);
+          if (step % 2 === 1) playHat(startT, 0.032 * fadeMul, 0.032, bgmGain);
+          // 첼로/비올라 피치카토 오스티나토
+          playPluck(curRoot * (step % 2 === 0 ? 1 : 1.5), startT, 0.22, 0.088 * fadeMul, 1650 * wProf.cut, -0.12, bgmGain, false, 2, 'sawtooth');
+          if (step % 8 === 0) {
+            // 프렌치 호른 섹션 스웰
+            playEnsemble('sawtooth', curRoot, lowFxMode ? [0] : [-12, 12], startT, 0.96, 0.068 * fadeMul, 520 * wProf.cut, 1380 * wProf.cut, bgmGain, 0.06, true, 2, 0.09);
           }
           const lf = leadSeq[step];
           if (lf > 0) {
-            playTone('triangle', lf, lf, startT, 0.21, 0.085, 2400, bgmGain, (step % 2 === 0 ? -0.16 : 0.16), true);
-            if (step % 4 === 0) playTone('sine', lf * 0.5, lf * 0.5, startT, 0.34, 0.055, 1100, bgmGain, 0);
+            const lfW = lf * transpose;
+            playPluck(lfW, startT, 0.32, 0.088 * fadeMul, 3200 * wProf.cut, (step % 2 === 0 ? -0.2 : 0.2), bgmGain, true, 2, wProf.lead);
+            if (step % 4 === 0) playFM(lfW, 2.0, 1.0, startT, 0.36, 0.044 * fadeMul, bgmGain, 0, true, 2);
           }
-          return 0.225;
+          return 0.222 / wProf.tempo;
         } else {
+          // 에픽 판타지 오케스트라 보스: 더블 팀파니 + 전쟁 호른 스타브 + 16분음표 현악 트레몰로 + 성당 종 FM
           const bassSeq = [82.41, 82.41, 98.00, 98.00, 110.00, 110.00, 123.47, 116.54];
           const leadSeq = [
             659.25, 783.99, 987.77, 932.33, 783.99, 659.25, 739.99, 659.25,
@@ -6857,17 +6994,19 @@
             659.25, 987.77, 1174.66, 987.77, 880.00, 783.99, 659.25, 739.99,
             783.99, 880.00, 987.77, 1174.66, 1318.51, 987.77, 739.99, 622.25
           ];
-          if (step % 4 === 0 || step % 8 === 6) playKick(startT, 0.28, bgmGain);
-          playHat(startT, (step % 2 === 0 ? 0.032 : 0.052), 0.03, bgmGain);
-          if (step % 2 === 0) {
-            const bf = bassSeq[Math.floor(step / 4) % bassSeq.length];
-            playTone('sawtooth', bf, bf, startT, 0.20, 0.125, 680, bgmGain, -0.10);
-            playTone('square', bf * 2, bf * 2, startT, 0.16, 0.045, 950, bgmGain, 0.10);
+          const curRoot = bassSeq[Math.floor(step / 4) % bassSeq.length] * transpose;
+          if (step % 4 === 0 || step % 8 === 6) playTimpani(startT, curRoot, 0.30, 0.26 * fadeMul, bgmGain, step % 4 === 0 ? -0.15 : 0.15, 2);
+          if (step % 8 === 4) playAnvil(startT, 0.08 * fadeMul, bgmGain, 0.20, 1);
+          playHat(startT, (step % 2 === 0 ? 0.028 : 0.048) * fadeMul, 0.028, bgmGain);
+          if (step % 4 === 0) {
+            playEnsemble('sawtooth', curRoot * 2, lowFxMode ? [0] : [-14, 14], startT, 0.62, 0.082 * fadeMul, 620 * wProf.cut, 1950 * wProf.cut, bgmGain, 0, true, 2, 0.045);
           }
-          const lf = leadSeq[step];
-          playTone('sawtooth', lf, lf, startT, 0.18, 0.068, 2600, bgmGain, (step % 2 === 0 ? -0.22 : 0.22), true);
-          playTone('triangle', lf * 0.5, lf * 0.5, startT, 0.22, 0.06, 1400, bgmGain, 0, true);
-          return 0.192;
+          const lf = leadSeq[step] * transpose;
+          playPluck(lf, startT, 0.24, 0.072 * fadeMul, 3400 * wProf.cut, (step % 2 === 0 ? -0.24 : 0.24), bgmGain, true, 2, 'sawtooth');
+          if (step % 8 === 0) {
+            playFM(lf * 0.5, 2.0, 1.8, startT, 0.52, 0.055 * fadeMul, bgmGain, 0, true, 2);
+          }
+          return 0.188 / wProf.tempo;
         }
       }
 
@@ -6899,40 +7038,70 @@
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return false;
+          configureAudioSession();
           audioCtx = new AC();
-          const comp = audioCtx.createDynamicsCompressor();
-          comp.threshold.value = -15;
-          comp.knee.value = 18;
-          comp.ratio.value = 6;
-          comp.attack.value = 0.003;
-          comp.release.value = 0.14;
+          audioCtx.addEventListener('statechange', () => {
+            try {
+              if (!document.hidden && soundOn && (audioCtx.state === 'interrupted' || audioCtx.state === 'suspended')) {
+                audioCtx.resume().catch(() => {});
+              }
+            } catch (_) {}
+          });
 
-          const lowBoost = audioCtx.createBiquadFilter();
-          lowBoost.type = 'lowshelf';
-          lowBoost.frequency.value = 130;
-          lowBoost.gain.value = 4.2;
+          // 마스터 체인: 저역 하이패스(45Hz, 소형 스피커 보호) -> 완만한 톤 쉐이핑 -> 소프트 클리퍼 -> 전용 피크 리미터
+          const masterGain = audioCtx.createGain();
+          masterGain.gain.value = 1.0;
+
+          const subCut = audioCtx.createBiquadFilter();
+          subCut.type = 'highpass';
+          subCut.frequency.value = 45;
+          subCut.Q.value = 0.7;
+
+          const lowWarm = audioCtx.createBiquadFilter();
+          lowWarm.type = 'lowshelf';
+          lowWarm.frequency.value = 110;
+          lowWarm.gain.value = 1.8;
 
           const hiSmooth = audioCtx.createBiquadFilter();
           hiSmooth.type = 'highshelf';
           hiSmooth.frequency.value = 6500;
-          hiSmooth.gain.value = -2.2;
+          hiSmooth.gain.value = -1.8;
 
-          const masterGain = audioCtx.createGain();
-          masterGain.gain.value = 1.0;
-          masterGain.connect(lowBoost);
-          lowBoost.connect(hiSmooth);
-          hiSmooth.connect(comp);
-          comp.connect(audioCtx.destination);
+          const softClip = audioCtx.createWaveShaper();
+          softClip.curve = makeSoftClipCurve(256, 1.35);
+          softClip.oversample = '2x';
+
+          const limiter = audioCtx.createDynamicsCompressor();
+          limiter.threshold.value = -3.0;
+          limiter.knee.value = 0;
+          limiter.ratio.value = 20;
+          limiter.attack.value = 0.001;
+          limiter.release.value = 0.08;
+
+          masterGain.connect(subCut);
+          subCut.connect(lowWarm);
+          lowWarm.connect(hiSmooth);
+          hiSmooth.connect(softClip);
+          softClip.connect(limiter);
+          limiter.connect(audioCtx.destination);
           audioMaster = masterGain;
 
-          // Studio Stereo Reverb Bus (1.35s smooth hall decay) fed ONLY via bus-tracked send gains (zero slider bypass)
+          // 결정적 콘서트홀 스테레오 리버브 IR (1.45s, 14ms 프리딜레이 + 고역 댐핑 로우패스, 히스 제거)
           const sr = audioCtx.sampleRate;
-          const irLen = Math.floor(sr * 1.35);
+          const irLen = Math.floor(sr * 1.45);
+          const preDelaySamples = Math.floor(sr * 0.014);
           const irBuf = audioCtx.createBuffer(2, irLen, sr);
           for (let ch = 0; ch < 2; ch++) {
+            const rand = mulberry32(ch === 0 ? 0x2468ACE1 : 0x13579BDF);
             const chData = irBuf.getChannelData(ch);
-            for (let i = 0; i < irLen; i++) {
-              chData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.7);
+            let lp = 0;
+            for (let i = preDelaySamples; i < irLen; i++) {
+              const prog = (i - preDelaySamples) / Math.max(1, irLen - preDelaySamples);
+              const env = Math.pow(1 - prog, 2.85);
+              // 시간에 따라 점점 더 어두워지는 원폴 댐핑 필터
+              const alpha = 0.34 * (1 - prog * 0.65) + 0.06;
+              lp += alpha * ((rand() * 2 - 1) - lp);
+              chData[i] = lp * env;
             }
           }
           const conv = audioCtx.createConvolver();
@@ -6941,16 +7110,34 @@
           reverbSend = conv;
 
           const initSfx = soundOn ? sliderToPerceptualGain(sfxVolume) : 0;
-          const initBgm = isBgmAudibleNow() ? (0.34 * sliderToPerceptualGain(bgmVolume)) : 0;
+          const initUi = soundOn ? Math.min(1.0, initSfx * 1.15) : 0;
+          const initBgm = isBgmAudibleNow() ? (0.56 * sliderToPerceptualGain(bgmVolume)) : 0;
+          const revScale = lowFxMode ? 0 : 1;
+          const wProf = getWorldAudioProfile(typeof currentMap !== 'undefined' && MAPS[currentMap] ? MAPS[currentMap].worldNum : 1);
+
+          // UI 전용 버스 (전투 컴프레서 펌핑 영향 분리)
+          uiGain = audioCtx.createGain();
+          uiGain.gain.value = initUi;
+          uiGain.connect(masterGain);
+
+          // SFX 버스 전용 경량 컴프레서
+          sfxBusComp = audioCtx.createDynamicsCompressor();
+          sfxBusComp.threshold.value = -18;
+          sfxBusComp.knee.value = 16;
+          sfxBusComp.ratio.value = 3.5;
+          sfxBusComp.attack.value = 0.006;
+          sfxBusComp.release.value = 0.16;
+          sfxBusComp.connect(masterGain);
 
           sfxGain = audioCtx.createGain();
           sfxGain.gain.value = initSfx;
-          sfxGain.connect(masterGain);
+          sfxGain.connect(sfxBusComp);
 
           sfxRevSendGain = audioCtx.createGain();
-          sfxRevSendGain.gain.value = initSfx * 0.24;
+          sfxRevSendGain.gain.value = initSfx * 0.20 * revScale;
           sfxRevSendGain.connect(conv);
 
+          // BGM 덕킹 버스 -> 드라이(masterGain) & 리버브 센드(bgmRevDuckGain) 동시 덕킹!
           bgmDuckGain = audioCtx.createGain();
           bgmDuckGain.gain.value = 1.0;
           bgmDuckGain.connect(masterGain);
@@ -6959,20 +7146,50 @@
           bgmGain.gain.value = initBgm;
           bgmGain.connect(bgmDuckGain);
 
-          bgmRevSendGain = audioCtx.createGain();
-          bgmRevSendGain.gain.value = initBgm * 0.24;
-          bgmRevSendGain.connect(conv);
+          bgmRevDuckGain = audioCtx.createGain();
+          bgmRevDuckGain.gain.value = 1.0;
+          bgmRevDuckGain.connect(conv);
 
+          bgmRevSendGain = audioCtx.createGain();
+          bgmRevSendGain.gain.value = initBgm * wProf.rev * revScale;
+          bgmRevSendGain.connect(bgmRevDuckGain);
+
+          const nRand = mulberry32(0x9E3779B9);
           noiseBuffer = audioCtx.createBuffer(1, Math.floor(sr * 0.75), sr);
           const data = noiseBuffer.getChannelData(0);
-          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          for (let i = 0; i < data.length; i++) data[i] = nRand() * 2 - 1;
         }
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+          audioCtx.resume().catch(() => {});
+        }
         updateBgmGain();
         return true;
       }
 
-      function routeAudioNode(node, destNode, pan = 0, sendReverb = false) {
+      // 전역 첫 제스처 언락 (pointerdown/touchstart/keydown) + 데스크톱 마우스 호버 미세 틱
+      let _audioUnlockedOnce = false;
+      function unlockAudioOnGesture() {
+        if (_audioUnlockedOnce) return;
+        _audioUnlockedOnce = true;
+        if (soundOn) {
+          ensureAudioGraph();
+        }
+      }
+      if (typeof window !== 'undefined') {
+        ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+          window.addEventListener(evt, unlockAudioOnGesture, { once: true, passive: true });
+        });
+        document.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'mouse' || !audioCtx || audioCtx.state !== 'running') return;
+          const t = e.target;
+          if (!t || typeof t.matches !== 'function') return;
+          if (t.matches('button:not(:disabled), [role="tab"]')) {
+            playSound('hover');
+          }
+        }, true);
+      }
+
+      function routeAudioNode(node, destNode, pan = 0, sendReverb = false, cleanupNodes = []) {
         const dest = destNode || sfxGain || audioMaster;
         let out = node;
         if (pan && Math.abs(pan) > 0.02 && typeof audioCtx.createStereoPanner === 'function') {
@@ -6980,17 +7197,20 @@
           panner.pan.value = Math.max(-0.62, Math.min(0.62, pan));
           node.connect(panner);
           out = panner;
+          cleanupNodes.push(panner);
         }
         out.connect(dest);
-        if (sendReverb) {
+        if (sendReverb && !lowFxMode) {
           const revBus = (dest === bgmGain) ? bgmRevSendGain : sfxRevSendGain;
           if (revBus) out.connect(revBus);
         }
       }
 
-      function playTone(type, fStart, fEnd, startT, dur, peakGain, filterFreq = null, destNode = null, pan = 0, sendReverb = false) {
+      function playTone(type, fStart, fEnd, startT, dur, peakGain, filterFreq = null, destNode = null, pan = 0, sendReverb = false, priority = 2) {
+        if (!canSpawnVoice(priority)) return;
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
+        const nodes = [g];
         osc.type = type;
         osc.frequency.setValueAtTime(Math.max(22, fStart), startT);
         if (fEnd !== fStart) {
@@ -7005,20 +7225,23 @@
           flt.frequency.setValueAtTime(filterFreq, startT);
           osc.connect(flt);
           flt.connect(g);
+          nodes.push(flt);
         } else {
           osc.connect(g);
         }
-        routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb);
+        routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, nodes);
+        trackVoiceCleanup(osc, nodes);
         osc.start(startT);
         osc.stop(startT + dur + 0.02);
       }
 
-      function playNoise(startT, dur, peakGain, filterType, freqStart, freqEnd, pan = 0, sendReverb = false) {
-        if (!noiseBuffer) return;
+      function playNoise(startT, dur, peakGain, filterType, freqStart, freqEnd, pan = 0, sendReverb = false, priority = 2, destNode = null, qVal = 1.0) {
+        if (!noiseBuffer || !canSpawnVoice(priority)) return;
         const srcNode = audioCtx.createBufferSource();
         srcNode.buffer = noiseBuffer;
         const flt = audioCtx.createBiquadFilter();
         flt.type = filterType;
+        flt.Q.value = Math.max(0.4, Math.min(8, qVal || 1.0));
         flt.frequency.setValueAtTime(Math.max(60, freqStart), startT);
         if (freqEnd && freqEnd !== freqStart) {
           flt.frequency.exponentialRampToValueAtTime(Math.max(60, freqEnd), startT + dur);
@@ -7029,9 +7252,127 @@
         g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
         srcNode.connect(flt);
         flt.connect(g);
-        routeAudioNode(g, sfxGain || audioMaster, pan, sendReverb);
+        const nodes = [flt, g];
+        routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, nodes);
+        trackVoiceCleanup(srcNode, nodes);
         srcNode.start(startT);
         srcNode.stop(startT + dur + 0.02);
+      }
+
+      // ─── 에픽 판타지 오케스트라 전용 신스 모듈 ───
+      function playFM(carrierF, modRatio, modIndex, startT, dur, peakGain, destNode = null, pan = 0, sendReverb = true, priority = 2, cType = 'sine', mType = 'sine', pitchEnd = null) {
+        if (!canSpawnVoice(priority)) return;
+        const c = audioCtx.createOscillator();
+        const m = audioCtx.createOscillator();
+        const mg = audioCtx.createGain();
+        const g = audioCtx.createGain();
+        const nodes = [m, mg, g];
+        c.type = cType;
+        m.type = mType;
+        const cf = Math.max(24, carrierF);
+        c.frequency.setValueAtTime(cf, startT);
+        m.frequency.setValueAtTime(Math.max(24, cf * modRatio), startT);
+        if (pitchEnd && pitchEnd !== cf) {
+          const pe = Math.max(24, pitchEnd);
+          c.frequency.exponentialRampToValueAtTime(pe, startT + dur);
+          m.frequency.exponentialRampToValueAtTime(Math.max(24, pe * modRatio), startT + dur);
+        }
+        const modAmt = Math.max(1, cf * modIndex);
+        mg.gain.setValueAtTime(modAmt, startT);
+        mg.gain.exponentialRampToValueAtTime(Math.max(0.5, modAmt * 0.08), startT + dur * 0.72);
+        g.gain.setValueAtTime(0.0001, startT);
+        g.gain.linearRampToValueAtTime(peakGain, startT + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+        m.connect(mg);
+        mg.connect(c.frequency);
+        c.connect(g);
+        routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, nodes);
+        trackVoiceCleanup(c, nodes);
+        m.start(startT);
+        c.start(startT);
+        m.stop(startT + dur + 0.025);
+        c.stop(startT + dur + 0.025);
+      }
+
+      function playPluck(freq, startT, dur, peakGain, brightF = 3400, pan = 0, destNode = null, sendReverb = true, priority = 2, type = 'triangle') {
+        if (!canSpawnVoice(priority)) return;
+        const osc = audioCtx.createOscillator();
+        const flt = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
+        const nodes = [flt, g];
+        const f0 = Math.max(24, freq);
+        osc.type = type;
+        osc.frequency.setValueAtTime(f0, startT);
+        flt.type = 'lowpass';
+        flt.Q.value = 1.6;
+        flt.frequency.setValueAtTime(Math.max(180, brightF), startT);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(140, f0 * 1.15), startT + dur * 0.58);
+        g.gain.setValueAtTime(0.0001, startT);
+        g.gain.linearRampToValueAtTime(peakGain, startT + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+        osc.connect(flt);
+        flt.connect(g);
+        routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, nodes);
+        trackVoiceCleanup(osc, nodes);
+        osc.start(startT);
+        osc.stop(startT + dur + 0.025);
+      }
+
+      function playEnsemble(type, freq, detunes, startT, dur, peakGain, fltStart = 700, fltEnd = 2200, destNode = null, pan = 0, sendReverb = true, priority = 2, atk = 0.06, q = 1.1) {
+        const list = (Array.isArray(detunes) && detunes.length) ? detunes : [0];
+        if (!canSpawnVoice(priority)) return;
+        const g = audioCtx.createGain();
+        const flt = audioCtx.createBiquadFilter();
+        const nodes = [g, flt];
+        flt.type = 'lowpass';
+        flt.Q.value = q;
+        flt.frequency.setValueAtTime(Math.max(90, fltStart), startT);
+        if (fltEnd && fltEnd !== fltStart) {
+          flt.frequency.exponentialRampToValueAtTime(Math.max(90, fltEnd), startT + dur);
+        }
+        g.gain.setValueAtTime(0.0001, startT);
+        g.gain.linearRampToValueAtTime(peakGain, startT + Math.min(atk, dur * 0.35));
+        g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+        flt.connect(g);
+        routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, nodes);
+        const per = 1 / list.length;
+        list.forEach((dt, idx) => {
+          const osc = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(Math.max(24, freq), startT);
+          osc.detune.value = dt;
+          og.gain.value = per;
+          osc.connect(og);
+          og.connect(flt);
+          if (idx === 0) {
+            trackVoiceCleanup(osc, [...nodes, og]);
+          } else {
+            trackVoiceCleanup(osc, [og]);
+          }
+          osc.start(startT);
+          osc.stop(startT + dur + 0.03);
+        });
+      }
+
+      function playTimpani(startT, baseF = 110, dur = 0.38, gainAmt = 0.24, destNode = null, pan = 0, priority = 2) {
+        const dest = destNode || sfxGain || audioMaster;
+        const bf = Math.max(48, baseF);
+        playTone('sine', bf * 1.28, bf * 0.68, startT, dur, gainAmt, 340, dest, pan, true, priority);
+        playTone('triangle', bf * 1.9, bf * 1.02, startT, dur * 0.68, gainAmt * 0.32, 540, dest, pan, true, priority);
+        playNoise(startT, 0.055, gainAmt * 0.24, 'lowpass', 620, 180, pan, true, priority, dest);
+      }
+
+      function playAnvil(startT, gainAmt = 0.18, destNode = null, pan = 0, priority = 2) {
+        const dest = destNode || sfxGain || audioMaster;
+        playFM(920, 2.71, 3.0, startT, 0.28, gainAmt * 0.56, dest, pan, true, priority, 'square', 'sine');
+        playFM(1480, 1.93, 2.0, startT, 0.22, gainAmt * 0.42, dest, pan, true, priority, 'triangle', 'sine');
+      }
+
+      function playSubBoom(startT, gainAmt = 0.28, destNode = null, priority = 3) {
+        const dest = destNode || sfxGain || audioMaster;
+        playTone('sine', 120, 32, startT, 0.55, gainAmt, 240, dest, 0, true, priority);
+        playNoise(startT, 0.36, gainAmt * 0.32, 'lowpass', 720, 130, 0, true, priority, dest);
       }
 
       let _lastHapticMs = 0;
@@ -7042,16 +7383,25 @@
           merge: [14, 22, 18],
           mythic: [24, 30, 32, 30, 48],
           ult: [22, 20, 42],
+          ultimate: [22, 20, 42],
           bossWarn: [32, 38, 32],
           victory: [20, 30, 20, 30, 55],
           defeat: [45, 35, 65],
           enhance: 12,
+          equip: 10,
+          coin: 6,
+          sell: 9,
+          waveStart: 12,
+          toggle: 8,
+          warning: [16, 26, 16],
+          error: [28, 22, 28],
+          dangerTick: 10,
           click: 7
         };
         const pat = patterns[kind];
         if (!pat) return;
         const nowMs = performance.now();
-        const minGap = kind === 'click' ? 45 : 70;
+        const minGap = (kind === 'click' || kind === 'coin') ? 45 : 70;
         if (nowMs - _lastHapticMs < minGap) return;
         _lastHapticMs = nowMs;
         try { navigator.vibrate(pat); } catch (_) {}
@@ -7063,167 +7413,206 @@
         try {
           if (!ensureAudioGraph()) return;
           const nowMs = performance.now();
-          const cooldowns = { attack: 40, attackSkill: 55, hit: 45, merge: 45, enhance: 32, click: 22, bossWarn: 200, coin: 35 };
+          const cooldowns = {
+            attack: 40, attackSkill: 55, hit: 45, merge: 45, enhance: 32,
+            click: 24, hover: 90, toggle: 40, error: 180, warning: 180,
+            dangerTick: 350, bossWarn: 200, coin: 35, equip: 55
+          };
           const cdKey = (kind === 'attack' && opt.isSkill) ? 'attackSkill' : kind;
           if (cooldowns[cdKey]) {
             if (_sfxLastPlayed[cdKey] && (nowMs - _sfxLastPlayed[cdKey]) < cooldowns[cdKey]) return;
             _sfxLastPlayed[cdKey] = nowMs;
+          }
+          if (kind !== 'hover' && kind !== 'dangerTick') {
+            _lastAnySfxMs = nowMs;
           }
 
           const now = audioCtx.currentTime;
           const tier = opt.tier || 0;
           const pan = typeof opt.x === 'number' ? Math.max(-0.55, Math.min(0.55, (opt.x / W - 0.5) * 1.1)) : 0;
           const jit = 0.93 + Math.random() * 0.14;
+          const uiBus = uiGain || sfxGain || audioMaster;
 
           if (kind === 'summon') {
-            playTone('sine', 170, 86, now, 0.08, 0.11, null, sfxGain, pan);
-            playTone('triangle', 493.88, 739.99, now, 0.10, 0.095, 2600, sfxGain, pan, true);
-            playTone('sine', 739.99, 1174.66, now + 0.035, 0.15, 0.085, null, sfxGain, pan, true);
-          } else if (kind === 'click') {
-            playTone('triangle', 740, 480, now, 0.028, 0.05, 2400, sfxGain, 0);
-          } else if (kind === 'coin') {
-            playTone('sine', 1318.51, 1318.51, now, 0.09, 0.08, null, sfxGain, pan, true);
-            playTone('sine', 1760.00, 1760.00, now + 0.055, 0.16, 0.085, null, sfxGain, pan, true);
-          } else if (kind === 'enhance') {
-            const lvPitch = Math.min(18, opt.level || 0) * 26;
-            playTone('sine', 210, 56, now, 0.10, 0.15, null, sfxGain, 0);
-            playNoise(now, 0.05, 0.07, 'bandpass', 3000, 950, 0, true);
-            playTone('sine', 1380 + lvPitch, 1365 + lvPitch, now + 0.008, 0.28, 0.09, null, sfxGain, 0, true);
-            playTone('triangle', 2070 + lvPitch * 1.4, 2040 + lvPitch * 1.4, now + 0.01, 0.22, 0.055, null, sfxGain, 0, true);
-          } else if (kind === 'bossWarn') {
-            duckBgm(0.60, 0.35);
-            // 웅장한 전쟁 뿔피리 + 저음 경보
-            playTone('sawtooth', 146.83, 138.59, now, 0.55, 0.13, 720, sfxGain, -0.15, true);
-            playTone('sawtooth', 148.00, 139.60, now, 0.55, 0.12, 720, sfxGain, 0.15, true);
-            playTone('sine', 220, 164.81, now + 0.04, 0.52, 0.15, null, sfxGain, 0, true);
-            playNoise(now, 0.36, 0.09, 'lowpass', 980, 240, 0, true);
-          } else if (kind === 'victory') {
-            [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
-              playTone('triangle', f, f, now + idx * 0.09, 0.45, 0.12, 3200, sfxGain, (idx % 2 === 0 ? -0.18 : 0.18), true);
-              playTone('sine', f * 2, f * 2, now + idx * 0.09 + 0.01, 0.36, 0.05, null, sfxGain, 0, true);
+            playTimpani(now, 128, 0.34, 0.22, sfxGain, pan, 2);
+            [440, 523.25, 659.25, 880].forEach((f, i) => {
+              playPluck(f, now + i * 0.036, 0.36, 0.115, 3800, pan + (i - 1.5) * 0.12, sfxGain, true, 2, 'sawtooth');
             });
+            playFM(880, 2.0, 1.2, now + 0.10, 0.40, 0.095, sfxGain, pan, true, 2);
+          } else if (kind === 'click') {
+            // 에픽 하프/우드 탭: 피치카토 틱 + 짧은 밴드패스 노이즈 버스트
+            playPluck(987.77, now, 0.055, 0.20, 3200, 0, uiBus, false, 3, 'triangle');
+            playNoise(now, 0.018, 0.28, 'bandpass', 2200, 1100, 0, false, 3, uiBus, 1.6);
+          } else if (kind === 'hover') {
+            playNoise(now, 0.012, 0.055, 'bandpass', 3200, 2200, 0, false, 3, uiBus, 2.4);
+          } else if (kind === 'toggle') {
+            const on = opt.on !== false;
+            playPluck(on ? 523.25 : 659.25, now, 0.09, 0.13, 3000, -0.1, uiBus, false, 3, 'triangle');
+            playPluck(on ? 783.99 : 440.00, now + 0.035, 0.12, 0.13, 3200, 0.1, uiBus, true, 3, 'triangle');
+          } else if (kind === 'error') {
+            playFM(196, 1.5, 1.35, now, 0.17, 0.14, uiBus, 0, true, 3, 'triangle', 'sine', 164.81);
+            playTone('sawtooth', 146.83, 130.81, now + 0.075, 0.20, 0.075, 620, uiBus, 0, true, 3);
+          } else if (kind === 'warning') {
+            playEnsemble('sawtooth', 440, lowFxMode ? [0] : [-8, 8], now, 0.09, 0.085, 680, 1280, uiBus, 0, true, 3, 0.012);
+            playEnsemble('sawtooth', 392, lowFxMode ? [0] : [-8, 8], now + 0.10, 0.11, 0.082, 620, 1120, uiBus, 0, true, 3, 0.012);
+          } else if (kind === 'dangerTick') {
+            const urg = Boolean(opt.urgent);
+            playTimpani(now, urg ? 128 : 98, urg ? 0.22 : 0.26, urg ? 0.20 : 0.14, uiBus, 0, 3);
+            if (urg) playEnsemble('sawtooth', 233.08, [0], now, 0.14, 0.055, 700, 1200, uiBus, 0, true, 3, 0.01);
+          } else if (kind === 'coin') {
+            playFM(1318.51, 2.0, 1.5, now, 0.16, 0.095, uiBus, pan, true, 2);
+            playFM(1760.00, 2.0, 1.3, now + 0.048, 0.22, 0.095, uiBus, pan, true, 2);
+          } else if (kind === 'enhance') {
+            const lvPitch = Math.min(18, opt.level || 0) * 24;
+            playTimpani(now, 118, 0.34, 0.22, sfxGain, 0, 2);
+            playAnvil(now, 0.20, sfxGain, 0, 2);
+            playEnsemble('sawtooth', 523.25 + lvPitch, lowFxMode ? [0] : [-10, 10], now + 0.045, 0.40, 0.085, 1300, 3100, sfxGain, 0, true, 2, 0.02);
+          } else if (kind === 'bossWarn') {
+            duckBgm(0.85, 0.26, 0.09);
+            // 웅장한 전쟁 호른(브라스 앙상블) + 2연 팀파니 + 성당 종 FM
+            playTimpani(now, 98, 0.44, 0.28, sfxGain, -0.18, 3);
+            playTimpani(now + 0.22, 87.31, 0.48, 0.28, sfxGain, 0.18, 3);
+            playEnsemble('sawtooth', 110, lowFxMode ? [0] : [-14, 0, 14], now, 0.85, 0.165, 460, 1800, sfxGain, 0, true, 3, 0.08);
+            playEnsemble('sawtooth', 164.81, lowFxMode ? [0] : [-12, 12], now + 0.09, 0.78, 0.115, 620, 1900, sfxGain, 0.18, true, 3, 0.09);
+            playFM(220, 2.41, 2.2, now + 0.06, 0.72, 0.085, sfxGain, -0.18, true, 3);
+          } else if (kind === 'victory') {
+            duckBgm(1.05, 0.22, 0.08);
+            playTimpani(now, 130.81, 0.44, 0.24, sfxGain, 0, 3);
+            [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+              playPluck(f, now + idx * 0.085, 0.52, 0.11, 4000, (idx % 2 === 0 ? -0.22 : 0.22), sfxGain, true, 3, 'triangle');
+              playEnsemble('sawtooth', f * 0.5, lowFxMode ? [0] : [-10, 10], now + idx * 0.085, 0.58, 0.075, 900, 2600, sfxGain, 0, true, 3, 0.04);
+            });
+            playFM(1046.5, 2.0, 1.5, now + 0.26, 0.72, 0.085, sfxGain, 0, true, 3);
           } else if (kind === 'defeat') {
+            duckBgm(1.0, 0.22, 0.08);
+            playTimpani(now, 82.41, 0.52, 0.24, sfxGain, 0, 3);
             [392.00, 349.23, 311.13, 261.63].forEach((f, idx) => {
-              playTone('sawtooth', f, f * 0.96, now + idx * 0.15, 0.42, 0.09, 900, sfxGain, 0, true);
+              playEnsemble('sawtooth', f, lowFxMode ? [0] : [-10, 10], now + idx * 0.15, 0.48, 0.078, 720, 420, sfxGain, 0, true, 3, 0.05);
             });
           } else if (kind === 'attack') {
             const style = opt.style || getUnitCombatStyle(tier, opt.sub || 0);
             if (opt.isSkill) {
               const baseF = (210 + tier * 28) * jit;
-              playTone('sine', 160, 36, now, 0.21, 0.17, null, sfxGain, pan);
+              playTimpani(now, 128, 0.24, 0.14, sfxGain, pan, 1);
               if (style === 'slash') {
-                playNoise(now, 0.15, 0.12, 'bandpass', 3800, 620, pan, true);
-                playTone('sawtooth', 920 * jit, 230, now, 0.15, 0.09, 3400, sfxGain, pan, true);
-                playTone('sine', 2250 * jit, 1420, now + 0.02, 0.20, 0.07, null, sfxGain, pan, true);
+                playNoise(now, 0.15, 0.11, 'bandpass', 3800, 620, pan, true, 1);
+                playEnsemble('sawtooth', 880 * jit, [0], now, 0.15, 0.085, 3400, 820, sfxGain, pan, true, 1, 0.006);
+                playFM(1860 * jit, 2.0, 1.4, now + 0.02, 0.18, 0.06, sfxGain, pan, true, 1);
               } else if (style === 'thrust') {
-                playNoise(now, 0.11, 0.11, 'highpass', 2600, 900, pan, true);
-                playTone('triangle', 800 * jit, 150, now, 0.13, 0.115, 2900, sfxGain, pan, true);
-                playTone('triangle', 1020 * jit, 220, now + 0.045, 0.13, 0.095, 2900, sfxGain, pan, true);
+                playNoise(now, 0.11, 0.10, 'highpass', 2600, 900, pan, true, 1);
+                playPluck(780 * jit, now, 0.13, 0.11, 3000, pan, sfxGain, true, 1, 'triangle');
+                playPluck(1040 * jit, now + 0.04, 0.13, 0.09, 3000, pan, sfxGain, true, 1, 'triangle');
               } else if (style === 'arrow') {
-                playTone('triangle', 440 * jit, 190, now, 0.085, 0.105, 2300, sfxGain, pan);
-                playTone('sine', 1280 * jit, 2240, now + 0.01, 0.13, 0.08, null, sfxGain, pan, true);
-                playNoise(now, 0.095, 0.08, 'bandpass', 4400, 1400, pan, true);
+                playPluck(460 * jit, now, 0.10, 0.10, 2600, pan, sfxGain, false, 1, 'triangle');
+                playFM(1320 * jit, 2.0, 1.1, now + 0.01, 0.14, 0.07, sfxGain, pan, true, 1);
+                playNoise(now, 0.09, 0.07, 'bandpass', 4400, 1400, pan, true, 1);
               } else if (style === 'cannon') {
-                playTone('sine', 142, 30, now, 0.26, 0.21, null, sfxGain, pan);
-                playNoise(now, 0.24, 0.14, 'lowpass', 1350, 140, pan, true);
-                playTone('sawtooth', baseF * 0.9, baseF * 0.34, now, 0.18, 0.085, 1250, sfxGain, pan, true);
+                playSubBoom(now, 0.24, sfxGain, 1);
+                playEnsemble('sawtooth', 146.83, lowFxMode ? [0] : [-10, 10], now, 0.30, 0.11, 980, 320, sfxGain, pan, true, 1, 0.01);
               } else if (style === 'frost') {
-                playTone('sine', (860 + tier * 60) * jit, 1240 + tier * 80, now, 0.22, 0.095, null, sfxGain, pan, true);
-                playTone('sine', (1290 + tier * 90) * jit, 1820 + tier * 100, now + 0.025, 0.22, 0.075, null, sfxGain, pan, true);
-                playNoise(now, 0.16, 0.08, 'bandpass', 4800, 1900, pan, true);
+                playFM((860 + tier * 60) * jit, 2.41, 1.5, now, 0.26, 0.085, sfxGain, pan, true, 1);
+                playFM((1290 + tier * 90) * jit, 2.0, 1.2, now + 0.03, 0.24, 0.068, sfxGain, pan, true, 1);
+                playNoise(now, 0.14, 0.07, 'bandpass', 4800, 1900, pan, true, 1);
               } else {
-                playNoise(now, 0.16, 0.11, 'bandpass', 5000, 1200, pan, true);
-                playTone('sawtooth', 540 * jit, 1180, now, 0.15, 0.085, 3800, sfxGain, pan, true);
-                playTone('sine', 980 + tier * 70, 1480 + tier * 90, now + 0.02, 0.24, 0.08, null, sfxGain, pan, true);
+                playNoise(now, 0.16, 0.095, 'bandpass', 5000, 1200, pan, true, 1);
+                playPluck(baseF * 2.5, now, 0.22, 0.085, 4200, pan, sfxGain, true, 1, 'sawtooth');
+                playFM(980 + tier * 70, 2.0, 1.7, now + 0.02, 0.24, 0.075, sfxGain, pan, true, 1);
               }
               if (tier >= 5) {
-                playTone('triangle', 523.25, 783.99, now + 0.02, 0.25, 0.075, 2600, sfxGain, pan, true);
+                playPluck(523.25, now + 0.02, 0.26, 0.07, 3200, pan, sfxGain, true, 1, 'triangle');
               }
             } else {
               if (style === 'slash') {
-                playNoise(now, 0.058, 0.055, 'bandpass', 3200 * jit, 850, pan);
-                playTone('triangle', 700 * jit, 210, now, 0.068, 0.07, 2700, sfxGain, pan);
-                playTone('sine', 1720 * jit, 1150, now, 0.048, 0.03, null, sfxGain, pan, true);
+                playNoise(now, 0.055, 0.048, 'bandpass', 3200 * jit, 850, pan, false, 1);
+                playPluck(700 * jit, now, 0.075, 0.068, 2700, pan, sfxGain, false, 1, 'triangle');
               } else if (style === 'thrust') {
-                playNoise(now, 0.042, 0.055, 'highpass', 2300, 950, pan);
-                playTone('triangle', 600 * jit, 165, now, 0.062, 0.075, 2500, sfxGain, pan);
+                playNoise(now, 0.042, 0.048, 'highpass', 2300, 950, pan, false, 1);
+                playPluck(600 * jit, now, 0.065, 0.07, 2500, pan, sfxGain, false, 1, 'triangle');
               } else if (style === 'arrow') {
-                playTone('triangle', 320 * jit, 155, now, 0.048, 0.065, 1900, sfxGain, pan);
-                playTone('sine', 1320 * jit, 860, now + 0.006, 0.058, 0.034, null, sfxGain, pan);
+                playPluck(380 * jit, now, 0.06, 0.07, 2200, pan, sfxGain, false, 1, 'triangle');
+                playNoise(now, 0.032, 0.03, 'bandpass', 3800, 1600, pan, false, 1);
               } else if (style === 'cannon') {
-                playTone('sine', 134 * jit, 40, now, 0.105, 0.115, null, sfxGain, pan);
-                playNoise(now, 0.075, 0.065, 'lowpass', 880, 200, pan, true);
+                playTimpani(now, 108 * jit, 0.16, 0.115, sfxGain, pan, 1);
+                playNoise(now, 0.07, 0.055, 'lowpass', 880, 200, pan, true, 1);
               } else if (style === 'frost') {
-                playTone('sine', (780 + tier * 50) * jit, 1020 + tier * 55, now, 0.09, 0.058, null, sfxGain, pan, true);
-                playNoise(now, 0.052, 0.035, 'bandpass', 3900, 1900, pan);
+                playFM((780 + tier * 50) * jit, 2.41, 1.1, now, 0.10, 0.052, sfxGain, pan, true, 1);
               } else {
-                playNoise(now, 0.052, 0.055, 'bandpass', 4400, 1400, pan);
-                playTone('sawtooth', (480 + tier * 40) * jit, 240, now, 0.072, 0.052, 2500, sfxGain, pan);
+                playNoise(now, 0.05, 0.046, 'bandpass', 4400, 1400, pan, false, 1);
+                playPluck((480 + tier * 40) * jit, now, 0.08, 0.05, 2500, pan, sfxGain, false, 1, 'sawtooth');
               }
             }
           } else if (kind === 'ultimate') {
-            duckBgm(0.55, 0.35);
-            playTone('sine', 190, 32, now, 0.48, 0.24, null, sfxGain, 0);
-            playNoise(now, 0.34, 0.14, 'bandpass', 1800, 320, 0, true);
+            duckBgm(0.75, 0.26, 0.09);
+            playSubBoom(now, 0.26, sfxGain, 3);
+            playTimpani(now, 110, 0.44, 0.26, sfxGain, 0, 3);
+            [220, 277.18, 329.63, 440].forEach((f, i) => {
+              playEnsemble('sawtooth', f, lowFxMode ? [0] : [-12, 12], now + i * 0.025, 0.62, 0.072, 900, 3200, sfxGain, (i - 1.5) * 0.2, true, 3, 0.045);
+            });
             [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => {
-              playTone('sawtooth', f * 0.92, f, now + i * 0.03, 0.42, 0.065, 3400, sfxGain, (i % 2 === 0 ? -0.25 : 0.25), true);
-              playTone('sine', f * 2, f * 2, now + i * 0.03 + 0.01, 0.32, 0.038, null, sfxGain, 0, true);
+              playPluck(f, now + 0.03 + i * 0.03, 0.42, 0.078, 4000, (i % 2 === 0 ? -0.25 : 0.25), sfxGain, true, 3, 'triangle');
             });
           } else if (kind === 'equip') {
-            playTone('triangle', 320, 140, now, 0.055, 0.11, 1800, sfxGain, 0);
-            playTone('sine', 1180, 1480, now + 0.025, 0.085, 0.065, null, sfxGain, 0, true);
+            if (opt.unequip) {
+              playPluck(420, now, 0.11, 0.12, 2200, -0.1, uiBus, false, 3, 'triangle');
+              playNoise(now, 0.026, 0.09, 'bandpass', 1900, 880, 0, false, 3, uiBus, 2.0);
+            } else {
+              playAnvil(now, 0.15, uiBus, -0.1, 3);
+              playPluck(659.25, now + 0.025, 0.22, 0.14, 3400, 0.16, uiBus, true, 3, 'triangle');
+              if (opt.isExclusive) {
+                playFM(1318.5, 2.0, 1.5, now + 0.055, 0.28, 0.095, uiBus, 0.18, true, 3);
+              }
+            }
           } else if (kind === 'sell') {
-            playTone('sine', 1567.98, 1567.98, now, 0.075, 0.08, null, sfxGain, pan, true);
-            playTone('sine', 2093.00, 2093.00, now + 0.05, 0.14, 0.085, null, sfxGain, pan, true);
-            playNoise(now, 0.03, 0.03, 'highpass', 5200, 3200, pan);
+            playFM(1567.98, 2.0, 1.3, now, 0.14, 0.088, uiBus, pan, true, 2);
+            playFM(2093.00, 2.0, 1.1, now + 0.045, 0.20, 0.09, uiBus, pan, true, 2);
+            playNoise(now, 0.028, 0.035, 'highpass', 5200, 3200, pan, false, 2, uiBus);
           } else if (kind === 'waveStart') {
-            playTone('triangle', 392.00, 392.00, now, 0.11, 0.075, 1900, sfxGain, -0.1, true);
-            playTone('triangle', 523.25, 523.25, now + 0.08, 0.20, 0.085, 2200, sfxGain, 0.1, true);
+            playTimpani(now, 130.81, 0.34, 0.16, sfxGain, 0, 2);
+            playEnsemble('sawtooth', 392.00, lowFxMode ? [0] : [-8, 8], now, 0.20, 0.075, 900, 2000, sfxGain, -0.12, true, 2, 0.025);
+            playEnsemble('sawtooth', 523.25, lowFxMode ? [0] : [-8, 8], now + 0.08, 0.28, 0.085, 1100, 2400, sfxGain, 0.12, true, 2, 0.025);
           } else if (kind === 'hit') {
             const hStyle = opt.style || 'slash';
-            const sk = opt.isSkill ? 1.35 : 1.0;
+            const sk = opt.isSkill ? 1.25 : 1.0;
             if (hStyle === 'cannon') {
-              playTone('sine', 118 * jit, 26, now, 0.12 * sk, 0.14 * sk, null, sfxGain, pan);
-              playNoise(now, 0.095 * sk, 0.085 * sk, 'lowpass', 950, 160, pan, true);
+              playTimpani(now, 102 * jit, 0.18 * sk, 0.13 * sk, sfxGain, pan, 1);
+              playNoise(now, 0.09 * sk, 0.07 * sk, 'lowpass', 950, 160, pan, true, 1);
             } else if (hStyle === 'frost') {
-              playTone('sine', 2150 * jit, 1580, now, 0.085, 0.055 * sk, null, sfxGain, pan, true);
-              playTone('triangle', 3100 * jit, 2400, now + 0.01, 0.07, 0.038 * sk, null, sfxGain, pan, true);
-              playNoise(now, 0.05, 0.045 * sk, 'bandpass', 4600, 2200, pan);
+              playFM(2150 * jit, 2.41, 1.3, now, 0.10, 0.048 * sk, sfxGain, pan, true, 1);
+              playNoise(now, 0.045, 0.035 * sk, 'bandpass', 4600, 2200, pan, false, 1);
             } else if (hStyle === 'lightning') {
-              playNoise(now, 0.055, 0.065 * sk, 'bandpass', 4800 * jit, 1400, pan);
-              playTone('sawtooth', 720 * jit, 260, now, 0.055, 0.05 * sk, 3000, sfxGain, pan);
+              playAnvil(now, 0.08 * sk, sfxGain, pan, 1);
+              playNoise(now, 0.05, 0.052 * sk, 'bandpass', 4800 * jit, 1400, pan, false, 1);
             } else if (hStyle === 'arrow') {
-              playTone('triangle', 220 * jit, 78, now, 0.045, 0.075 * sk, 1600, sfxGain, pan);
-              playNoise(now, 0.025, 0.04 * sk, 'bandpass', 2400, 900, pan);
+              playPluck(260 * jit, now, 0.05, 0.072 * sk, 1600, pan, sfxGain, false, 1, 'triangle');
+              playNoise(now, 0.024, 0.032 * sk, 'bandpass', 2400, 900, pan, false, 1);
             } else if (hStyle === 'thrust') {
-              playTone('triangle', 280 * jit, 65, now, 0.055, 0.09 * sk, 2200, sfxGain, pan);
-              playNoise(now, 0.038, 0.055 * sk, 'highpass', 2800, 1100, pan);
+              playTone('triangle', 280 * jit, 65, now, 0.055, 0.08 * sk, 2200, sfxGain, pan, false, 1);
+              playNoise(now, 0.036, 0.046 * sk, 'highpass', 2800, 1100, pan, false, 1);
             } else {
-              playTone('sine', 148 * jit, 42, now, 0.065, 0.085 * sk, null, sfxGain, pan);
-              playNoise(now, 0.042, 0.052 * sk, 'bandpass', 2700 * jit, 820, pan);
-              playTone('sine', 1880 * jit, 1220, now, 0.04, 0.028 * sk, null, sfxGain, pan, true);
+              playTone('sine', 148 * jit, 42, now, 0.065, 0.076 * sk, null, sfxGain, pan, false, 1);
+              playNoise(now, 0.04, 0.044 * sk, 'bandpass', 2700 * jit, 820, pan, false, 1);
             }
           } else if (kind === 'merge') {
-            const root = 370 * Math.pow(1.08, Math.min(tier, 4));
-            playNoise(now, 0.16, 0.075, 'bandpass', 780, 3400, 0, true);
-            playTone('sine', 150, 46, now + 0.10, 0.20, 0.15, null, sfxGain, 0);
-            playTone('sawtooth', root, root * 1.02, now, 0.13, 0.08, 2500, sfxGain, -0.15, true);
-            playTone('triangle', root * 1.25, root * 1.26, now + 0.05, 0.15, 0.105, null, sfxGain, 0.15, true);
-            playTone('sawtooth', root * 1.5, root * 1.52, now + 0.10, 0.26, 0.085, 2900, sfxGain, -0.1, true);
-            playTone('sine', root * 2.0, root * 2.0, now + 0.12, 0.30, 0.085, null, sfxGain, 0, true);
-          } else if (kind === 'mythic') {
-            duckBgm(0.75, 0.30);
-            playTone('sine', 165, 30, now, 0.56, 0.25, null, sfxGain, 0);
-            playNoise(now, 0.38, 0.13, 'lowpass', 3400, 460, 0, true);
-            playTone('sawtooth', 220, 440, now + 0.015, 0.32, 0.085, 2700, sfxGain, -0.2, true);
-            playTone('sawtooth', 223, 446, now + 0.015, 0.32, 0.08, 2700, sfxGain, 0.2, true);
-            const chord = tier >= 6 ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98] : [523.25, 659.25, 783.99, 1046.5, 1318.5];
-            chord.forEach((freq, idx) => {
-              const t0 = now + 0.06 + idx * 0.05;
-              playTone('sawtooth', freq, freq, t0, 0.64 - idx * 0.04, 0.08, 3100, sfxGain, idx % 2 === 0 ? -0.22 : 0.22, true);
-              playTone('triangle', freq, freq, t0, 0.62 - idx * 0.04, 0.095, null, sfxGain, 0, true);
-              playTone('sine', freq * 2, freq * 2, t0 + 0.01, 0.45, 0.045, null, sfxGain, 0, true);
+            const root = 329.63 * Math.pow(1.08, Math.min(tier, 4));
+            playTimpani(now, root * 0.45, 0.36, 0.24, sfxGain, 0, 2);
+            [1, 1.2, 1.5, 2, 2.4].forEach((mul, i) => {
+              playPluck(root * mul, now + i * 0.038, 0.35, 0.10, 3400, (i % 2 ? 0.22 : -0.22), sfxGain, true, 2, 'triangle');
             });
+            playEnsemble('sawtooth', root * 2, lowFxMode ? [0] : [-12, 0, 12], now + 0.14, 0.52, 0.105, 1600, 3600, sfxGain, 0, true, 2, 0.035);
+          } else if (kind === 'mythic') {
+            duckBgm(0.95, 0.22, 0.10);
+            playTimpani(now, 130.81, 0.48, 0.28, sfxGain, -0.15, 3);
+            playTimpani(now + 0.18, 98.00, 0.48, 0.26, sfxGain, 0.15, 3);
+            // 신화 코러스 스트링 앙상블 + 상승 하프 글리산도 + 천상의 FM 벨
+            const padChord = tier >= 6 ? [261.63, 329.63, 392.00, 523.25] : [261.63, 329.63, 392.00];
+            padChord.forEach((f, i) => {
+              playEnsemble('sawtooth', f, lowFxMode ? [0] : [-14, 0, 14], now + 0.04 + i * 0.03, 0.96, 0.068, 900, 3200, sfxGain, (i - 1.5) * 0.22, true, 3, 0.075);
+            });
+            const harp = tier >= 6 ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98] : [523.25, 659.25, 783.99, 1046.5, 1318.5];
+            harp.forEach((f, i) => {
+              playPluck(f, now + 0.08 + i * 0.052, 0.62, 0.095, 4400, (i % 2 ? 0.28 : -0.28), sfxGain, true, 3, 'triangle');
+            });
+            playFM(1046.5, 2.0, 1.6, now + 0.22, 0.78, 0.085, sfxGain, 0, true, 3);
           }
         } catch (_) {}
       }
@@ -7327,6 +7716,14 @@
         const el = document.getElementById('gameToast');
         const gEl = document.getElementById('globalToast');
         const text = String(msg ?? '');
+        // 스마트 알림 SFX 훅: 직전 320ms 내 별도 SFX가 없을 때만 부족/불가/잠금/경고 토스트에 청각 피드백 부여
+        if (typeof soundOn !== 'undefined' && soundOn && audioCtx && (performance.now() - _lastAnySfxMs) > 320) {
+          if (/부족|불가|없습니다|잠겨|잠금|실패|오류|초과|❌|🚫|🔒/.test(text)) {
+            playSound('error');
+          } else if (/주의|만료|최대|이미|⚠️/.test(text)) {
+            playSound('warning');
+          }
+        }
         // auditing-game-screen-readability brief 하한(400 + 50 * chars) 상회
         const visibleMs = Math.max(2000, Math.min(6000, 600 + text.length * 60));
         if (!inLobby && el) {
@@ -10168,15 +10565,21 @@
           return;
         }
 
-        // Monster Limit Danger Check (60 max)
+        // Monster Limit Danger Check (60 max) + 긴장 경보 틱
         if (mobs.length >= 60) {
           dangerTimeLeft -= dt;
+          const stepKey = dangerTimeLeft <= 5.0 ? Math.floor(dangerTimeLeft * 2) : Math.floor(dangerTimeLeft);
+          if (stepKey !== _lastDangerTickSec && dangerTimeLeft > 0) {
+            _lastDangerTickSec = stepKey;
+            playSound('dangerTick', { urgent: dangerTimeLeft <= 5.0 });
+          }
           if (dangerTimeLeft <= 0) {
             triggerGameOver('몬스터 허용 한계(60마리) 초과!');
             return;
           }
         } else {
           dangerTimeLeft = Math.min(15.0, dangerTimeLeft + dt * 2);
+          _lastDangerTickSec = -1;
         }
 
         // Update Monsters
@@ -15981,8 +16384,10 @@
       });
       document.getElementById('btnToggleLowFx')?.addEventListener('click', () => {
         lowFxMode = !lowFxMode;
+        updateBgmGain();
         saveGameData();
         syncAudioButtonsUI();
+        playSound('toggle', { on: lowFxMode });
         showToast(lowFxMode ? '✨ 이펙트 간소화 ON (배터리·프레임 최적화)' : '✨ 이펙트 간소화 OFF (전체 이펙트)');
       });
       function applyAccessibilityPrefs() {
@@ -16119,7 +16524,7 @@
         updateBgmGain();
         saveGameData();
         syncAudioButtonsUI();
-        if (soundOn) playSound('summon');
+        if (soundOn) playSound('toggle', { on: true });
         showToast(`🔊 효과음 ${soundOn ? 'ON' : 'OFF'}`);
       });
       document.getElementById('rngSfxVol').addEventListener('input', (e) => {
@@ -16146,6 +16551,7 @@
         updateBgmGain();
         saveGameData();
         syncAudioButtonsUI();
+        playSound('toggle', { on: bgmOn });
         showToast(`🎵 배경음(신스 BGM) ${bgmOn ? 'ON' : 'OFF'}`);
       });
       document.getElementById('btnExportSave').addEventListener('click', () => {
@@ -16481,6 +16887,7 @@
       document.getElementById('btnHapticToggle')?.addEventListener('click', () => {
         hapticOn = !hapticOn;
         syncHapticBtnUI();
+        playSound('toggle', { on: hapticOn });
         if (hapticOn) triggerHaptic('merge');
         saveGameData();
         showToast(hapticOn ? '📳 모바일 진동 피드백 ON' : '📳 모바일 진동 피드백 OFF');
@@ -16914,8 +17321,14 @@
                 syncPauseButtonsUI();
               }
               updateBgmGain();
+              if (audioCtx && audioCtx.state === 'running') {
+                audioCtx.suspend().catch(() => {});
+              }
               syncScreenWakeLock();
             } else {
+              if (audioCtx && soundOn && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+                audioCtx.resume().catch(() => {});
+              }
               updateBgmGain();
               syncScreenWakeLock();
               checkAppUpdateSync(false);

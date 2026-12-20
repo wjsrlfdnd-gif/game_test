@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RCD 4종 사운드 디자인 비교 청취실</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='50' font-size='48'>🎛️</text></svg>" />
+  <style>
+    :root {
+      --bg: #080d1a;
+      --card: #111a2e;
+      --card-2: #182544;
+      --border: #283b66;
+      --text: #eef4ff;
+      --muted: #93a7cc;
+      --arcade: #22d3ee;
+      --epic: #f59e0b;
+      --dark: #fb7185;
+      --eastern: #a78bfa;
+      --legacy: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(34, 211, 238, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 0%, rgba(167, 139, 250, 0.14), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+    .style-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .style-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      text-align: left;
+      color: var(--text);
+    }
+    .style-card:hover { transform: translateY(-2px); background: var(--card-2); }
+    .style-card.active[data-style="arcade"] { border-color: var(--arcade); box-shadow: 0 0 22px rgba(34, 211, 238, 0.22); }
+    .style-card.active[data-style="epic"] { border-color: var(--epic); box-shadow: 0 0 22px rgba(245, 158, 11, 0.22); }
+    .style-card.active[data-style="dark"] { border-color: var(--dark); box-shadow: 0 0 22px rgba(251, 113, 133, 0.22); }
+    .style-card.active[data-style="eastern"] { border-color: var(--eastern); box-shadow: 0 0 22px rgba(167, 139, 250, 0.22); }
+    .style-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 0.96rem; margin-bottom: 4px; }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.18);
+      color: var(--arcade);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      white-space: nowrap;
+    }
+    .style-desc { font-size: 0.78rem; color: var(--muted); }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    @media (max-width: 780px) { .topbar { grid-template-columns: 1fr; } }
+    .ctrl label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    .ctrl input[type="range"] { width: 100%; accent-color: var(--arcade); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .pill.active { background: var(--arcade); color: #041923; border-color: var(--arcade); }
+    .viz-box { display: flex; flex-direction: column; gap: 6px; }
+    #specCanvas {
+      width: 100%;
+      height: 68px;
+      background: #060b16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+    .meter-stats { font-family: ui-monospace, monospace; font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
+
+    h2 { font-size: 1.05rem; margin: 18px 0 10px; display: flex; align-items: center; gap: 8px; }
+    h2 small { color: var(--muted); font-weight: 500; font-size: 0.82rem; }
+    .bgm-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .bgm-status { margin-left: auto; font-size: 0.82rem; color: var(--muted); font-family: ui-monospace, monospace; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 11px;
+    }
+    .cue-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cue-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .cue-title { font-weight: 800; font-size: 0.94rem; }
+    .cue-desc { font-size: 0.77rem; color: var(--muted); }
+    .cue-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .sbtn {
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #07111f;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .sbtn:hover { filter: brightness(1.1); }
+    .sbtn:active { transform: scale(0.95); }
+    .sbtn-legacy { background: #334155; color: #e2e8f0; border-color: #475569; }
+    .sbtn-arcade { background: var(--arcade); }
+    .sbtn-epic { background: var(--epic); }
+    .sbtn-dark { background: var(--dark); }
+    .sbtn-eastern { background: var(--eastern); }
+    .sbtn.highlight { outline: 2px solid #fff; outline-offset: 1px; }
+
+    .footer-tip {
+      margin-top: 20px;
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: #d6e7ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🎛️ RCD 4종 사운드 디자인 비교 청취실</h1>
+    <p class="sub">기존 단순 단일파형(<code>기존</code>)과 FM 벨·슈퍼소우·플럭·펀치 드럼·스펙트럼 스위프가 적용된 <strong>4가지 신규 사운드 디자인</strong>을 바로 비교해 보세요. 본 게임 파일은 선택 전까지 변경하지 않았습니다.</p>
+
+    <div class="style-tabs" id="styleTabs">
+      <button class="style-card" data-style="arcade">
+        <div class="style-head"><span>💎 아케이드 크리스탈 &amp; 네오 칩튠</span></div>
+        <div class="style-desc">FM 크리스탈 벨 · 디튠 펄스/슈퍼소우 리드 · 펀치 킥&amp;스네어 · 통통 튀는 16분음표 베이스</div>
+      </button>
+      <button class="style-card active" data-style="epic">
+        <div class="style-head"><span>⚔️ 에픽 판타지 오케스트라</span><span class="badge">본 게임 적용 중</span></div>
+        <div class="style-desc">FM 브라스 혼 · 하프 플럭 · 팀파니 롤 · 성스러운 신화 코러스 패드</div>
+      </button>
+      <button class="style-card" data-style="dark">
+        <div class="style-head"><span>🔥 다크 판타지 / 하이브리드 액션</span></div>
+        <div class="style-desc">디스토션 브라스 · 금속 앤빌 타격 · 묵직한 하프타임 드럼 · 프리지안 단조 긴장감</div>
+      </button>
+      <button class="style-card" data-style="eastern">
+        <div class="style-head"><span>🎐 동양 판타지 / 몽환 벨</span></div>
+        <div class="style-desc">펜타토닉 음계 · 가야금/고토 플럭 · 풍경 FM 벨 · 대나무 우드블록 &amp; 태고</div>
+      </button>
+    </div>
+
+    <div class="topbar">
+      <div class="ctrl">
+        <label><span>볼륨 슬라이더</span><span id="volLbl">50%</span></label>
+        <input id="rngVol" type="range" min="0" max="100" value="50" />
+        <div class="btn-row">
+          <button class="pill" data-vol="30">30% 기본</button>
+          <button class="pill active" data-vol="50">50% 권장 청취</button>
+          <button class="pill" data-vol="80">80%</button>
+          <button class="pill" data-vol="100">100%</button>
+        </div>
+      </div>
+      <div class="viz-box">
+        <canvas id="specCanvas" width="540" height="68"></canvas>
+        <div class="meter-stats">
+          <span id="meterStats">Peak: -∞ dBFS | RMS: -∞ dBFS</span>
+          <span id="lastCue">대기 중 — 아무 버튼이나 클릭하세요</span>
+        </div>
+      </div>
+    </div>
+
+    <h2>BGM 풀 편곡 비교 <small>(위에서 고른 스타일로 즉시 재생 · 버튼 클릭 시 실시간 전환)</small></h2>
+    <div class="bgm-bar">
+      <button class="pill" data-bgm="lobby">🏠 로비 BGM</button>
+      <button class="pill" data-bgm="battle">⚔️ 전투 BGM</button>
+      <button class="pill" data-bgm="boss">👹 보스 BGM</button>
+      <button class="pill" id="btnBgmLegacy">기존 전투 BGM</button>
+      <button class="pill" id="btnBgmStop">■ 정지</button>
+      <button class="pill" id="btnShowcase">▶ 선택한 스타일 SFX 연속 시연</button>
+      <span class="bgm-status" id="bgmStatus">BGM 정지</span>
+    </div>
+
+    <h2>효과음 큐별 비교 <small>(각 카드에서 <code>기존</code> ↔ <code>4종 신규</code>를 바로 눌러 비교)</small></h2>
+    <div class="grid" id="cueGrid"></div>
+
+    <div class="footer-tip">
+      <strong>청취 후 알려주실 내용</strong>: 4가지 중 마음에 드는 스타일(예: <code>아케이드 크리스탈</code>, 또는 <code>전투는 아케이드 + 신화 연출은 에픽</code> 같은 혼합 조합!)을 알려주시면 <code>random_character_defense.html</code> 전체 SFX·BGM·10개 월드 변주에 그대로 이식해 드리겠습니다.
+    </div>
+  </div>
+
+  <script>
+    const STYLE_META = {
+      legacy:  { label: '기존', color: '#94a3b8' },
+      arcade:  { label: '아케이드', color: '#22d3ee' },
+      epic:    { label: '에픽', color: '#f59e0b' },
+      dark:    { label: '다크', color: '#fb7185' },
+      eastern: { label: '동양', color: '#a78bfa' }
+    };
+
+    const CUES = [
+      { id: 'click',    title: 'click (UI 클릭)',     desc: '자주 누르는 버튼 택타일 감각' },
+      { id: 'equip',    title: 'equip (장비 장착)',   desc: '장착·딸깍·공명 질감 비교' },
+      { id: 'error',    title: 'error (부족/잠금)',   desc: '거슬리지 않으면서 명확한 거부음' },
+      { id: 'summon',   title: 'summon (유닛 소환)',  desc: '소환 기대감·반짝임·임팩트' },
+      { id: 'enhance',  title: 'enhance (강화 성공)', desc: '모루 타격 + 배음 울림' },
+      { id: 'merge',    title: 'merge (유닛 합성)',   desc: '상승감·쾌감·피치 레이어' },
+      { id: 'cannon',   title: 'cannon (스킬 타격)',  desc: '전투 중 타격감·펀치·폭발' },
+      { id: 'bossWarn', title: 'bossWarn (보스 경고)',desc: '등장 압도감·긴장감 연출' },
+      { id: 'mythic',   title: 'mythic (신화 강림)',  desc: '최고 등급 축하 팡파르 밀도' }
+    ];
+
+    let ac = null;
+    let master = null;
+    let mainGain = null;
+    let revSend = null;
+    let analyser = null;
+    let noiseBuf = null;
+    let curStyle = 'epic';
+    let vol = 0.50;
+    let bgmTimer = null;
+    let bgmMode = null;
+    let bgmStyle = null;
+    let bgmStep = 0;
+    let bgmNextT = 0;
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function softClipCurve(samples = 256, drive = 1.45) {
+      const curve = new Float32Array(samples);
+      const norm = Math.tanh(drive);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / (samples - 1) - 1;
+        curve[i] = Math.tanh(x * drive) / norm;
+      }
+      return curve;
+    }
+
+    function ensureAudio() {
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        const sr = ac.sampleRate;
+
+        mainGain = ac.createGain();
+        const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 42;
+        const low = ac.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 120; low.gain.value = 1.6;
+        const hi = ac.createBiquadFilter(); hi.type = 'highshelf'; hi.frequency.value = 7200; hi.gain.value = -1.2;
+        const clip = ac.createWaveShaper(); clip.curve = softClipCurve(256, 1.4); clip.oversample = '2x';
+        const lim = ac.createDynamicsCompressor();
+        lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
+
+        analyser = ac.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.78;
+
+        mainGain.connect(hp); hp.connect(low); low.connect(hi); hi.connect(clip); clip.connect(lim); lim.connect(analyser); analyser.connect(ac.destination);
+        master = mainGain;
+
+        // 결정적 댐핑 스테레오 홀 리버브 (1.35s, 14ms 프리딜레이)
+        const irLen = Math.floor(sr * 1.35), pre = Math.floor(sr * 0.014);
+        const ir = ac.createBuffer(2, irLen, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const rnd = mulberry32(ch === 0 ? 0x1A2B3C4D : 0x5E6F7081);
+          const d = ir.getChannelData(ch); let lp = 0;
+          for (let i = pre; i < irLen; i++) {
+            const p = (i - pre) / (irLen - pre);
+            lp += (0.36 * (1 - p * 0.65) + 0.05) * ((rnd() * 2 - 1) - lp);
+            d[i] = lp * Math.pow(1 - p, 2.75);
+          }
+        }
+        const conv = ac.createConvolver(); conv.buffer = ir;
+        revSend = ac.createGain(); revSend.gain.value = 0.28;
+        revSend.connect(conv); conv.connect(master);
+
+        noiseBuf = ac.createBuffer(1, Math.floor(sr * 0.9), sr);
+        const nr = mulberry32(0x9E3779B9); const nd = noiseBuf.getChannelData(0);
+        for (let i = 0; i < nd.length; i++) nd[i] = nr() * 2 - 1;
+
+        startViz();
+      }
+      if (ac.state === 'suspended') ac.resume();
+      mainGain.gain.setTargetAtTime(vol <= 0.001 ? 0 : Math.pow(vol, 1.3), ac.currentTime, 0.02);
+    }
+
+    function autoClean(src, nodes) {
+      let done = false;
+      src.onended = () => {
+        if (done) return; done = true;
+        nodes.forEach(n => { try { n.disconnect(); } catch (_) {} });
+        try { src.disconnect(); } catch (_) {}
+      };
+    }
+
+    function connectOut(node, pan = 0, rev = 0, extra = []) {
+      let out = node;
+      if (pan && Math.abs(pan) > 0.02 && ac.createStereoPanner) {
+        const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.75, Math.min(0.75, pan));
+        node.connect(p); out = p; extra.push(p);
+      }
+      out.connect(master);
+      if (rev > 0) {
+        const rs = ac.createGain(); rs.gain.value = rev;
+        out.connect(rs); rs.connect(revSend); extra.push(rs);
+      }
+    }
+
+    // ─── 고급 Web Audio 신스 모듈 6종 ───
+    function oscTone(type, f0, f1, t, dur, gain, fltF = null, pan = 0, rev = 0, atk = 0.006, q = 1.0) {
+      const o = ac.createOscillator(), g = ac.createGain(), nodes = [g];
+      o.type = type; o.frequency.setValueAtTime(Math.max(22, f0), t);
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(22, f1), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + Math.min(atk, dur * 0.35));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      if (fltF) {
+        const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = q;
+        f.frequency.setValueAtTime(fltF, t); o.connect(f); f.connect(g); nodes.push(f);
+      } else o.connect(g);
+      connectOut(g, pan, rev, nodes);
+      autoClean(o, nodes);
+      o.start(t); o.stop(t + dur + 0.025);
+    }
+
+    // 1) FM 신스 (크리스탈 벨 / 브라스 / 금속 공명)
+    function playFM(carrierF, modRatio, modIndex, t, dur, gain, pan = 0, rev = 0.35, cType = 'sine', mType = 'sine', pitchEnd = null) {
+      const c = ac.createOscillator(), m = ac.createOscillator();
+      const mg = ac.createGain(), g = ac.createGain(), nodes = [mg, g];
+      c.type = cType; m.type = mType;
+      c.frequency.setValueAtTime(Math.max(24, carrierF), t);
+      m.frequency.setValueAtTime(Math.max(24, carrierF * modRatio), t);
+      if (pitchEnd) {
+        c.frequency.exponentialRampToValueAtTime(Math.max(24, pitchEnd), t + dur);
+        m.frequency.exponentialRampToValueAtTime(Math.max(24, pitchEnd * modRatio), t + dur);
+      }
+      const modAmt = carrierF * modIndex;
+      mg.gain.setValueAtTime(Math.max(1, modAmt), t);
+      mg.gain.exponentialRampToValueAtTime(Math.max(0.5, modAmt * 0.08), t + dur * 0.72);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      m.connect(mg); mg.connect(c.frequency);
+      c.connect(g);
+      connectOut(g, pan, rev, nodes);
+      autoClean(c, nodes);
+      m.start(t); c.start(t);
+      m.stop(t + dur + 0.03); c.stop(t + dur + 0.03);
+    }
+
+    // 2) 디튠 슈퍼소우 / 앙상블 리드
+    function playSuper(type, freq, detunes, t, dur, gain, fltStart, fltEnd, pan = 0, rev = 0.35, atk = 0.015, q = 1.2) {
+      const per = gain / detunes.length;
+      const g = ac.createGain(), f = ac.createBiquadFilter(), nodes = [g, f];
+      f.type = 'lowpass'; f.Q.value = q;
+      f.frequency.setValueAtTime(Math.max(80, fltStart), t);
+      if (fltEnd && fltEnd !== fltStart) f.frequency.exponentialRampToValueAtTime(Math.max(80, fltEnd), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + Math.min(atk, dur * 0.3));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      f.connect(g);
+      connectOut(g, pan, rev, nodes);
+      detunes.forEach((dt, idx) => {
+        const o = ac.createOscillator();
+        o.type = type; o.frequency.setValueAtTime(freq, t); o.detune.value = dt;
+        const og = ac.createGain(); og.gain.value = per / gain;
+        o.connect(og); og.connect(f);
+        autoClean(o, idx === 0 ? [...nodes, og] : [og]);
+        o.start(t); o.stop(t + dur + 0.03);
+      });
+    }
+
+    // 3) 플럭 (하프 / 가야금 / 크리스탈 아르페지오)
+    function playPluck(freq, t, dur, gain, brightF = 3600, pan = 0, rev = 0.32, type = 'sawtooth') {
+      const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), nodes = [f, g];
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      f.type = 'lowpass'; f.Q.value = 1.8;
+      f.frequency.setValueAtTime(brightF, t);
+      f.frequency.exponentialRampToValueAtTime(Math.max(180, freq * 1.1), t + dur * 0.55);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(f); f.connect(g);
+      connectOut(g, pan, rev, nodes);
+      autoClean(o, nodes);
+      o.start(t); o.stop(t + dur + 0.025);
+    }
+
+    // 4) 필터 노이즈 버스트
+    function playNz(t, dur, gain, ft, f0, f1, pan = 0, rev = 0, q = 1.2) {
+      const s = ac.createBufferSource(); s.buffer = noiseBuf;
+      const f = ac.createBiquadFilter(); f.type = ft; f.Q.value = q;
+      f.frequency.setValueAtTime(Math.max(60, f0), t);
+      if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + dur);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f); f.connect(g);
+      connectOut(g, pan, rev, [f, g]);
+      autoClean(s, [f, g]);
+      s.start(t); s.stop(t + dur + 0.025);
+    }
+
+    // 5) 펀치 드럼 & 민속/오케스트라 퍼커션
+    function playDrum(kind, t, gain, pan = 0) {
+      if (kind === 'punchKick') {
+        oscTone('sine', 180, 44, t, 0.17, gain, null, pan, 0, 0.002);
+        playNz(t, 0.014, gain * 0.32, 'bandpass', 2800, 900, pan, 0, 1.4);
+      } else if (kind === 'snare') {
+        oscTone('triangle', 230, 130, t, 0.09, gain * 0.55, null, pan, 0.12, 0.002);
+        playNz(t, 0.14, gain * 0.72, 'bandpass', 2400, 1100, pan, 0.18, 0.85);
+      } else if (kind === 'hat') {
+        playNz(t, 0.036, gain, 'highpass', 7600, 7600, pan, 0, 0.8);
+      } else if (kind === 'timpani') {
+        oscTone('sine', 130, 65, t, 0.42, gain, 320, pan, 0.38, 0.005);
+        oscTone('triangle', 195, 98, t, 0.28, gain * 0.35, 500, pan, 0.30, 0.005);
+        playNz(t, 0.06, gain * 0.25, 'lowpass', 620, 180, pan, 0.25);
+      } else if (kind === 'taiko') {
+        oscTone('sine', 112, 48, t, 0.48, gain, 280, pan, 0.42, 0.004);
+        playNz(t, 0.09, gain * 0.38, 'bandpass', 480, 180, pan, 0.32, 0.9);
+      } else if (kind === 'woodblock') {
+        playFM(780, 1.62, 1.1, t, 0.06, gain, pan, 0.22, 'triangle', 'sine', 640);
+      } else if (kind === 'anvil') {
+        playFM(920, 2.71, 3.2, t, 0.32, gain * 0.55, pan, 0.38, 'square', 'sine');
+        playFM(1480, 1.93, 2.1, t, 0.24, gain * 0.42, pan, 0.35, 'triangle', 'sine');
+      } else if (kind === 'subBoom') {
+        oscTone('sine', 120, 28, t, 0.65, gain, 220, pan, 0.25, 0.006);
+        playNz(t, 0.42, gain * 0.36, 'lowpass', 720, 120, pan, 0.38);
+      }
+    }
+
+    // ─── 스타일별 9개 큐 연주 함수 ───
+    function fireCue(cueId, style) {
+      ensureAudio();
+      const t = ac.currentTime + 0.005;
+      document.getElementById('lastCue').textContent = `${cueId} · ${STYLE_META[style].label}`;
+
+      if (style === 'legacy') {
+        if (cueId === 'click') oscTone('triangle', 740, 480, t, 0.028, 0.14, 2400);
+        else if (cueId === 'equip') { oscTone('triangle', 320, 140, t, 0.055, 0.16, 1800); oscTone('sine', 1180, 1480, t + 0.025, 0.085, 0.10, null, 0, 0.2); }
+        else if (cueId === 'error') { oscTone('triangle', 260, 196, t, 0.09, 0.16, 1400); oscTone('triangle', 210, 155, t + 0.08, 0.12, 0.15, 1200); }
+        else if (cueId === 'summon') { oscTone('sine', 170, 86, t, 0.08, 0.16); oscTone('triangle', 493.88, 739.99, t, 0.10, 0.13, 2600, 0, 0.2); oscTone('sine', 739.99, 1174.66, t + 0.035, 0.15, 0.11, null, 0, 0.2); }
+        else if (cueId === 'enhance') { oscTone('sine', 210, 56, t, 0.10, 0.18); playNz(t, 0.05, 0.10, 'bandpass', 3000, 950, 0, 0.2); oscTone('sine', 1380, 1365, t + 0.008, 0.28, 0.12, null, 0, 0.25); }
+        else if (cueId === 'merge') { [370, 462.5, 555, 740].forEach((f, i) => oscTone('triangle', f, f * 1.02, t + i * 0.045, 0.22, 0.12, 2600, 0, 0.22)); }
+        else if (cueId === 'cannon') { oscTone('sine', 142, 34, t, 0.26, 0.24); playNz(t, 0.24, 0.15, 'lowpass', 1350, 140, 0, 0.2); }
+        else if (cueId === 'bossWarn') { oscTone('sawtooth', 146.83, 138.59, t, 0.55, 0.15, 720, -0.15, 0.28); oscTone('sawtooth', 148, 139.6, t, 0.55, 0.14, 720, 0.15, 0.28); }
+        else if (cueId === 'mythic') { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => oscTone('sawtooth', f, f, t + 0.05 + i * 0.05, 0.55, 0.08, 3000, i % 2 ? 0.2 : -0.2, 0.3)); }
+        return;
+      }
+
+      if (style === 'arcade') {
+        if (cueId === 'click') {
+          playFM(1320, 2.0, 1.4, t, 0.038, 0.18, 0, 0.10, 'sine', 'sine', 960);
+          playNz(t, 0.016, 0.22, 'bandpass', 3200, 1800, 0, 0, 1.8);
+        } else if (cueId === 'equip') {
+          playDrum('hat', t, 0.08);
+          playFM(659.25, 2.0, 2.2, t, 0.09, 0.16, -0.15, 0.20);
+          playFM(1318.51, 3.0, 1.8, t + 0.032, 0.18, 0.14, 0.15, 0.28);
+        } else if (cueId === 'error') {
+          oscTone('square', 220, 196, t, 0.07, 0.11, 1400, -0.1, 0.05);
+          oscTone('square', 164.81, 130.81, t + 0.07, 0.14, 0.12, 1100, 0.1, 0.08);
+        } else if (cueId === 'summon') {
+          playDrum('punchKick', t, 0.22);
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            playFM(f, 2.0, 1.6, t + i * 0.026, 0.24, 0.11, (i - 2) * 0.16, 0.30);
+          });
+          playNz(t, 0.12, 0.09, 'highpass', 4800, 2400, 0, 0.25);
+        } else if (cueId === 'enhance') {
+          playDrum('punchKick', t, 0.26);
+          playFM(1046.5, 2.75, 2.6, t + 0.01, 0.30, 0.15, -0.18, 0.36);
+          playFM(1567.98, 2.0, 1.9, t + 0.045, 0.36, 0.13, 0.18, 0.40);
+          playPluck(2093, t + 0.08, 0.32, 0.09, 5200, 0, 0.38, 'square');
+        } else if (cueId === 'merge') {
+          playDrum('punchKick', t, 0.25);
+          playSuper('square', 261.63, [-10, 0, 10], t, 0.14, 0.11, 1800, 4200, -0.15, 0.25);
+          [523.25, 659.25, 783.99, 1046.5, 1567.98].forEach((f, i) => {
+            playFM(f, 2.0, 2.1, t + 0.03 + i * 0.032, 0.28, 0.11, (i % 2 ? 0.28 : -0.28), 0.36);
+          });
+        } else if (cueId === 'cannon') {
+          playDrum('punchKick', t, 0.36);
+          playDrum('snare', t, 0.24);
+          oscTone('sawtooth', 520, 72, t, 0.22, 0.16, 2800, 0, 0.22, 0.002, 2.5);
+          playFM(196, 1.5, 4.2, t, 0.24, 0.15, 0, 0.28, 'sawtooth', 'square', 58);
+        } else if (cueId === 'bossWarn') {
+          playDrum('punchKick', t, 0.32);
+          playDrum('punchKick', t + 0.18, 0.30);
+          playSuper('square', 146.83, [-14, 0, 14], t, 0.26, 0.14, 900, 2800, -0.2, 0.32, 0.008, 2.2);
+          playSuper('sawtooth', 138.59, [-14, 0, 14], t + 0.18, 0.42, 0.16, 2400, 620, 0.2, 0.38, 0.01, 2.2);
+          playFM(587.33, 2.0, 2.8, t + 0.02, 0.34, 0.10, 0, 0.35, 'square', 'sine', 293.66);
+        } else if (cueId === 'mythic') {
+          playDrum('punchKick', t, 0.34);
+          playDrum('snare', t + 0.12, 0.22);
+          playSuper('sawtooth', 261.63, [-16, -5, 5, 16], t, 0.42, 0.16, 1200, 4800, 0, 0.42, 0.02);
+          [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => {
+            playFM(f, 2.0, 1.9, t + 0.04 + i * 0.045, 0.56, 0.105, (i % 2 ? 0.34 : -0.34), 0.45);
+          });
+          playSuper('triangle', 1046.5, [-10, 10], t + 0.28, 0.65, 0.11, 3600, 1800, 0, 0.48, 0.03);
+        }
+        return;
+      }
+
+      if (style === 'epic') {
+        if (cueId === 'click') {
+          playPluck(987.77, t, 0.06, 0.16, 3200, 0, 0.14, 'triangle');
+          playNz(t, 0.015, 0.12, 'bandpass', 2200, 1100, 0, 0, 2.0);
+        } else if (cueId === 'equip') {
+          playDrum('anvil', t, 0.16, -0.1);
+          playPluck(659.25, t + 0.025, 0.22, 0.14, 3400, 0.18, 0.34, 'triangle');
+        } else if (cueId === 'error') {
+          playFM(196, 1.5, 1.4, t, 0.18, 0.15, 0, 0.24, 'triangle', 'sine', 164.81);
+          oscTone('sawtooth', 146.83, 130.81, t + 0.08, 0.22, 0.08, 620, 0, 0.26);
+        } else if (cueId === 'summon') {
+          playDrum('timpani', t, 0.26);
+          [440, 523.25, 659.25, 880].forEach((f, i) => playPluck(f, t + i * 0.04, 0.38, 0.14, 3800, (i - 1.5) * 0.2, 0.42, 'sawtooth'));
+          playFM(880, 2.0, 1.2, t + 0.12, 0.42, 0.10, 0, 0.46);
+        } else if (cueId === 'enhance') {
+          playDrum('timpani', t, 0.28);
+          playDrum('anvil', t, 0.22);
+          playSuper('sawtooth', 523.25, [-12, 0, 12], t + 0.05, 0.44, 0.10, 1400, 3200, 0, 0.45, 0.02);
+        } else if (cueId === 'merge') {
+          playDrum('timpani', t, 0.30);
+          [329.63, 392.00, 493.88, 659.25, 783.99].forEach((f, i) => {
+            playPluck(f, t + i * 0.04, 0.35, 0.12, 3400, (i % 2 ? 0.25 : -0.25), 0.44);
+          });
+          playSuper('sawtooth', 659.25, [-14, 0, 14], t + 0.16, 0.56, 0.13, 1800, 3800, 0, 0.50, 0.03);
+        } else if (cueId === 'cannon') {
+          playDrum('timpani', t, 0.36);
+          playDrum('subBoom', t, 0.32);
+          playSuper('sawtooth', 146.83, [-10, 10], t, 0.34, 0.14, 980, 320, 0, 0.40, 0.01);
+        } else if (cueId === 'bossWarn') {
+          playDrum('timpani', t, 0.36);
+          playDrum('timpani', t + 0.24, 0.34);
+          playSuper('sawtooth', 110, [-14, -4, 4, 14], t, 0.85, 0.20, 460, 1800, 0, 0.52, 0.08);
+          playSuper('sawtooth', 164.81, [-12, 12], t + 0.10, 0.78, 0.13, 620, 1900, 0.18, 0.52, 0.09);
+        } else if (cueId === 'mythic') {
+          playDrum('timpani', t, 0.38);
+          playDrum('timpani', t + 0.18, 0.34);
+          [261.63, 329.63, 392.00, 523.25].forEach((f, i) => playSuper('sawtooth', f, [-15, 0, 15], t + 0.04 + i * 0.03, 1.05, 0.085, 900, 3200, (i - 1.5) * 0.24, 0.58, 0.08));
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playPluck(f, t + 0.08 + i * 0.055, 0.62, 0.11, 4400, (i % 2 ? 0.3 : -0.3), 0.55));
+        }
+        return;
+      }
+
+      if (style === 'dark') {
+        if (cueId === 'click') {
+          playFM(420, 2.4, 2.6, t, 0.032, 0.15, 0, 0.10, 'square', 'sine', 220);
+          playNz(t, 0.014, 0.22, 'bandpass', 1800, 750, 0, 0, 2.0);
+        } else if (cueId === 'equip') {
+          playDrum('anvil', t, 0.24, 0);
+          oscTone('sawtooth', 146.83, 82.41, t, 0.12, 0.15, 920, 0, 0.20);
+        } else if (cueId === 'error') {
+          playSuper('sawtooth', 123.47, [-18, 18], t, 0.16, 0.15, 860, 260, 0, 0.18, 0.004);
+          playSuper('sawtooth', 110, [-18, 18], t + 0.10, 0.22, 0.16, 720, 220, 0, 0.22, 0.004);
+        } else if (cueId === 'summon') {
+          playDrum('subBoom', t, 0.30);
+          playSuper('sawtooth', 146.83, [-16, 0, 16], t, 0.32, 0.14, 520, 2200, 0, 0.36, 0.02);
+          playFM(587.33, 1.414, 2.4, t + 0.06, 0.28, 0.10, 0.15, 0.36);
+        } else if (cueId === 'enhance') {
+          playDrum('subBoom', t, 0.30);
+          playDrum('anvil', t, 0.30);
+          playFM(293.66, 2.71, 3.8, t + 0.02, 0.35, 0.11, 0, 0.40, 'sawtooth', 'sine');
+        } else if (cueId === 'merge') {
+          playDrum('subBoom', t, 0.34);
+          playDrum('anvil', t + 0.08, 0.24);
+          playSuper('sawtooth', 146.83, [-18, 0, 18], t, 0.42, 0.18, 420, 2900, 0, 0.42, 0.02, 2.5);
+          playFM(440, 1.414, 2.8, t + 0.12, 0.42, 0.10, 0, 0.45);
+        } else if (cueId === 'cannon') {
+          playDrum('subBoom', t, 0.40);
+          playDrum('snare', t, 0.26);
+          playFM(98, 2.1, 4.8, t, 0.30, 0.18, 0, 0.36, 'sawtooth', 'square', 42);
+        } else if (cueId === 'bossWarn') {
+          playDrum('subBoom', t, 0.42);
+          playSuper('sawtooth', 73.42, [-20, -6, 6, 20], t, 0.90, 0.22, 340, 1500, 0, 0.50, 0.05, 3.0);
+          playFM(155.56, 1.414, 4.2, t + 0.08, 0.72, 0.14, 0, 0.48, 'sawtooth', 'sine', 110);
+          playDrum('anvil', t + 0.24, 0.28);
+        } else if (cueId === 'mythic') {
+          playDrum('subBoom', t, 0.40);
+          playDrum('anvil', t + 0.05, 0.28);
+          playDrum('anvil', t + 0.19, 0.28);
+          [146.83, 155.56, 220, 293.66].forEach((f, i) => playSuper('sawtooth', f, [-18, 0, 18], t + 0.02 + i * 0.04, 1.0, 0.095, 520, 2600, (i - 1.5) * 0.25, 0.52, 0.04));
+          playFM(587.33, 2.0, 3.0, t + 0.16, 0.75, 0.11, 0, 0.52);
+        }
+        return;
+      }
+
+      if (style === 'eastern') {
+        if (cueId === 'click') {
+          playDrum('woodblock', t, 0.18);
+        } else if (cueId === 'equip') {
+          playDrum('woodblock', t, 0.15, -0.15);
+          playFM(1174.66, 2.41, 1.4, t + 0.02, 0.26, 0.14, 0.15, 0.40);
+        } else if (cueId === 'error') {
+          playDrum('woodblock', t, 0.14);
+          playFM(293.66, 1.5, 1.2, t + 0.03, 0.18, 0.13, 0, 0.28, 'sine', 'sine', 220);
+        } else if (cueId === 'summon') {
+          playDrum('taiko', t, 0.26);
+          [587.33, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => playPluck(f, t + i * 0.042, 0.42, 0.13, 4200, (i - 2) * 0.18, 0.46, 'triangle'));
+        } else if (cueId === 'enhance') {
+          playDrum('taiko', t, 0.28);
+          playFM(1174.66, 3.0, 2.2, t + 0.02, 0.55, 0.14, -0.12, 0.54);
+          playFM(1567.98, 2.4, 1.7, t + 0.06, 0.50, 0.11, 0.18, 0.54);
+        } else if (cueId === 'merge') {
+          playDrum('taiko', t, 0.30);
+          [440, 523.25, 587.33, 659.25, 880, 1046.5].forEach((f, i) => playPluck(f, t + i * 0.035, 0.44, 0.12, 4600, (i % 2 ? 0.25 : -0.25), 0.50, 'sawtooth'));
+          playFM(1318.5, 2.41, 1.6, t + 0.18, 0.52, 0.10, 0, 0.55);
+        } else if (cueId === 'cannon') {
+          playDrum('taiko', t, 0.40);
+          playDrum('subBoom', t, 0.24);
+          playNz(t, 0.22, 0.16, 'bandpass', 1400, 320, 0, 0.36, 1.2);
+          playFM(220, 2.0, 2.5, t, 0.22, 0.10, 0, 0.32, 'triangle', 'sine', 98);
+        } else if (cueId === 'bossWarn') {
+          playDrum('taiko', t, 0.38);
+          playDrum('taiko', t + 0.26, 0.38);
+          playFM(293.66, 1.5, 2.6, t, 0.78, 0.15, 0, 0.52, 'sawtooth', 'sine', 220);
+          playFM(1174.66, 3.05, 2.8, t + 0.04, 0.85, 0.10, 0.18, 0.60);
+        } else if (cueId === 'mythic') {
+          playDrum('taiko', t, 0.38);
+          playDrum('taiko', t + 0.20, 0.34);
+          [440, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            playPluck(f, t + 0.03 + i * 0.048, 0.62, 0.115, 4800, (i % 2 ? 0.28 : -0.28), 0.55, 'triangle');
+          });
+          playFM(880, 2.41, 2.0, t + 0.16, 0.90, 0.13, 0, 0.62);
+          playFM(1318.5, 3.0, 1.5, t + 0.22, 0.88, 0.09, 0.2, 0.62);
+        }
+      }
+    }
+
+    // ─── 스타일별 풀 편곡 BGM 스케줄러 ───
+    function scheduleBgmStep(t) {
+      const s = bgmStep % 32;
+      bgmStep++;
+      const g = 0.62;
+
+      if (bgmStyle === 'legacy') {
+        const bass = [146.83, 146.83, 116.54, 116.54, 130.81, 130.81, 110, 138.59];
+        const lead = [587.33, 0, 698.46, 880, 783.99, 698.46, 659.25, 587.33, 466.16, 0, 587.33, 698.46, 659.25, 587.33, 523.25, 440, 523.25, 0, 659.25, 783.99, 880, 783.99, 698.46, 659.25, 587.33, 659.25, 698.46, 880, 659.25, 587.33, 554.37, 0];
+        if (s % 4 === 0) oscTone('sine', 145, 44, t, 0.14, 0.18 * g);
+        if (s % 2 === 1) playNz(t, 0.03, 0.04 * g, 'highpass', 6800, 6800);
+        if (s % 2 === 0) oscTone('sawtooth', bass[Math.floor(s / 4) % 8], bass[Math.floor(s / 4) % 8], t, 0.20, 0.09 * g, 560);
+        if (lead[s] > 0) oscTone('triangle', lead[s], lead[s], t, 0.20, 0.08 * g, 2400, 0, 0.18);
+        return 0.225;
+      }
+
+      if (bgmStyle === 'arcade') {
+        const roots = bgmMode === 'lobby' ? [261.63, 220, 174.61, 196] : bgmMode === 'boss' ? [146.83, 138.59, 130.81, 123.47] : [220, 174.61, 261.63, 196];
+        const arp = bgmMode === 'boss'
+          ? [587.33, 698.46, 880, 1046.5, 880, 698.46, 587.33, 440, 554.37, 659.25, 880, 987.77, 880, 659.25, 554.37, 440]
+          : [440, 523.25, 659.25, 783.99, 659.25, 523.25, 440, 659.25, 349.23, 440, 523.25, 698.46, 523.25, 440, 392, 523.25];
+        const root = roots[Math.floor(s / 8)];
+        if (bgmMode !== 'lobby') {
+          if (s % 4 === 0 || (bgmMode === 'boss' && s % 8 === 6)) playDrum('punchKick', t, 0.26 * g);
+          if (s % 8 === 4) playDrum('snare', t, 0.18 * g);
+          playDrum('hat', t, (s % 2 === 1 ? 0.06 : 0.03) * g, s % 2 ? 0.18 : -0.18);
+          oscTone('square', root * (s % 2 === 0 ? 0.5 : 1.0), root * (s % 2 === 0 ? 0.5 : 1.0), t, 0.14, 0.085 * g, bgmMode === 'boss' ? 1100 : 880, -0.08, 0.08);
+        } else if (s % 4 === 0) {
+          playDrum('punchKick', t, 0.14 * g);
+        }
+        const nf = arp[s % arp.length] * (bgmMode === 'lobby' ? 1 : 1);
+        playFM(nf, 2.0, bgmMode === 'boss' ? 2.2 : 1.4, t, 0.18, 0.065 * g, s % 2 ? 0.24 : -0.24, 0.26);
+        if (s % 4 === 0) playSuper('square', root * 2, [-9, 9], t, 0.26, 0.055 * g, 1800, 3200, 0, 0.30, 0.01);
+        return bgmMode === 'boss' ? 0.145 : bgmMode === 'lobby' ? 0.21 : 0.165;
+      }
+
+      if (bgmStyle === 'epic') {
+        const roots = bgmMode === 'boss' ? [146.83, 116.54, 130.81, 110] : [220, 174.61, 196, 164.81];
+        const root = roots[Math.floor(s / 8)];
+        if (s % 8 === 0) {
+          playSuper('sawtooth', root, [-14, 0, 14], t, 1.45, 0.085 * g, 520, 1350, 0, 0.52, 0.12);
+          playDrum('timpani', t, (bgmMode === 'lobby' ? 0.16 : 0.26) * g);
+        }
+        if (bgmMode !== 'lobby' && (s % 4 === 2)) playDrum('timpani', t, 0.18 * g, 0.2);
+        const hNotes = [root * 2, root * 2.5, root * 3, root * 4];
+        playPluck(hNotes[s % 4], t, 0.38, 0.078 * g, 3200, (s % 2 ? 0.28 : -0.28), 0.48, 'triangle');
+        if (bgmMode === 'boss' && s % 8 === 4) playSuper('sawtooth', root * 1.5, [-12, 12], t, 0.65, 0.08 * g, 700, 2100, 0.18, 0.50, 0.06);
+        return bgmMode === 'boss' ? 0.175 : bgmMode === 'lobby' ? 0.27 : 0.215;
+      }
+
+      if (bgmStyle === 'dark') {
+        const roots = [110, 116.54, 98, 103.83]; // A - Bb - G - G# (Phrygian!)
+        const root = roots[Math.floor(s / 8)];
+        if (s % 8 === 0) playDrum('subBoom', t, 0.28 * g);
+        if (bgmMode !== 'lobby' && s % 8 === 4) playDrum('anvil', t, 0.14 * g, 0.18);
+        if (s % 2 === 0) playSuper('sawtooth', root * 0.5, [-16, 16], t, 0.22, 0.11 * g, 360, 1200, -0.1, 0.28, 0.01, 2.6);
+        if (s % 4 === 0 || (bgmMode === 'boss' && s % 4 === 3)) playFM(root * 4, 1.414, 2.6, t, 0.22, 0.058 * g, s % 2 ? 0.3 : -0.3, 0.40);
+        playDrum('hat', t, (s % 2 ? 0.04 : 0.02) * g, s % 2 ? 0.2 : -0.2);
+        return bgmMode === 'boss' ? 0.165 : bgmMode === 'lobby' ? 0.26 : 0.20;
+      }
+
+      // eastern (펜타토닉: D E F# A B / D F G A C)
+      const scale = bgmMode === 'boss' ? [293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 880] : [293.66, 329.63, 392, 440, 493.88, 587.33, 659.25, 783.99];
+      const pat = [0, 3, 4, 5, 4, 3, 2, 1, 0, 2, 4, 6, 5, 4, 3, 2];
+      if (s % 8 === 0) playDrum('taiko', t, (bgmMode === 'lobby' ? 0.18 : 0.28) * g);
+      if (bgmMode !== 'lobby' && (s % 4 === 2)) playDrum('woodblock', t, 0.10 * g, 0.24);
+      const pf = scale[pat[s % pat.length]];
+      playPluck(pf, t, 0.40, 0.085 * g, 3800, s % 2 ? 0.25 : -0.25, 0.50, 'triangle');
+      if (s % 8 === 0 || s % 8 === 5) playFM(pf * 2, 2.41, 1.5, t, 0.58, 0.055 * g, -0.18, 0.58);
+      return bgmMode === 'boss' ? 0.17 : bgmMode === 'lobby' ? 0.265 : 0.21;
+    }
+
+    function startBgm(mode, forceStyle = null) {
+      ensureAudio();
+      bgmMode = mode;
+      bgmStyle = forceStyle || curStyle;
+      document.querySelectorAll('[data-bgm]').forEach(b => b.classList.toggle('active', !forceStyle && b.dataset.bgm === mode));
+      document.getElementById('btnBgmLegacy').classList.toggle('active', forceStyle === 'legacy');
+      document.getElementById('bgmStatus').textContent = `재생 중: ${STYLE_META[bgmStyle].label} · ${mode.toUpperCase()}`;
+      if (bgmTimer) return;
+      bgmNextT = ac.currentTime + 0.04;
+      bgmTimer = setInterval(() => {
+        const now = ac.currentTime;
+        if (bgmNextT < now - 0.15) bgmNextT = now + 0.02;
+        while (bgmNextT < now + 0.14) bgmNextT += scheduleBgmStep(bgmNextT);
+      }, 45);
+    }
+
+    function stopBgm() {
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      bgmMode = null; bgmStyle = null;
+      document.querySelectorAll('[data-bgm]').forEach(b => b.classList.remove('active'));
+      document.getElementById('btnBgmLegacy').classList.remove('active');
+      document.getElementById('bgmStatus').textContent = 'BGM 정지';
+    }
+
+    // ─── 스펙트럼 FFT + Peak/RMS 미터 ───
+    function startViz() {
+      const cv = document.getElementById('specCanvas');
+      const cx = cv.getContext('2d');
+      const td = new Float32Array(analyser.fftSize);
+      const fd = new Uint8Array(analyser.frequencyBinCount);
+      const st = document.getElementById('meterStats');
+      const draw = () => {
+        analyser.getFloatTimeDomainData(td);
+        analyser.getByteFrequencyData(fd);
+        let pk = 0, sq = 0;
+        for (let i = 0; i < td.length; i++) { const v = Math.abs(td[i]); if (v > pk) pk = v; sq += v * v; }
+        const rms = Math.sqrt(sq / td.length);
+        st.textContent = `Peak: ${pk > 1e-5 ? (20 * Math.log10(pk)).toFixed(1) : '-∞'} dBFS | RMS: ${rms > 1e-5 ? (20 * Math.log10(rms)).toFixed(1) : '-∞'} dBFS`;
+
+        cx.clearRect(0, 0, cv.width, cv.height);
+        const bars = 48;
+        const bw = cv.width / bars;
+        const col = STYLE_META[bgmStyle || curStyle].color;
+        for (let i = 0; i < bars; i++) {
+          const val = fd[Math.floor((i / bars) * (fd.length * 0.55))] / 255;
+          const h = Math.max(2, val * (cv.height - 6));
+          cx.fillStyle = col;
+          cx.globalAlpha = 0.25 + val * 0.75;
+          cx.fillRect(i * bw + 1, cv.height - h, bw - 2, h);
+        }
+        cx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    }
+
+    // ─── UI 렌더링 및 이벤트 바인딩 ───
+    function renderCues() {
+      const root = document.getElementById('cueGrid');
+      root.innerHTML = '';
+      CUES.forEach((c) => {
+        const card = document.createElement('div');
+        card.className = 'cue-card';
+        card.innerHTML = `<div class="cue-top"><span class="cue-title">${c.title}</span></div><div class="cue-desc">${c.desc}</div><div class="cue-btns"></div>`;
+        const row = card.querySelector('.cue-btns');
+        ['legacy', 'arcade', 'epic', 'dark', 'eastern'].forEach((s) => {
+          const b = document.createElement('button');
+          b.className = `sbtn sbtn-${s}${s === curStyle ? ' highlight' : ''}`;
+          b.dataset.cue = c.id;
+          b.dataset.s = s;
+          b.textContent = STYLE_META[s].label;
+          b.onclick = () => fireCue(c.id, s);
+          row.appendChild(b);
+        });
+        root.appendChild(card);
+      });
+    }
+    renderCues();
+
+    function selectStyle(style) {
+      curStyle = style;
+      document.querySelectorAll('.style-card').forEach(c => c.classList.toggle('active', c.dataset.style === style));
+      document.querySelectorAll('.sbtn').forEach(b => b.classList.toggle('highlight', b.dataset.s === style));
+      if (bgmMode && bgmStyle !== 'legacy') {
+        bgmStyle = style;
+        document.getElementById('bgmStatus').textContent = `재생 중: ${STYLE_META[bgmStyle].label} · ${bgmMode.toUpperCase()}`;
+      }
+    }
+    document.querySelectorAll('.style-card').forEach(c => c.onclick = () => selectStyle(c.dataset.style));
+
+    const rng = document.getElementById('rngVol');
+    const volLbl = document.getElementById('volLbl');
+    function setVol(v) {
+      vol = Math.max(0, Math.min(1, v / 100));
+      rng.value = v;
+      volLbl.textContent = v === 30 ? '30% (기본)' : `${v}%`;
+      document.querySelectorAll('[data-vol]').forEach(b => b.classList.toggle('active', Number(b.dataset.vol) === v));
+      if (ac && mainGain) mainGain.gain.setTargetAtTime(vol <= 0.001 ? 0 : Math.pow(vol, 1.3), ac.currentTime, 0.02);
+    }
+    rng.oninput = () => setVol(Number(rng.value));
+    document.querySelectorAll('[data-vol]').forEach(b => b.onclick = () => setVol(Number(b.dataset.vol)));
+
+    document.querySelectorAll('[data-bgm]').forEach(b => b.onclick = () => startBgm(b.dataset.bgm));
+    document.getElementById('btnBgmLegacy').onclick = () => startBgm('battle', 'legacy');
+    document.getElementById('btnBgmStop').onclick = stopBgm;
+
+    document.getElementById('btnShowcase').onclick = () => {
+      ensureAudio();
+      const seq = ['click', 'equip', 'summon', 'enhance', 'merge', 'cannon', 'bossWarn', 'mythic'];
+      seq.forEach((id, i) => setTimeout(() => fireCue(id, curStyle), i * 680));
+    };
+  </script>
+</body>
+</html>

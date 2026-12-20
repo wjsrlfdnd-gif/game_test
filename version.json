@@ -1,8 +1,8 @@
 {
-  "buildId": "2026.12.20-ui-ux-merge-v19",
+  "buildId": "2026.12.20-epic-orchestra-v21",
   "commit": "local",
-  "cacheName": "rcd-offline-v33",
-  "deployedAt": "2026-12-20T11:35:00Z",
-  "notes": "WT(v11) 고유 개선(사거리·오라 배치, 2.5D 타원 히트박스, 초월 재료 보호, 리롤 개선, 배경·보스 WebP 53종) 병합 + 9종 스킬 UI/UX 강화(XSS 이스케이프, 모달 포커스 트랩/inert, 배너 비겹침, 720p 세로 핏, 설정 3탭, UI 스케일/세이프존/색약/Zero-HUD, 정직한 로딩 바, 모션/플래시 보호, 쿨다운 스윕)",
+  "cacheName": "rcd-offline-v35",
+  "deployedAt": "2026-12-20T12:15:00Z",
+  "notes": "에픽 판타지 오케스트라 사운드 전면 리디자인 적용: playFM/playPluck/playEnsemble/playTimpani/playAnvil/playSubBoom 신스 모듈 추가, 결정적 1.45s 콘서트홀 댐핑 리버브, 전 SFX 큐(UI/전투 6스타일/타격 6스타일/소환/강화/합성/궁극기/보스경고/신화/승리/패배) 오케스트라화, 로비(현악패드+하프+셀레스타)/전투(행진팀파니+피치카토+호른스웰)/보스(더블팀파니+전쟁호른+성당종) BGM 3모드×10월드 편곡",
   "forceReload": false
 }
