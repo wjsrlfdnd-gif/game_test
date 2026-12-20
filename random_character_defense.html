@@ -1868,6 +1868,604 @@
     #mythicAwakenBanner {
       border-radius: 8px !important;
     }
+
+    /* ===================================================================== */
+    /* UI/UX 9-Skill Audit Hardening Layer (v19)                             */
+    /* ===================================================================== */
+    :root {
+      --z-hud: 10;
+      --z-banner: 20;
+      --z-toast: 30;
+      --z-popover: 40;
+      --z-modal: 200;
+      --z-rotate: 300;
+      --z-splash: 400;
+      --z-confirm: 500;
+      --z-ota: 600;
+      --ui-scale: 1;
+      --safe-zone: 0%;
+      --u: min(0.0926vh, 0.0521vw);
+    }
+
+    /* 전역 키보드·게임패드 포커스 링 (outline: none 막다른 골목 해소) */
+    :where(button, select, input, textarea, [tabindex]):focus-visible {
+      outline: 2px solid #38bdf8 !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+    }
+
+    /* 세이프존 & UI 스케일 적용 */
+    header {
+      padding-left: max(1rem, var(--safe-zone), env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(1rem, var(--safe-zone), env(safe-area-inset-right, 0px)) !important;
+      padding-top: max(0.5rem, calc(var(--safe-zone) * 0.4), env(safe-area-inset-top, 0px)) !important;
+      z-index: var(--z-popover) !important;
+    }
+    #lobbyScreen, #battleScreen {
+      padding-left: max(0.5rem, var(--safe-zone), env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(0.5rem, var(--safe-zone), env(safe-area-inset-right, 0px)) !important;
+    }
+    body[data-ui-scale="0.85"] #battleHudStrip,
+    body[data-ui-scale="0.85"] #battleControlBar,
+    body[data-ui-scale="0.85"] #battleQuickBar { font-size: 0.9em; }
+    body[data-ui-scale="1.15"] #battleHudStrip,
+    body[data-ui-scale="1.15"] #battleControlBar,
+    body[data-ui-scale="1.15"] #battleQuickBar,
+    body[data-ui-scale="1.15"] #lobbyTabBar { zoom: 1.08; }
+    body[data-ui-scale="1.25"] #battleHudStrip,
+    body[data-ui-scale="1.25"] #battleControlBar,
+    body[data-ui-scale="1.25"] #battleQuickBar,
+    body[data-ui-scale="1.25"] #lobbyTabBar { zoom: 1.15; }
+
+    /* Zero-HUD 모드 ([H]): 캔버스·전장만 남기고 HUD/배너/토스트 전부 숨김 */
+    body.zero-hud header,
+    body.zero-hud #battleHudStrip,
+    body.zero-hud #battleSynergyBar,
+    body.zero-hud #battleControlBar,
+    body.zero-hud #battleQuickBar,
+    body.zero-hud #battleAsideUnitPanel,
+    body.zero-hud #battleAsideUpgradePanel,
+    body.zero-hud #mobBattleTopRight,
+    body.zero-hud #mobBattleMenuPop,
+    body.zero-hud #mobUnitQuickBar,
+    body.zero-hud #battleCanvasOverlayTop,
+    body.zero-hud #gameToast,
+    body.zero-hud #globalToast {
+      display: none !important;
+    }
+
+    /* z-index 토큰 정리 & 모달 래퍼 backdrop-filter 제거 (Chromium 깜빡임·저사양 비용 차단) */
+    #mythicRecipeModal, #installAppModal, #settingsModal, #codexModal, #exitMainModal, #leaderboardModal {
+      z-index: var(--z-modal) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background-color: rgba(2, 6, 23, 0.88) !important;
+    }
+    #mobileRotateOverlay {
+      z-index: var(--z-rotate) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background-color: rgba(2, 6, 23, 0.96) !important;
+    }
+    #mobileSplashOverlay { z-index: var(--z-splash) !important; }
+    #itemConfirmModal, #onboardingModal {
+      z-index: var(--z-confirm) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background-color: rgba(2, 6, 23, 0.90) !important;
+    }
+    #appUpdateBanner { z-index: var(--z-ota) !important; }
+    #globalToast { z-index: var(--z-toast) !important; }
+
+    /* 전투 배너 비겹침 스택: 절대 좌표 충돌 제거 */
+    #battleCanvasOverlayTop {
+      z-index: var(--z-banner) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0.35rem !important;
+      pointer-events: none !important;
+    }
+    #dangerBanner, #mythicAwakenBanner {
+      position: static !important;
+      transform: none !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      top: auto !important;
+      left: auto !important;
+      max-width: min(94%, 460px) !important;
+    }
+
+    /* 스윕 쿨다운 시각화 (현상금 / 궁극기) */
+    .cd-sweep-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .cd-sweep-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: conic-gradient(rgba(2, 6, 23, 0.62) calc(var(--cd-pct, 0) * 1%), transparent 0);
+      opacity: var(--cd-active, 0);
+      transition: opacity 0.12s ease;
+    }
+    .cd-sweep-btn > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 가독성·대비율 보정 (WCAG 4.5:1 이상 & 극소 폰트 상향) */
+    .text-slate-500 { color: #94a3b8 !important; }
+    #btnDiffHard:disabled, #btnDiffNightmare:disabled { color: #94a3b8 !important; opacity: 0.85; }
+    #btnWorldPrev:disabled, #btnWorldNext:disabled { color: #94a3b8 !important; opacity: 0.72; }
+    #anvilTransStars, #anvilStatArrow { color: #94a3b8 !important; }
+    .rarity-badge-rare, span[style*="#075985"] { color: #bae6fd !important; }
+    .rarity-badge-epic, span[style*="#581c87"] { color: #f3e8ff !important; }
+    .rarity-badge-mythic, span[style*="#881337"] { color: #fecdd3 !important; }
+
+    /* 전투·로비·모달 최소 폰트 바닥선 (극소 9~10px 텍스트 개선) */
+    #battleHudStrip span[id^="hud"],
+    #challengeStatusPill,
+    #gameToast,
+    #globalToast,
+    #bossBannerName,
+    #bossBannerTime {
+      font-size: max(12px, 0.75rem) !important;
+      line-height: 1.25 !important;
+    }
+    #battleHudStrip .hud-lbl-full,
+    #battleHudStrip .hud-lbl-short {
+      font-size: 11px !important;
+    }
+    .rarity-shape-mark {
+      font-size: 9px;
+      line-height: 1;
+    }
+    #lobbyTabBar button,
+    #battleScreen #battleControlBar button > span:first-child,
+    #battleScreen #battleQuickBar button > span:first-child {
+      font-size: 12px !important;
+    }
+
+    /* 모달 닫기·주요 버튼 터치 타깃 최소 44px */
+    #btnCloseSettings,
+    #btnCloseCodex,
+    #btnCloseMythicModal,
+    #btnCloseInstallModal,
+    #btnCloseLeaderboard,
+    #btnCancelExitMain,
+    #btnConfirmExitMain,
+    #btnItemConfirmCancel,
+    #btnItemConfirmOk,
+    #btnOnboardSkip,
+    #btnOnboardCloseX,
+    #btnOnboardPrev,
+    #btnOnboardNext,
+    #lobbyTabBar button,
+    #settingsTabBar button {
+      min-height: 44px !important;
+      min-width: 44px !important;
+    }
+
+    /* 720p 노트북·Steam Deck 전투 화면 세로 핏 (battleQuickBar 잘림 Zero!) */
+    @media (min-width: 1024px) and (max-height: 780px) {
+      header { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; }
+      #battleScreen { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; gap: 0.35rem !important; }
+      #battleScreen > section { gap: 0.3rem !important; }
+      #battleHudStrip { padding: 0.2rem 0.3rem !important; }
+      #battleHudStrip .hud-card { padding: 0.12rem 0.35rem !important; }
+      #battleCanvasStage > .aspect-video {
+        max-height: 425px !important;
+        width: auto !important;
+        margin: 0 auto !important;
+      }
+      #battleSynergyBar { padding: 0.15rem 0.5rem !important; }
+      #battleControlBar, #battleQuickBar { padding: 0.2rem !important; gap: 0.25rem !important; }
+      #battleControlBar button, #battleQuickBar button { min-height: 42px !important; padding-top: 0.15rem !important; padding-bottom: 0.15rem !important; }
+      #battleAsideUnitPanel { padding: 0.45rem !important; gap: 0.3rem !important; max-height: 410px; overflow-y: auto; }
+      #battleAsideUpgradePanel { padding: 0.4rem !important; gap: 0.25rem !important; }
+    }
+
+    /* 모바일 가로모드(844x390 등) 최소 폰트·터치·배너 비겹침 */
+    @media (max-height: 580px) and (orientation: landscape) {
+      #battleHudStrip span[id^="hud"],
+      #challengeStatusPill,
+      #gameToast,
+      #bossBannerName,
+      #bossBannerTime {
+        font-size: 11px !important;
+      }
+      #mobBattleTopRight > button {
+        min-height: 36px !important;
+        min-width: 36px !important;
+        padding: 0.18rem 0.5rem !important;
+        font-size: 11px !important;
+      }
+      #dangerBanner, #mythicAwakenBanner {
+        position: static !important;
+        top: auto !important;
+        padding: 0.18rem 0.55rem !important;
+        font-size: 11px !important;
+      }
+      #gameToast {
+        top: auto !important;
+        bottom: 0.35rem !important;
+        z-index: var(--z-toast) !important;
+      }
+      #bossTimerBanner {
+        min-width: 150px !important;
+        max-width: 280px !important;
+      }
+      #modalTabsSettings, #settingsTabBar { gap: 0.25rem !important; }
+    }
+
+    /* 상점/대장간 긴 장비 이름 의미 손실 잘림 완화 */
+    #forgeSetBonusBar {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      line-height: 1.3 !important;
+    }
+
+    /* 색약 지원 모드 (프로타노피아 / 듀테라노피아 / 트리타노피아) */
+    body[data-colorblind="protanopia"],
+    body[data-colorblind="deuteranopia"] {
+      filter: none;
+    }
+    body[data-colorblind="protanopia"] .text-rose-300,
+    body[data-colorblind="protanopia"] .text-rose-400,
+    body[data-colorblind="deuteranopia"] .text-rose-300,
+    body[data-colorblind="deuteranopia"] .text-rose-400 { color: #fb923c !important; }
+    body[data-colorblind="protanopia"] .text-emerald-300,
+    body[data-colorblind="protanopia"] .text-emerald-400,
+    body[data-colorblind="deuteranopia"] .text-emerald-300,
+    body[data-colorblind="deuteranopia"] .text-emerald-400 { color: #38bdf8 !important; }
+    body[data-colorblind="protanopia"] #dangerBanner,
+    body[data-colorblind="deuteranopia"] #dangerBanner { background-color: #c2410c !important; border-color: #fed7aa !important; }
+    body[data-colorblind="tritanopia"] .text-cyan-300,
+    body[data-colorblind="tritanopia"] .text-sky-300 { color: #f472b6 !important; }
+    body[data-colorblind="tritanopia"] .text-amber-300,
+    body[data-colorblind="tritanopia"] .text-amber-400 { color: #fde047 !important; }
+
+    /* 설정 모달 탭 UI */
+    .settings-tab-btn.is-active {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.95) 0%, rgba(217, 119, 6, 0.98) 100%) !important;
+      color: #020617 !important;
+      border-color: #fde68a !important;
+      font-weight: 900 !important;
+    }
+
+    /* 모션 감소 (OS prefers-reduced-motion + 인게임 reduceMotion 토글) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .animate-pulse, .animate-bounce, .animate-ping,
+      .enh-frame-max, .enh-frame-trans, .mythic-banner-pop {
+        animation: none !important;
+      }
+    }
+    body.reduce-motion .animate-pulse,
+    body.reduce-motion .animate-bounce,
+    body.reduce-motion .animate-ping,
+    body.reduce-motion .enh-frame-max,
+    body.reduce-motion .enh-frame-trans,
+    body.reduce-motion .mythic-banner-pop,
+    body.reduce-motion #mobileSplashOverlay > div:first-child,
+    body.reduce-motion #mobileRotateOverlay > div:first-child {
+      animation: none !important;
+      transition: opacity 0.12s ease !important;
+    }
+
+    /* ===================================================================== */
+    /* 3-Tier Button Design System (Chamfer+Bevel / Emblem / Corner Bracket) */
+    /* clip-path는 ::before/::after에만 적용하여 배지·:focus-visible 잘림 방지 */
+    /* ===================================================================== */
+    :root {
+      --chamfer-poly: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      --emblem-poly: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 11px), 50% 100%, 0 calc(100% - 11px), 0 9px);
+      --btn-bracket-color: rgba(56, 189, 248, 0.72);
+      --btn-bracket-active: #fde68a;
+    }
+
+    /* Tier 1: 핵심 연타 액션 — ① 챔퍼(사선 컷) + ② 3D 아케이드 베벨 눌림 효과 */
+    #btnStartStageBattle,
+    .act-btn-primary,
+    #btnSummon,
+    #btnSummon5,
+    #btnBatchMerge {
+      position: relative !important;
+      isolation: isolate;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      transition: transform 0.08s ease, filter 0.14s ease !important;
+    }
+    #btnStartStageBattle > *,
+    .act-btn-primary > *,
+    #btnSummon > *,
+    #btnSummon5 > *,
+    #btnBatchMerge > * {
+      position: relative;
+      z-index: 2;
+    }
+    /* 하단 3D 받침(스위치 두께) — isolation: isolate 내부에서 음수 z-index로 모든 텍스트 노드 뒤에 배치 */
+    #btnStartStageBattle::after,
+    .act-btn-primary::after,
+    #btnSummon::after,
+    #btnSummon5::after,
+    #btnBatchMerge::after {
+      content: '';
+      position: absolute;
+      inset: 3px 0 -3px 0;
+      z-index: -2;
+      clip-path: var(--chamfer-poly);
+      background: rgba(120, 53, 15, 0.92);
+      pointer-events: none;
+      transition: inset 0.08s ease, opacity 0.08s ease;
+    }
+    #btnBatchMerge::after {
+      background: rgba(49, 46, 129, 0.95);
+    }
+    /* 상단 사선 컷 표면 */
+    #btnStartStageBattle::before,
+    .act-btn-primary::before,
+    #btnSummon::before,
+    #btnSummon5::before,
+    #btnBatchMerge::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      clip-path: var(--chamfer-poly);
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 58%, #d97706 100%);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), inset 0 -2px 0 rgba(120, 53, 15, 0.45);
+      pointer-events: none;
+    }
+    #btnBatchMerge::before {
+      background: linear-gradient(180deg, #818cf8 0%, #4f46e5 55%, #3730a3 100%);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(30, 27, 75, 0.55);
+    }
+    /* 호버 시 빛남 & 클릭 시 3D 키캡 눌림 */
+    #btnStartStageBattle:hover:not(:disabled)::before,
+    .act-btn-primary:hover:not(:disabled)::before,
+    #btnSummon:hover:not(:disabled)::before,
+    #btnSummon5:hover:not(:disabled)::before,
+    #btnBatchMerge:hover:not(:disabled)::before {
+      filter: brightness(1.08);
+    }
+    #btnStartStageBattle:active:not(:disabled),
+    .act-btn-primary:active:not(:disabled),
+    #btnSummon:active:not(:disabled),
+    #btnSummon5:active:not(:disabled),
+    #btnBatchMerge:active:not(:disabled) {
+      transform: translateY(3px) !important;
+    }
+    #btnStartStageBattle:active:not(:disabled)::after,
+    .act-btn-primary:active:not(:disabled)::after,
+    #btnSummon:active:not(:disabled)::after,
+    #btnSummon5:active:not(:disabled)::after,
+    #btnBatchMerge:active:not(:disabled)::after {
+      inset: 0 !important;
+      opacity: 0.45;
+    }
+
+    /* Tier 2: 전투 스킬·소모품 — ⑤ 방패/육각 엠블럼 + 쿨다운 스윕 */
+    #btnBountyBoss,
+    #btnAllUltimate,
+    #btnAutoBountyToggle,
+    #btnUseGoldPotion,
+    #btnUseShockScroll,
+    #btnUseBossBane,
+    #btnGambleRare {
+      --emblem-edge: rgba(56, 189, 248, 0.72);
+      --emblem-bg-top: rgba(20, 32, 58, 0.96);
+      --emblem-bg-bot: rgba(8, 13, 27, 0.98);
+      position: relative !important;
+      isolation: isolate;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding-bottom: 0.45rem !important;
+      overflow: visible !important;
+      transition: transform 0.08s ease, filter 0.14s ease !important;
+    }
+    #btnBountyBoss { --emblem-edge: rgba(251, 146, 60, 0.92); --emblem-bg-top: rgba(67, 20, 7, 0.94); --emblem-bg-bot: rgba(28, 10, 8, 0.98); }
+    #btnAllUltimate { --emblem-edge: rgba(232, 121, 249, 0.92); --emblem-bg-top: rgba(59, 7, 100, 0.94); --emblem-bg-bot: rgba(24, 9, 44, 0.98); }
+    #btnAutoBountyToggle { --emblem-edge: rgba(251, 191, 36, 0.65); }
+    #btnUseGoldPotion { --emblem-edge: rgba(245, 158, 11, 0.85); --emblem-bg-top: rgba(69, 26, 3, 0.9); --emblem-bg-bot: rgba(15, 18, 30, 0.98); }
+    #btnUseShockScroll { --emblem-edge: rgba(56, 189, 248, 0.85); --emblem-bg-top: rgba(12, 74, 110, 0.9); --emblem-bg-bot: rgba(10, 18, 34, 0.98); }
+    #btnUseBossBane { --emblem-edge: rgba(192, 132, 252, 0.85); --emblem-bg-top: rgba(88, 28, 135, 0.9); --emblem-bg-bot: rgba(15, 14, 34, 0.98); }
+    #btnGambleRare { --emblem-edge: rgba(34, 211, 238, 0.85); --emblem-bg-top: rgba(22, 78, 99, 0.9); --emblem-bg-bot: rgba(10, 18, 32, 0.98); }
+
+    #btnBountyBoss > *,
+    #btnAllUltimate > *,
+    #btnAutoBountyToggle > *,
+    #btnUseGoldPotion > *,
+    #btnUseShockScroll > *,
+    #btnUseBossBane > *,
+    #btnGambleRare > * {
+      position: relative;
+      z-index: 2;
+    }
+    /* 외곽 테두리 + 안쪽 방패 면 (이중 폴리곤) */
+    #btnBountyBoss::before,
+    #btnAllUltimate::before,
+    #btnAutoBountyToggle::before,
+    #btnUseGoldPotion::before,
+    #btnUseShockScroll::before,
+    #btnUseBossBane::before,
+    #btnGambleRare::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      clip-path: var(--emblem-poly);
+      background:
+        linear-gradient(180deg, var(--emblem-bg-top) 0%, var(--emblem-bg-bot) 100%) padding-box;
+      box-shadow: inset 0 0 0 2px var(--emblem-edge);
+      pointer-events: none;
+    }
+    /* 외곽 엠블럼 림이 사선/방패 경계까지 끊김없이 보이도록 outline 대신 drop-shadow */
+    #btnBountyBoss,
+    #btnAllUltimate,
+    #btnAutoBountyToggle,
+    #btnUseGoldPotion,
+    #btnUseShockScroll,
+    #btnUseBossBane,
+    #btnGambleRare {
+      filter: drop-shadow(0 0 1px var(--emblem-edge)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+    }
+    #btnBountyBoss:hover:not(:disabled),
+    #btnAllUltimate:hover:not(:disabled),
+    #btnAutoBountyToggle:hover:not(:disabled),
+    #btnUseGoldPotion:hover:not(:disabled),
+    #btnUseShockScroll:hover:not(:disabled),
+    #btnUseBossBane:hover:not(:disabled),
+    #btnGambleRare:hover:not(:disabled) {
+      filter: drop-shadow(0 0 5px var(--emblem-edge)) brightness(1.12);
+    }
+    #btnBountyBoss:active:not(:disabled),
+    #btnAllUltimate:active:not(:disabled),
+    #btnAutoBountyToggle:active:not(:disabled),
+    #btnUseGoldPotion:active:not(:disabled),
+    #btnUseShockScroll:active:not(:disabled),
+    #btnUseBossBane:active:not(:disabled),
+    #btnGambleRare:active:not(:disabled) {
+      transform: translateY(2px) scale(0.97) !important;
+    }
+    /* 쿨다운 스윕 오버레이를 방패/육각 실루엣에 정확히 일치시킴 (텍스트 뒤 배경 레이어) */
+    .cd-sweep-btn::after {
+      clip-path: var(--emblem-poly);
+      z-index: -1;
+      background: conic-gradient(rgba(2, 6, 23, 0.72) calc(var(--cd-pct, 0) * 1%), transparent 0);
+    }
+
+    /* Tier 3: 로비 탭·헤더·보조·모달 — ③ 메탈릭 코너 브래킷 (┌ ┐ └ ┘) */
+    #lobbyTabBar button,
+    #settingsTabBar button,
+    #headerActionBtns button,
+    #btnAutoMergeToggle,
+    #btnBattleExitMain,
+    #btnAutoArrange,
+    #btnNextWaveNow,
+    #btnCloseSettings,
+    #btnCloseCodex,
+    #btnCloseMythicModal,
+    #btnCloseInstallModal,
+    #btnCloseLeaderboard,
+    #btnCancelExitMain,
+    #btnConfirmExitMain,
+    #btnItemConfirmCancel,
+    #btnItemConfirmOk,
+    #btnOnboardPrev,
+    #btnOnboardNext,
+    #btnRestart,
+    #btnToggleLobby,
+    #btnModalRestart,
+    #btnModalNextStage,
+    #btnModalLobby {
+      --bk: var(--btn-bracket-color);
+      border-radius: 3px !important;
+      background-image:
+        linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)) !important;
+      background-size:
+        9px 2px, 2px 9px,
+        9px 2px, 2px 9px,
+        9px 2px, 2px 9px,
+        9px 2px, 2px 9px !important;
+      background-position:
+        top left, top left,
+        top right, top right,
+        bottom left, bottom left,
+        bottom right, bottom right !important;
+      background-repeat: no-repeat !important;
+      border-color: rgba(148, 163, 184, 0.22) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+      transition: transform 0.09s ease, filter 0.14s ease, background-color 0.14s ease !important;
+    }
+    /* 강조 색상을 가진 주요 모달/확인/탭 버튼의 코너 브래킷 컬러 차별화 */
+    #lobbyTabBar button.is-active,
+    #settingsTabBar button.is-active {
+      --bk: var(--btn-bracket-active);
+      background-color: rgba(245, 158, 11, 0.92) !important;
+      color: #020617 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 14px rgba(251, 191, 36, 0.35) !important;
+    }
+    #btnBattleExitMain,
+    #btnRestart,
+    #btnConfirmExitMain { --bk: rgba(251, 113, 133, 0.85); }
+    #btnAutoArrange,
+    #btnModalNextStage,
+    #btnInstallApp { --bk: rgba(52, 211, 153, 0.85); }
+    #btnSpeed,
+    #btnToggleLobby,
+    #btnModalRestart { --bk: rgba(251, 191, 36, 0.92); }
+    #btnMythicRecipeModal { --bk: rgba(251, 113, 133, 0.9); }
+
+    #lobbyTabBar button:hover:not(:disabled),
+    #settingsTabBar button:hover:not(:disabled),
+    #headerActionBtns button:hover:not(:disabled),
+    #btnAutoMergeToggle:hover:not(:disabled),
+    #btnBattleExitMain:hover:not(:disabled),
+    #btnAutoArrange:hover:not(:disabled),
+    #btnNextWaveNow:hover:not(:disabled) {
+      filter: brightness(1.14);
+    }
+    #lobbyTabBar button:active:not(:disabled),
+    #settingsTabBar button:active:not(:disabled),
+    #headerActionBtns button:active:not(:disabled),
+    #btnAutoMergeToggle:active:not(:disabled),
+    #btnBattleExitMain:active:not(:disabled),
+    #btnAutoArrange:active:not(:disabled),
+    #btnNextWaveNow:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98) !important;
+    }
+
+    /* 모바일 가로모드(좁은 폭)에서 챔퍼·엠블럼 패딩 안전 보정 */
+    @media (max-height: 580px) and (orientation: landscape) {
+      #btnBountyBoss, #btnAllUltimate, #btnAutoBountyToggle,
+      #btnUseGoldPotion, #btnUseShockScroll, #btnUseBossBane, #btnGambleRare {
+        padding-bottom: 0.28rem !important;
+      }
+      #btnStartStageBattle::after, .act-btn-primary::after,
+      #btnSummon::after, #btnSummon5::after, #btnBatchMerge::after {
+        inset: 2px 0 -2px 0;
+      }
+    }
+
+    /* 모션 감소 시 버튼 눌림/이동 트랜지션 억제 */
+    @media (prefers-reduced-motion: reduce) {
+      #btnStartStageBattle:active, .act-btn-primary:active,
+      #btnSummon:active, #btnSummon5:active, #btnBatchMerge:active,
+      #btnBountyBoss:active, #btnAllUltimate:active, #lobbyTabBar button:active {
+        transform: none !important;
+      }
+    }
+    body.reduce-motion #btnStartStageBattle:active,
+    body.reduce-motion .act-btn-primary:active,
+    body.reduce-motion #btnSummon:active,
+    body.reduce-motion #btnSummon5:active,
+    body.reduce-motion #btnBatchMerge:active,
+    body.reduce-motion #btnBountyBoss:active,
+    body.reduce-motion #btnAllUltimate:active,
+    body.reduce-motion #lobbyTabBar button:active {
+      transform: none !important;
+    }
   </style>
 </head>
 <body class="min-h-[100dvh] flex flex-col">
@@ -1881,9 +2479,9 @@
       <div id="splashStatusText" class="text-[11px] text-amber-300/90 font-semibold mt-0.5">2.5D HD-2D 모바일 에디션 로딩 중...</div>
     </div>
     <div class="w-48 h-1.5 rounded-full bg-slate-800 overflow-hidden border border-slate-700/70">
-      <div id="splashProgressBar" class="h-full w-1/3 bg-gradient-to-r from-amber-400 via-rose-500 to-cyan-400 transition-all duration-300"></div>
+      <div id="splashProgressBar" class="h-full w-full bg-gradient-to-r from-amber-400 via-rose-500 to-cyan-400" style="transform:scaleX(0.08);transform-origin:left center;transition:transform 0.18s ease-out;"></div>
     </div>
-    <div id="splashVersionLbl" class="text-[10px] text-slate-500 font-bold tracking-wider">v7 LIVE</div>
+    <div id="splashVersionLbl" class="text-[11px] text-slate-400 font-bold tracking-wider">초기화 중...</div>
   </div>
 
   <!-- Real-Time OTA Update Notification Banner -->
@@ -2554,7 +3152,7 @@
             </div>
             <div class="flex gap-1.5">
               <input id="txtLobbyCouponCode" type="text" placeholder="쿠폰 코드 입력" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-400" />
-              <button id="btnLobbyRedeemCoupon" type="button" class="game-btn px-3.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-black text-xs shrink-0 shadow">교환</button>
+              <button id="btnLobbyRedeemCoupon" type="button" class="game-btn px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs shrink-0 shadow">교환</button>
             </div>
           </div>
         </div>
@@ -2587,7 +3185,7 @@
       <div id="battleHudStrip" class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 panel-glass border border-slate-700/80 rounded-xl p-1.5">
         <div class="hud-card">
           <span class="hud-lbl-full text-[10px] text-slate-400 font-bold whitespace-nowrap shrink-0">모드</span>
-          <span id="hudStageLabel" class="text-xs font-black text-amber-300 whitespace-nowrap truncate" title="현재 모드">N 1-1</span>
+          <span id="hudStageLabel" class="text-xs font-black text-amber-300 whitespace-nowrap truncate tabular-nums" title="현재 모드">N 1-1</span>
         </div>
         <div class="hud-card hud-card-primary">
           <span class="hud-lbl-full text-[10px] text-amber-200/80 font-bold whitespace-nowrap shrink-0">웨이브</span>
@@ -2642,35 +3240,37 @@
         <div class="relative w-full aspect-video bg-slate-950 rounded-2xl overflow-hidden border border-slate-700/80 ring-1 ring-white/10 shadow-[0_8px_36px_rgba(2,6,23,0.95)]">
           <canvas id="battleCanvas" class="w-full h-full block cursor-pointer"></canvas>
 
-          <!-- Top Overlay Bar: Boss Timer Banner & Challenge Pill -->
-          <div id="battleCanvasOverlayTop" class="absolute top-2 left-2 right-2 flex items-start justify-between gap-1.5 pointer-events-none z-10">
-            <!-- Boss Countdown Timer Banner -->
-            <div id="bossTimerBanner" class="hidden flex-1 min-w-[180px] max-w-md bg-slate-950/92 backdrop-blur-md border border-rose-500/75 rounded-xl px-3 py-1.5 shadow-xl pointer-events-none">
-              <div id="bossBannerName" class="text-[11px] font-extrabold text-rose-300 truncate">👑 보스 출현</div>
-              <div class="flex items-center justify-between gap-2 text-[10px] font-bold mt-0.5">
-                <span id="bossBannerTime" class="text-amber-300 shrink-0 tabular-nums">⏱️ 제한시간: 45.0초</span>
-                <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
-                  <div id="bossBannerBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all duration-100" style="width:100%"></div>
+          <!-- Top Overlay Stack: Boss Timer / Challenge Pill / Danger / Mythic (Non-overlapping Flow) -->
+          <div id="battleCanvasOverlayTop" class="absolute top-2 left-2 right-2 flex flex-col gap-1.5 pointer-events-none z-20">
+            <div class="flex items-start justify-between gap-1.5 w-full">
+              <!-- Boss Countdown Timer Banner -->
+              <div id="bossTimerBanner" class="hidden flex-1 min-w-[180px] max-w-md bg-slate-950/92 border border-rose-500/75 rounded-xl px-3 py-1.5 shadow-xl pointer-events-none">
+                <div id="bossBannerName" class="text-[11px] font-extrabold text-rose-300 truncate">👑 보스 출현</div>
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold mt-0.5">
+                  <span id="bossBannerTime" class="text-amber-300 shrink-0 tabular-nums">⏱️ 제한시간: 45.0초</span>
+                  <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="bossBannerBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all duration-100" style="width:100%"></div>
+                  </div>
                 </div>
               </div>
+              <!-- Live Challenge Timer / Mutator Status Pill -->
+              <div id="challengeStatusPill" class="hidden ml-auto bg-slate-950/92 border border-sky-400/60 rounded-xl px-3 py-1.5 text-xs font-black text-sky-200 shadow-lg tabular-nums whitespace-nowrap"></div>
             </div>
-            <!-- Live Challenge Timer / Mutator Status Pill -->
-            <div id="challengeStatusPill" class="hidden ml-auto bg-slate-950/90 backdrop-blur-md border border-sky-400/60 rounded-xl px-3 py-1.5 text-[11px] font-black text-sky-200 shadow-lg tabular-nums whitespace-nowrap"></div>
-          </div>
 
-          <!-- Danger Alert Banner -->
-          <div id="dangerBanner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-rose-600/95 border border-rose-300 text-xs font-extrabold text-white shadow-lg animate-pulse pointer-events-none z-10">
-            ⚠️ 한계 초과! <span id="dangerTimer">15.0</span>초 내 60마리 미만 유지
-          </div>
+            <!-- Danger Alert Banner (Non-overlapping stack row) -->
+            <div id="dangerBanner" role="alert" aria-live="assertive" class="hidden px-4 py-1.5 rounded-full bg-rose-700 border border-rose-300 text-xs font-extrabold text-white shadow-lg animate-pulse pointer-events-none text-center">
+              ⚠️ 한계 초과! <span id="dangerTimer" class="tabular-nums">15.0</span>초 내 60마리 미만 유지
+            </div>
 
-          <!-- Mythic Awakening Banner -->
-          <div id="mythicAwakenBanner" class="hidden mythic-banner-pop absolute top-20 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-rose-950/95 via-fuchsia-950/95 to-amber-950/95 border-2 border-amber-300/90 shadow-[0_0_36px_rgba(251,113,133,0.85)] pointer-events-none text-center z-10">
-            <div class="text-[11px] font-extrabold tracking-widest text-amber-300 uppercase">✨ MYTHIC AWAKENING ✨</div>
-            <div id="mythicAwakenName" class="text-sm sm:text-base font-black text-white drop-shadow">신화 유닛 합성 완료!</div>
+            <!-- Mythic Awakening Banner (Non-overlapping stack row) -->
+            <div id="mythicAwakenBanner" role="status" aria-live="polite" class="hidden mythic-banner-pop px-5 py-2 rounded-2xl bg-gradient-to-r from-rose-950/95 via-fuchsia-950/95 to-amber-950/95 border-2 border-amber-300/90 shadow-[0_0_24px_rgba(251,113,133,0.65)] pointer-events-none text-center">
+              <div class="text-[11px] font-extrabold tracking-widest text-amber-300 uppercase">✨ MYTHIC AWAKENING ✨</div>
+              <div id="mythicAwakenName" class="text-sm sm:text-base font-black text-white drop-shadow">신화 유닛 합성 완료!</div>
+            </div>
           </div>
 
           <!-- Toast Message -->
-          <div id="gameToast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-amber-400/60 text-xs font-semibold text-amber-200 shadow-lg pointer-events-none"></div>
+          <div id="gameToast" role="status" aria-live="polite" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-amber-400/60 text-xs font-semibold text-amber-200 shadow-lg pointer-events-none z-30"></div>
 
           <!-- Game Over / Stage Clear Overlay Modal -->
           <div id="gameOverModal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-y-auto z-20">
@@ -2759,17 +3359,17 @@
         <button id="btnNextWaveNow" class="game-btn act-btn-surface flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-sky-300" style="border-color: rgba(56, 189, 248, 0.4);">
           <span>⏩ 다음<span class="mobile-label-hide"> 웨이브</span></span>
         </button>
-        <button id="btnBountyBoss" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-orange-200 font-bold text-center min-w-0" style="border-color: rgba(251, 146, 60, 0.55);" title="현상금 보스 호출 (쿨 30s) [B]">
+        <button id="btnBountyBoss" class="game-btn cd-sweep-btn act-btn-surface flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-orange-200 font-bold text-center min-w-0" style="border-color: rgba(251, 146, 60, 0.55);" title="현상금 보스 호출 (쿨 30s) [B]">
           <span class="text-[11px] leading-tight flex items-center gap-1">🎯 현상금 <span class="keycap">B</span></span>
-          <span id="lblBountyCd" class="text-[9px] sm:text-[10px] font-bold text-amber-300 truncate max-w-full">골드 획득</span>
+          <span id="lblBountyCd" class="text-[10px] font-bold text-amber-300 truncate max-w-full tabular-nums">골드 획득</span>
         </button>
         <button id="btnAutoBountyToggle" type="button" aria-pressed="false" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1 px-1.5 rounded-xl font-extrabold text-center min-w-0" title="현상금 보스 자동 호출 [Shift+B]">
           <span class="text-[11px] leading-tight">🤖 자동호출</span>
-          <span id="lblAutoBountyState" class="text-[9px] sm:text-[10px] font-bold text-slate-400">OFF</span>
+          <span id="lblAutoBountyState" class="text-[10px] font-bold text-slate-300">OFF</span>
         </button>
-        <button id="btnAllUltimate" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-fuchsia-200 font-bold text-center min-w-0" style="border-color: rgba(232, 121, 249, 0.55);">
+        <button id="btnAllUltimate" class="game-btn cd-sweep-btn act-btn-surface flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-fuchsia-200 font-bold text-center min-w-0" style="border-color: rgba(232, 121, 249, 0.55);" title="전 유닛 궁극기 일괄 발동 [S]">
           <span class="text-[11px] leading-tight flex items-center gap-1">⚡ 궁극기 <span class="keycap">S</span></span>
-          <span id="lblUltCd" class="text-[9px] sm:text-[10px] font-bold text-fuchsia-300 truncate max-w-full">즉시 발동</span>
+          <span id="lblUltCd" class="text-[10px] font-bold text-fuchsia-300 truncate max-w-full tabular-nums">즉시 발동</span>
         </button>
       </div>
 
@@ -2913,7 +3513,7 @@
   </main>
 
   <!-- Global Toast for Lobby & Battle -->
-  <div id="globalToast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-amber-400/70 text-xs font-bold text-amber-200 shadow-2xl pointer-events-none"></div>
+  <div id="globalToast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-amber-400/70 text-xs font-bold text-amber-200 shadow-2xl pointer-events-none"></div>
 
   <!-- Mythic & Transcendent Recipe Modal (Opened from Top Menu) -->
   <div id="mythicRecipeModal" role="dialog" aria-modal="true" aria-label="신화 및 초월 조합식" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
@@ -3097,181 +3697,233 @@
 
   <!-- Unit Codex Modal -->
   <!-- Settings Modal -->
-  <div id="settingsModal" role="dialog" aria-modal="true" aria-label="게임 설정" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/60 shrink-0">
+  <div id="settingsModal" role="dialog" aria-modal="true" aria-label="게임 설정" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-950/60 shrink-0 gap-2">
         <h3 class="text-base font-extrabold text-white">⚙️ 게임 설정</h3>
-        <button id="btnCloseSettings" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">닫기</button>
+        <button id="btnCloseSettings" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">닫기</button>
+      </div>
+      <!-- 설정 3탭 네비게이션 (과밀 스크롤 목록 분리) -->
+      <div id="settingsTabBar" class="grid grid-cols-3 gap-1.5 px-4 pt-2.5 pb-2 bg-slate-950/40 border-b border-slate-800 shrink-0" role="tablist" aria-label="설정 분류">
+        <button type="button" role="tab" aria-selected="true" data-settings-tab="play" class="settings-tab-btn is-active game-btn px-2 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">🎮 게임·화면</button>
+        <button type="button" role="tab" aria-selected="false" data-settings-tab="a11y" class="settings-tab-btn game-btn px-2 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">♿ 오디오·접근성</button>
+        <button type="button" role="tab" aria-selected="false" data-settings-tab="data" class="settings-tab-btn game-btn px-2 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">☁️ 계정·데이터</button>
       </div>
       <div class="p-4 flex flex-col gap-3 overflow-y-auto custom-scrollbar">
-        <div class="flex flex-col gap-1.5">
-          <div class="text-[11px] font-bold text-slate-400">월드 및 스테이지 선택</div>
+        <!-- TAB 1: 게임·화면 -->
+        <div data-settings-pane="play" class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="text-xs font-bold text-slate-300">월드 및 스테이지 선택</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select id="selectMap" aria-label="맵 선택" class="bg-slate-800/90 border border-slate-700 text-xs font-semibold text-slate-200 rounded-lg px-2.5 py-2.5 min-h-[44px] focus:border-amber-400">
+                <option value="meadow">1월드: 초원 왕국 성곽</option>
+                <option value="desert">2월드: 사막 태양 신전</option>
+                <option value="glacier">3월드: 만년설 빙하 협곡</option>
+                <option value="volcano">4월드: 용암 화산 요새</option>
+                <option value="forest">5월드: 고대 엘프 신비림</option>
+                <option value="atlantis">6월드: 심해 산호 유적</option>
+                <option value="graveyard">7월드: 유령 묘지 성채</option>
+                <option value="sky">8월드: 천공 구름 신전</option>
+                <option value="clockwork">9월드: 마법 시계탑 공방</option>
+                <option value="void">10월드: 성좌 공허 차원</option>
+              </select>
+              <select id="selectStageSub" aria-label="스테이지 단계 선택" class="bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 rounded-lg px-2.5 py-2.5 min-h-[44px] focus:border-amber-400">
+                <option value="1">1단계 (x1.00)</option>
+                <option value="2">2단계 (x1.50)</option>
+                <option value="3">3단계 (x2.25)</option>
+                <option value="4">4단계 (x3.38)</option>
+                <option value="5">5단계 (x5.06)</option>
+                <option value="6">6단계 (x7.59)</option>
+                <option value="7">7단계 (x11.39)</option>
+                <option value="8">8단계 (x17.09)</option>
+                <option value="9">9단계 (x25.63)</option>
+                <option value="10">10단계 (x38.44)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnPause" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
+              일시정지
+            </button>
+            <button id="btnOpenOnboarding" type="button" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-indigo-950/70 hover:bg-indigo-900/70 border border-indigo-400/50 text-xs font-bold text-indigo-200">
+              📘 게임 가이드
+            </button>
+            <button id="btnToggleDmgNum" type="button" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">
+              💥 데미지표시: ON
+            </button>
+            <button id="btnToggleLowFx" type="button" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
+              ✨ 이펙트간소화: OFF
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnModalInstallApp" class="game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-extrabold text-white shadow">
+              📲 앱 설치 (PWA · APK)
+            </button>
+            <button id="btnModalLandscapeFs" class="game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shadow">
+              📱 가로모드 전체화면
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            <button id="btnToggleLobby" class="hidden game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow">
+              🏠 메인 로비 / 상점
+            </button>
+            <button id="btnRestart" class="game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-bold text-white">
+              재시작
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: 오디오·접근성 -->
+        <div data-settings-pane="a11y" class="hidden flex flex-col gap-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="selectMap" aria-label="맵 선택" class="bg-slate-800/90 border border-slate-700 text-xs font-semibold text-slate-200 rounded-lg px-2.5 py-2 focus:outline-none focus:border-amber-400">
-              <option value="meadow">1월드: 초원 왕국 성곽</option>
-              <option value="desert">2월드: 사막 태양 신전</option>
-              <option value="glacier">3월드: 만년설 빙하 협곡</option>
-              <option value="volcano">4월드: 용암 화산 요새</option>
-              <option value="forest">5월드: 고대 엘프 신비림</option>
-              <option value="atlantis">6월드: 심해 산호 유적</option>
-              <option value="graveyard">7월드: 유령 묘지 성채</option>
-              <option value="sky">8월드: 천공 구름 신전</option>
-              <option value="clockwork">9월드: 마법 시계탑 공방</option>
-              <option value="void">10월드: 성좌 공허 차원</option>
-            </select>
-            <select id="selectStageSub" aria-label="스테이지 단계 선택" class="bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-amber-400">
-              <option value="1">1단계 (x1.00)</option>
-              <option value="2">2단계 (x1.50)</option>
-              <option value="3">3단계 (x2.25)</option>
-              <option value="4">4단계 (x3.38)</option>
-              <option value="5">5단계 (x5.06)</option>
-              <option value="6">6단계 (x7.59)</option>
-              <option value="7">7단계 (x11.39)</option>
-              <option value="8">8단계 (x17.09)</option>
-              <option value="9">9단계 (x25.63)</option>
-              <option value="10">10단계 (x38.44)</option>
-            </select>
+            <button id="btnZeroHudToggle" type="button" class="game-btn px-2.5 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-500/45 text-xs font-bold text-sky-200">
+              👁️ HUD 숨김 (H): OFF
+            </button>
+            <button id="btnToggleReduceMotion" type="button" class="game-btn px-2.5 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
+              🌀 흔들림·플래시 감소: OFF
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
+            <label class="flex flex-col gap-1 text-xs font-bold text-slate-200">
+              <span>🔍 UI 크기</span>
+              <select id="selectUiScale" aria-label="UI 크기 선택" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 min-h-[44px] text-xs text-slate-100">
+                <option value="0.85">85% (콤팩트)</option>
+                <option value="1" selected>100% (기본)</option>
+                <option value="1.15">115% (크게)</option>
+                <option value="1.25">125% (매우 크게)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-bold text-slate-200">
+              <span>📐 세이프존 여백</span>
+              <select id="selectSafeZone" aria-label="세이프존 여백 선택" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 min-h-[44px] text-xs text-slate-100">
+                <option value="0%" selected>0% (PC 기본)</option>
+                <option value="2%">2% (좁은 베젤)</option>
+                <option value="4%">4% (TV/대화면)</option>
+                <option value="6%">6% (안전 우선)</option>
+              </select>
+            </label>
+            <label class="col-span-2 flex flex-col gap-1 text-xs font-bold text-slate-200">
+              <span>🎨 색약 지원 모드 (등급 도형 표기 포함)</span>
+              <select id="selectColorblindMode" aria-label="색약 지원 모드 선택" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 min-h-[44px] text-xs text-slate-100">
+                <option value="off" selected>사용 안 함 (기본 팔레트)</option>
+                <option value="deuteranopia">녹색약 보정 (적·녹 구분 강화)</option>
+                <option value="protanopia">적색약 보정 (위험·회복 구분 강화)</option>
+                <option value="tritanopia">청황색약 보정 (청·황 구분 강화)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btnSound" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300">
+              효과음: ON
+            </button>
+            <button id="btnBgmToggle" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300">
+              배경음: ON
+            </button>
+            <button id="btnHapticToggle" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">
+              📳 진동: ON
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
+            <label class="flex flex-col gap-1">
+              <div class="flex items-center justify-between text-xs font-bold text-emerald-300">
+                <span>🔊 효과음</span>
+                <span id="lblSfxVol" class="tabular-nums">30%</span>
+              </div>
+              <input id="rngSfxVol" type="range" min="0" max="100" value="30" class="w-full accent-emerald-400 cursor-pointer h-5" />
+            </label>
+            <label class="flex flex-col gap-1">
+              <div class="flex items-center justify-between text-xs font-bold text-cyan-300">
+                <span>🎵 배경음</span>
+                <span id="lblBgmVol" class="tabular-nums">30%</span>
+              </div>
+              <input id="rngBgmVol" type="range" min="0" max="100" value="30" class="w-full accent-cyan-400 cursor-pointer h-5" />
+            </label>
+          </div>
+          <div class="text-[11px] text-slate-300 bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2 leading-relaxed">
+            ⌨️ 주요 단축키: <span class="keycap">Space</span> 소환 · <span class="keycap">F</span> 5연 · <span class="keycap">M</span> 합성 · <span class="keycap">P</span>/<span class="keycap">Esc</span> 정지·닫기 · <span class="keycap">H</span> HUD 숨김
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          <button id="btnPause" class="game-btn px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
-            일시정지
-          </button>
-          <button id="btnSound" class="game-btn px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300">
-            효과음: ON
-          </button>
-          <button id="btnBgmToggle" class="game-btn px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300">
-            배경음: ON
-          </button>
-          <button id="btnHapticToggle" class="game-btn px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">
-            📳 진동: ON
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
-          <label class="flex flex-col gap-1">
-            <div class="flex items-center justify-between text-[10px] font-bold text-emerald-300">
-              <span>🔊 효과음 볼륨</span>
-              <span id="lblSfxVol" class="tabular-nums">80%</span>
+        <!-- TAB 3: 계정·데이터 -->
+        <div data-settings-pane="data" class="hidden flex flex-col gap-3">
+          <!-- Real-Time Live Coupon Redemption -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-fuchsia-300">🎁 실시간 이벤트 쿠폰 입력</span>
+              <span class="text-[11px] text-slate-400">live_config 연동</span>
             </div>
-            <input id="rngSfxVol" type="range" min="0" max="100" value="80" class="w-full accent-emerald-400 cursor-pointer h-1.5" />
-          </label>
-          <label class="flex flex-col gap-1">
-            <div class="flex items-center justify-between text-[10px] font-bold text-cyan-300">
-              <span>🎵 배경음 볼륨</span>
-              <span id="lblBgmVol" class="tabular-nums">65%</span>
+            <div class="flex gap-1.5">
+              <input id="txtCouponCode" type="text" placeholder="쿠폰 코드 입력 (예: MOBILE2026)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 min-h-[44px] text-xs text-slate-100 focus:border-fuchsia-400" />
+              <button id="btnRedeemCoupon" class="game-btn px-3 py-2 min-h-[44px] rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-xs font-extrabold text-white shrink-0">보상 받기</button>
             </div>
-            <input id="rngBgmVol" type="range" min="0" max="100" value="65" class="w-full accent-cyan-400 cursor-pointer h-1.5" />
-          </label>
-        </div>
-
-        <div class="grid grid-cols-2 gap-1.5">
-          <button id="btnToggleDmgNum" type="button" class="game-btn px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">
-            💥 데미지표시: ON
-          </button>
-          <button id="btnToggleLowFx" type="button" class="game-btn px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300">
-            ✨ 이펙트간소화: OFF
-          </button>
-          <button id="btnToggleReduceMotion" type="button" class="game-btn px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300">
-            🌀 흔들림·플래시 감소: OFF
-          </button>
-          <button id="btnOpenOnboarding" type="button" class="game-btn px-2 py-2 rounded-lg bg-indigo-950/70 hover:bg-indigo-900/70 border border-indigo-400/50 text-xs font-bold text-indigo-200">
-            📘 게임 가이드
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnModalInstallApp" class="game-btn px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow">
-            📲 앱 설치 (PWA · APK)
-          </button>
-          <button id="btnModalLandscapeFs" class="game-btn px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shadow">
-            📱 가로모드 전체화면
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 gap-2">
-          <button id="btnToggleLobby" class="hidden game-btn px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow">
-            🏠 메인 로비 / 상점
-          </button>
-          <button id="btnRestart" class="game-btn px-3 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-bold text-white">
-            재시작
-          </button>
-        </div>
-
-        <!-- Real-Time Live Coupon Redemption -->
-        <div class="pt-2 border-t border-slate-800 flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-fuchsia-300">🎁 실시간 이벤트 쿠폰 입력</span>
-            <span class="text-[10px] text-slate-500">live_config 서버 연동</span>
+            <div id="lblCouponStatus" class="hidden text-[11px] font-bold"></div>
           </div>
-          <div class="flex gap-1.5">
-            <input id="txtCouponCode" type="text" placeholder="쿠폰 코드 입력 (예: MOBILE2026)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-fuchsia-400" />
-            <button id="btnRedeemCoupon" class="game-btn px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-[11px] font-extrabold text-white shrink-0">보상 받기</button>
-          </div>
-          <div id="lblCouponStatus" class="hidden text-[10px] font-bold"></div>
-        </div>
 
-        <!-- Real-Time OTA Version Status & Manual Sync -->
-        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-[10px] font-extrabold text-emerald-300 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>실시간 자동 업데이트 (30초 동기화)</span>
+          <!-- Real-Time OTA Version Status & Manual Sync -->
+          <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold text-emerald-300 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>실시간 자동 업데이트 (30초 동기화)</span>
+              </div>
+              <div id="lblLiveVersionInfo" class="text-[11px] text-slate-300 truncate mt-0.5 tabular-nums">빌드 확인 중...</div>
             </div>
-            <div id="lblLiveVersionInfo" class="text-[10px] text-slate-400 truncate mt-0.5 tabular-nums">빌드: 2026.11.28-hero-exclusive-v14</div>
+            <button id="btnCheckUpdateNow" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-xs font-bold text-emerald-200 shrink-0">
+              🔄 확인
+            </button>
           </div>
-          <button id="btnCheckUpdateNow" class="game-btn px-2.5 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-[11px] font-bold text-emerald-200 shrink-0">
-            🔄 업데이트 확인
-          </button>
-        </div>
 
-        <div id="cloudAccountSection" class="pt-2 border-t border-slate-800 flex flex-col gap-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-sky-300">☁️ 클라우드 계정 · 자동 동기화</span>
-            <span id="lblCloudStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">확인 중...</span>
+          <div id="cloudAccountSection" class="pt-2 border-t border-slate-800 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-sky-300">☁️ 클라우드 계정 · 자동 동기화</span>
+              <span id="lblCloudStatus" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">확인 중...</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="lblCloudUid" class="text-[11px] text-slate-300 leading-tight break-words min-w-0 flex-1">클라우드 연결 상태를 확인 중입니다...</span>
+              <button id="btnCloudSyncNow" type="button" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-extrabold text-white shrink-0">동기화</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="txtCloudEmail" type="email" autocomplete="email" placeholder="이메일 입력" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 min-h-[44px] text-xs text-slate-200 focus:border-sky-400" />
+              <input id="txtCloudPass" type="password" autocomplete="current-password" placeholder="비밀번호 (6자+)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 min-h-[44px] text-xs text-slate-200 focus:border-sky-400" />
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="btnCloudLinkEmail" type="button" class="game-btn flex-1 px-2.5 py-2 min-h-[44px] rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-extrabold text-white">🔗 게스트 연동</button>
+              <button id="btnCloudSignInEmail" type="button" class="game-btn flex-1 px-2.5 py-2 min-h-[44px] rounded-lg bg-indigo-700 hover:bg-indigo-600 text-xs font-extrabold text-white">🔑 기존 로그인</button>
+              <button id="btnCloudGoogle" type="button" class="game-btn flex-1 px-2.5 py-2 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-amber-200">G Google</button>
+              <button id="btnCloudSignOut" type="button" class="hidden game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-slate-900 hover:bg-rose-900/70 border border-slate-700 text-xs font-bold text-rose-300">게스트 전환</button>
+            </div>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span id="lblCloudUid" class="text-[10px] text-slate-400 leading-tight break-words min-w-0 flex-1">클라우드 연결 상태를 확인 중입니다...</span>
-            <button id="btnCloudSyncNow" type="button" class="game-btn px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-[10px] font-extrabold text-white shrink-0">지금 동기화</button>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <input id="txtCloudEmail" type="email" autocomplete="email" placeholder="이메일 입력" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-sky-400" />
-            <input id="txtCloudPass" type="password" autocomplete="current-password" placeholder="비밀번호 (6자+)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-sky-400" />
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button id="btnCloudLinkEmail" type="button" class="game-btn flex-1 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[10px] font-extrabold text-white">🔗 게스트에 연동</button>
-            <button id="btnCloudSignInEmail" type="button" class="game-btn flex-1 px-2.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-[10px] font-extrabold text-white">🔑 기존 로그인</button>
-            <button id="btnCloudGoogle" type="button" class="game-btn flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-extrabold text-amber-200">G Google 연동·로그인</button>
-            <button id="btnCloudSignOut" type="button" class="hidden game-btn px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-900/70 border border-slate-700 text-[10px] font-bold text-rose-300">게스트 전환</button>
-          </div>
-        </div>
 
-        <div class="pt-2 border-t border-slate-800 flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-400">💾 세이브 데이터 백업 (JSON / 코드 복사·복원)</span>
+          <div class="pt-2 border-t border-slate-800 flex flex-col gap-1.5">
+            <span class="text-xs font-bold text-slate-300">💾 세이브 데이터 백업 (JSON / 코드)</span>
+            <div class="flex gap-1.5">
+              <input id="txtSaveCode" type="text" placeholder="백업 JSON·코드 붙여넣기" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 min-h-[44px] text-xs text-slate-200 focus:border-amber-400" />
+              <button id="btnExportSave" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shrink-0">내보내기</button>
+              <button id="btnImportSave" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white shrink-0">불러오기</button>
+            </div>
           </div>
-          <div class="flex gap-1.5">
-            <input id="txtSaveCode" type="text" placeholder="내보내기를 누르거나 백업 JSON·코드를 붙여넣으세요" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-amber-400" />
-            <button id="btnExportSave" class="game-btn px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-[11px] font-bold text-white shrink-0">내보내기</button>
-            <button id="btnImportSave" class="game-btn px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-bold text-white shrink-0">불러오기</button>
-          </div>
-        </div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-slate-800 gap-2">
-          <span id="lblSaveStatus" class="px-2.5 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-bold text-emerald-300">
-            💾 자동저장 ON
-          </span>
-          <button id="btnResetSave" class="game-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300" title="저장 데이터 초기화">
-            기록초기화
-          </button>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800 gap-2">
+            <span id="lblSaveStatus" class="px-2.5 py-2 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-xs font-bold text-emerald-300">
+              💾 자동저장 ON
+            </span>
+            <button id="btnResetSave" class="game-btn px-3 py-2 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200" title="저장 데이터 초기화">
+              기록초기화
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="codexModal" role="dialog" aria-modal="true" aria-label="유닛 및 장비 도감" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+  <div id="codexModal" role="dialog" aria-modal="true" aria-label="유닛 및 장비 도감" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[88dvh] flex flex-col shadow-2xl">
       <div id="codexModalHeader" class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2.5">
           <h3 id="codexModalTitle" class="text-base font-extrabold text-white">유닛 도감 (38종)</h3>
@@ -3385,11 +4037,14 @@
   </div>
 
   <!-- 3-Step First-Run Onboarding Guide Modal -->
-  <div id="onboardingModal" role="dialog" aria-modal="true" aria-label="게임 가이드" class="hidden fixed inset-0 z-[95] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="onboardingModal" role="dialog" aria-modal="true" aria-label="게임 가이드" class="hidden fixed inset-0 z-[95] bg-slate-950/90 flex items-center justify-center p-3 sm:p-4">
     <div class="panel-glass border border-indigo-400/55 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 shadow-2xl flex flex-col gap-3.5 custom-scrollbar">
       <div class="flex items-center justify-between gap-2">
-        <span id="onboardStepBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/50 text-[10px] font-black text-indigo-200 tracking-wide">STEP 1 / 3 · 소환 &amp; 합성</span>
-        <button id="btnOnboardSkip" type="button" class="text-[11px] font-bold text-slate-400 hover:text-slate-200 px-2 py-1 rounded-lg hover:bg-slate-800">건너뛰기</button>
+        <span id="onboardStepBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/50 text-[11px] font-black text-indigo-200 tracking-wide">STEP 1 / 3 · 소환 &amp; 합성</span>
+        <div class="flex items-center gap-1.5">
+          <button id="btnOnboardSkip" type="button" class="text-xs font-bold text-slate-300 hover:text-white px-2.5 py-2 rounded-lg hover:bg-slate-800">건너뛰기</button>
+          <button id="btnOnboardCloseX" type="button" aria-label="가이드 닫기" class="text-sm font-black text-slate-300 hover:text-white px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700">✕</button>
+        </div>
       </div>
       <h3 id="onboardStepTitle" class="text-base font-black text-white leading-snug">유닛을 소환하고 합성해 전선을 지키세요!</h3>
       <p id="onboardStepBody" class="text-xs text-slate-200 leading-relaxed whitespace-pre-line bg-slate-950/65 border border-slate-800 rounded-xl p-3.5"></p>
@@ -3593,22 +4248,32 @@
       }
 
       const IMGS = {};
-      function loadAssets(cb) {
+      function loadAssets(cb, onProgress) {
         syncDeferredAssetPaths();
         if (!ASSET_PATHS.vfx_t6 || !ASSET_PATHS.m_treasure) initProceduralAssets();
         if (typeof initUiCatalogAssets === 'function' && !ASSET_PATHS.item_w_0) initUiCatalogAssets();
         const keys = Object.keys(ASSET_PATHS);
         let done = 0;
-        if (keys.length === 0) { cb(); return; }
+        let finished = false;
+        const finishOnce = (reason) => {
+          if (finished) return;
+          finished = true;
+          if (reason) console.warn('[Boot] loadAssets finished early:', reason, `${done}/${keys.length}`);
+          cb();
+        };
+        if (keys.length === 0) { if (onProgress) onProgress(100, 0, 0); finishOnce(); return; }
         keys.forEach(k => {
           const img = new Image();
           img.onload = img.onerror = () => {
             IMGS[k] = img;
             done++;
-            if (done === keys.length) cb();
+            if (onProgress) onProgress(Math.round((done / keys.length) * 100), done, keys.length);
+            if (done === keys.length) finishOnce();
           };
           img.src = ASSET_PATHS[k];
         });
+        // 부트 베일 무한 대기 방지 (최대 9초 데드라인)
+        setTimeout(() => finishOnce('deadline-9s'), 9000);
       }
 
       // Tier Meta
@@ -4270,8 +4935,12 @@
       let talents = { startGoldLv: 0, atkPctLv: 0, skillLv: 0, luckLv: 0, econLv: 0 };
       let soundOn = true;
       let bgmOn = true;
-      let sfxVolume = 0.80;
-      let bgmVolume = 0.65;
+      let sfxVolume = 0.30;
+      let bgmVolume = 0.30;
+      let uiScalePref = '1';
+      let safeZonePref = '0%';
+      let colorblindMode = 'off';
+      let zeroHudOn = false;
       let autoMergeOn = false;
       let autoBountyOn = false;
       const BOUNTY_BOSS_CD_SEC = 30;
@@ -4843,8 +5512,8 @@
 
       function isUnitProtectedFromAutoMerge(u) {
         if (u.locked) return true;
-        if (autoProtectMythicMats && isMythicRecipeMaterial(u.tier, u.sub)) {
-          // Protect the first copy needed for a recipe so batch merge doesn't accidentally eat it
+        if (autoProtectMythicMats && (isMythicRecipeMaterial(u.tier, u.sub) || isTranscendRecipeMaterial(u.tier, u.sub))) {
+          // Protect the first copy needed for a mythic or transcendence recipe so batch merge never eats it
           const copies = units.filter(x => x.tier === u.tier && x.sub === u.sub);
           if (copies.indexOf(u) === 0) return true;
         }
@@ -4992,6 +5661,9 @@
             showDamageNumbers,
             lowFxMode,
             reduceMotion,
+            uiScalePref,
+            safeZonePref,
+            colorblindMode,
             importedFromManualBackup,
             onboardingSeen,
             playerNickname,
@@ -5099,6 +5771,9 @@
           if (typeof data.showDamageNumbers === 'boolean') showDamageNumbers = data.showDamageNumbers;
           if (typeof data.lowFxMode === 'boolean') lowFxMode = data.lowFxMode;
           if (typeof data.reduceMotion === 'boolean') reduceMotion = data.reduceMotion;
+          if (typeof data.uiScalePref === 'string' && ['0.85', '1', '1.15', '1.25'].includes(data.uiScalePref)) uiScalePref = data.uiScalePref;
+          if (typeof data.safeZonePref === 'string' && ['0%', '2%', '4%', '6%'].includes(data.safeZonePref)) safeZonePref = data.safeZonePref;
+          if (typeof data.colorblindMode === 'string' && ['off', 'deuteranopia', 'protanopia', 'tritanopia'].includes(data.colorblindMode)) colorblindMode = data.colorblindMode;
           if (typeof data.importedFromManualBackup === 'boolean') importedFromManualBackup = data.importedFromManualBackup;
           if (typeof data.onboardingSeen === 'boolean') onboardingSeen = data.onboardingSeen;
           if (typeof data.playerNickname === 'string') playerNickname = data.playerNickname.slice(0, 16);
@@ -5674,6 +6349,13 @@
       }
 
       // 장비 썸네일 HTML 생성기 (아이템 이미지 + 등급 테두리 + 영웅 전용 🌟 마크 + 잠금 아이콘 + 강화 코너 배지)
+      // HTML 이스케이프 헬퍼 (세이브/운영자 데이터 속성 탈출·XSS 방지)
+      function escapeHtml(val) {
+        return String(val ?? '').replace(/[&<>"']/g, ch => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
       function renderItemThumbHtml(item, sizeCls = 'w-12 h-12', opts = {}) {
         const tm = TIER_META[item?.tier || 0] || TIER_META[0];
         const enh = getEnhanceStyle(item?.level || 0, item?.extraLevel || 0);
@@ -5683,21 +6365,26 @@
         const showSlot = opts.showSlot === true;
         const compact = opts.compact === true;
         const slotIcons = { weapon: '⚔️', armor: '🛡️', ring: '💍', relic: '🏺' };
+        const tierShapes = ['●', '◆', '▲', '■', '★', '✦', '❖'];
+        const tShape = tierShapes[item?.tier || 0] || '●';
         const showBadge = (item?.level || 0) > 0 || (item?.extraLevel || 0) > 0 || showZero;
         const badgeLabel = compact ? enh.compactTag : enh.tag;
         const badgePosCls = compact
-          ? '-bottom-0.5 -right-0.5 px-1 py-0 text-[8px] leading-[1.15]'
-          : '-bottom-1 -right-1 px-1.5 py-[1px] text-[9px] leading-tight';
+          ? '-bottom-0.5 -right-0.5 px-1 py-0 text-[9px] leading-[1.15]'
+          : '-bottom-1 -right-1 px-1.5 py-[1px] text-[10px] leading-tight';
+        const safeName = escapeHtml(item?.name || '장비');
+        const safeHero = he ? escapeHtml(he.heroName) : '';
         return `
-          <div class="item-icon-wrap ${sizeCls} rounded-xl border-2 flex items-center justify-center shrink-0 ${enh.frameCls}"
+          <div class="item-icon-wrap rarity-border-${item?.tier || 0} ${sizeCls} rounded-xl border-2 flex items-center justify-center shrink-0 ${enh.frameCls}"
                style="border-color:${he ? '#f59e0b' : tm.color}; background:radial-gradient(circle at 50% 40%, ${tm.badgeBg}, #090d1a);">
             ${src
-              ? `<img src="${src}" alt="${item?.name || '장비'}" class="w-full h-full object-contain rounded-lg p-0.5 pointer-events-none select-none" />`
+              ? `<img src="${src}" alt="${safeName}" class="w-full h-full object-contain rounded-lg p-0.5 pointer-events-none select-none" />`
               : `<span class="text-lg">${slotIcons[item?.slot] || '🎒'}</span>`}
             ${showSlot
               ? `<span class="absolute -top-1 -left-1 px-1 rounded bg-slate-950/90 border border-slate-700 text-[9px] leading-tight">${slotIcons[item?.slot] || ''}</span>`
-              : (he ? `<span class="absolute -top-0.5 -left-0.5 px-0.5 rounded bg-amber-950/95 border border-amber-300/80 text-[8px] leading-tight" title="${he.heroName} 전용">🌟</span>` : '')}
-            ${item?.locked ? `<span class="absolute -top-0.5 -right-0.5 px-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[8px] leading-tight">🔒</span>` : ''}
+              : (he ? `<span class="absolute -top-0.5 -left-0.5 px-0.5 rounded bg-amber-950/95 border border-amber-300/80 text-[9px] leading-tight" title="${safeHero} 전용">🌟</span>`
+              : `<span class="rarity-shape-mark absolute -top-0.5 -left-0.5 px-0.5 rounded bg-slate-950/90 text-[9px] leading-none" style="color:${tm.color}" aria-hidden="true">${tShape}</span>`)}
+            ${item?.locked ? `<span class="absolute -top-0.5 -right-0.5 px-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[9px] leading-tight">🔒</span>` : ''}
             ${showBadge ? `<span class="absolute ${badgePosCls} rounded-md border shadow ${enh.badgeCls}">${badgeLabel}</span>` : ''}
           </div>`;
       }
@@ -6636,19 +7323,23 @@
       const floatTexts = [];
 
       function showToast(msg) {
+        if (zeroHudOn) return;
         const el = document.getElementById('gameToast');
         const gEl = document.getElementById('globalToast');
+        const text = String(msg ?? '');
+        // auditing-game-screen-readability brief 하한(400 + 50 * chars) 상회
+        const visibleMs = Math.max(2000, Math.min(6000, 600 + text.length * 60));
         if (!inLobby && el) {
-          el.textContent = msg;
+          el.textContent = text;
           el.classList.remove('hidden');
           clearTimeout(el._t);
-          el._t = setTimeout(() => el.classList.add('hidden'), 2000);
+          el._t = setTimeout(() => el.classList.add('hidden'), visibleMs);
           if (gEl) gEl.classList.add('hidden');
         } else if (gEl) {
-          gEl.textContent = msg;
+          gEl.textContent = text;
           gEl.classList.remove('hidden');
           clearTimeout(gEl._t);
-          gEl._t = setTimeout(() => gEl.classList.add('hidden'), 2000);
+          gEl._t = setTimeout(() => gEl.classList.add('hidden'), visibleMs);
           if (el) el.classList.add('hidden');
         }
       }
@@ -7624,27 +8315,85 @@
         syncUI();
       }
 
+      const _SLOT_COV_CACHE = Object.create(null);
+      function getSlotCoverageRatio(mapCfg, slotIdx, range = 135) {
+        const key = `${mapCfg.imgKey || 'custom'}_${slotIdx}_${range}`;
+        if (_SLOT_COV_CACHE[key] !== undefined) return _SLOT_COV_CACHE[key];
+        const pts = mapCfg.path || [];
+        const s = mapCfg.slots && mapCfg.slots[slotIdx];
+        if (!s || pts.length < 2) return 0;
+        let hit = 0;
+        let total = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const x1 = pts[i].x, y1 = pts[i].y, x2 = pts[i + 1].x, y2 = pts[i + 1].y;
+          const steps = Math.max(1, Math.floor(Math.hypot(x2 - x1, y2 - y1) / 8));
+          for (let k = 0; k < steps; k++) {
+            const t = k / steps;
+            total++;
+            if (Math.hypot(x1 + (x2 - x1) * t - s.x, y1 + (y2 - y1) * t - s.y) <= range) hit++;
+          }
+        }
+        const ratio = total > 0 ? hit / total : 0;
+        _SLOT_COV_CACHE[key] = ratio;
+        return ratio;
+      }
+
+      function rankSlotsByPathCoverage(mapCfg, range = 135) {
+        const slots = mapCfg.slots || [];
+        return slots.map((_, i) => i).sort((a, b) =>
+          getSlotCoverageRatio(mapCfg, b, range) - getSlotCoverageRatio(mapCfg, a, range)
+        );
+      }
+
       function autoArrangeUnits() {
         if (gameOver || units.length === 0) return;
-        const slots = getActiveBattleMap().slots;
+        const mapCfg = getActiveBattleMap();
+        const slots = mapCfg.slots;
+        const used = new Set();
+        const carries = [];
         const sorted = [...units].sort((a, b) => {
           if (b.tier !== a.tier) return b.tier - a.tier;
           const da = UNIT_DB[a.tier][a.sub].dmg / Math.max(0.15, UNIT_DB[a.tier][a.sub].cd);
           const db = UNIT_DB[b.tier][b.sub].dmg / Math.max(0.15, UNIT_DB[b.tier][b.sub].cd);
           return db - da;
         });
-        sorted.forEach((u, i) => {
-          if (i < slots.length) {
-            u.slotIdx = i;
-            u.x = slots[i].x;
-            u.y = slots[i].y;
+        sorted.forEach((u) => {
+          const db = UNIT_DB[u.tier][u.sub];
+          const spec = getUnitMechSpec(u.tier, u.sub);
+          const isAura = (spec.auraAtk > 0 || spec.auraAspd > 0);
+          let bestIdx = -1;
+          let bestScore = -1e9;
+          for (let i = 0; i < slots.length; i++) {
+            if (used.has(i)) continue;
+            let score = getSlotCoverageRatio(mapCfg, i, db.range) * 100;
+            if (db.range <= 170) {
+              score += getSlotCoverageRatio(mapCfg, i, 130) * 65;
+            } else if (db.range >= 280) {
+              score += getSlotCoverageRatio(mapCfg, i, db.range) * 25;
+            }
+            if (isAura && carries.length > 0) {
+              const nearCarry = carries.some(c => Math.hypot(slots[i].x - slots[c].x, slots[i].y - slots[c].y) <= 145);
+              if (nearCarry) score += 45;
+            }
+            if (score > bestScore) {
+              bestScore = score;
+              bestIdx = i;
+            }
+          }
+          if (bestIdx >= 0) {
+            used.add(bestIdx);
+            u.slotIdx = bestIdx;
+            u.x = slots[bestIdx].x;
+            u.y = slots[bestIdx].y;
             u.pop = 0.45;
+            if (carries.length < 4 && !isAura) carries.push(bestIdx);
           }
         });
         moveModeSlotIdx = null;
         if (sorted.length > 0) selectedSlotIdx = sorted[0].slotIdx;
+        _needsStaticBattleRedraw = true;
         playSound('summon');
-        showToast('📐 고등급·고화력 유닛을 중앙 핵심 명당으로 자동 배치했습니다!');
+        showToast('📐 사거리·오라 시너지와 경로 커버리지 기준으로 최적 배치했습니다!');
         syncUI();
       }
 
@@ -7675,14 +8424,39 @@
         const poolLen = UNIT_DB[u.tier].length;
         if (poolLen <= 1) return;
         gold -= cost;
-        let nextSub = u.sub;
-        while (nextSub === u.sub) {
-          nextSub = Math.floor(Math.random() * poolLen);
+        const recent = Array.isArray(u._recentSubs) ? u._recentSubs : [u.sub];
+        let candidates = [];
+        for (let sIdx = 0; sIdx < poolLen; sIdx++) {
+          if (sIdx !== u.sub && !recent.includes(sIdx)) candidates.push(sIdx);
         }
+        if (candidates.length === 0) {
+          for (let sIdx = 0; sIdx < poolLen; sIdx++) {
+            if (sIdx !== u.sub) candidates.push(sIdx);
+          }
+        }
+        const weights = candidates.map((sIdx) => {
+          if ((u.tier === 3 || u.tier === 4) && isMythicRecipeMaterial(u.tier, sIdx)) {
+            const alreadyOwned = units.some(other => other !== u && other.tier === u.tier && other.sub === sIdx);
+            if (!alreadyOwned) return 2.2;
+          }
+          return 1.0;
+        });
+        const totalW = weights.reduce((acc, w) => acc + w, 0);
+        let roll = Math.random() * totalW;
+        let nextSub = candidates[candidates.length - 1];
+        for (let ci = 0; ci < candidates.length; ci++) {
+          roll -= weights[ci];
+          if (roll <= 0) {
+            nextSub = candidates[ci];
+            break;
+          }
+        }
+        u._recentSubs = [u.sub, nextSub].slice(-2);
         u.sub = nextSub;
         u.atkStyle = getUnitCombatStyle(u.tier, u.sub);
         u.pop = 0.85;
         markSynergyCacheDirty();
+        _needsStaticBattleRedraw = true;
         playSound('summon');
         showToast(`🎲 직업 리롤 완료! [${TIER_META[u.tier].name}] ${UNIT_DB[u.tier][u.sub].name} 등장!`);
         syncUI();
@@ -9206,6 +9980,12 @@
               ? (isCompactMobile ? '자동대기' : `자동 대기 (+${rwNow.bountyGold}G)`)
               : (isCompactMobile ? `+${rwNow.bountyGold}G` : `전투 +${rwNow.bountyGold}G · 30s`));
           if (dom.bountyEl.textContent !== nextBountyTxt) dom.bountyEl.textContent = nextBountyTxt;
+          const bBtn = dom.bountyBtn || (dom.bountyBtn = document.getElementById('btnBountyBoss'));
+          if (bBtn) {
+            const pct = bountyCd > 0 ? Math.max(0, Math.min(100, (bountyCd / 30) * 100)) : 0;
+            bBtn.style.setProperty('--cd-pct', pct.toFixed(1));
+            bBtn.style.setProperty('--cd-active', bountyCd > 0 ? '1' : '0');
+          }
         }
 
         if (dom.ultEl) {
@@ -9213,6 +9993,12 @@
             ? (isCompactMobile ? `${Math.ceil(ultCd)}s` : `쿨타임: ${Math.ceil(ultCd)}초`)
             : (isCompactMobile ? '준비' : '즉시 발동 가능');
           if (dom.ultEl.textContent !== nextUltTxt) dom.ultEl.textContent = nextUltTxt;
+          const uBtn = dom.ultBtn || (dom.ultBtn = document.getElementById('btnAllUltimate'));
+          if (uBtn) {
+            const pct = ultCd > 0 ? Math.max(0, Math.min(100, (ultCd / 45) * 100)) : 0;
+            uBtn.style.setProperty('--cd-pct', pct.toFixed(1));
+            uBtn.style.setProperty('--cd-active', ultCd > 0 ? '1' : '0');
+          }
         }
 
         const activeBoss = findActiveBossMob();
@@ -11219,9 +12005,11 @@
             ctx.lineWidth = v.isSkill ? 1.8 : 1.1;
             ctx.stroke();
           } else if (v.kind === 'screenFlash') {
+            // 광과민 완화: 휘도 급변 상한 억제 (reduceMotion 시 극소화)
+            const flashAlpha = reduceMotion ? 0.06 : 0.28;
             const grad = ctx.createRadialGradient(v.x, v.y, 10, v.x, v.y, W * 0.75);
-            grad.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
-            grad.addColorStop(0.25, 'rgba(251, 113, 133, 0.42)');
+            grad.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha})`);
+            grad.addColorStop(0.28, `rgba(251, 113, 133, ${(flashAlpha * 0.55).toFixed(3)})`);
             grad.addColorStop(1, 'rgba(251, 113, 133, 0)');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, W, H);
@@ -11279,11 +12067,12 @@
         for (const ft of floatTexts) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-          ctx.font = ft.big ? '800 15px Inter, sans-serif' : '700 12px Inter, sans-serif';
+          ctx.font = ft.big ? '800 15px "Chakra Petch", "Noto Sans KR", sans-serif' : '700 12px "Chakra Petch", "Noto Sans KR", sans-serif';
           ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
           ctx.lineJoin = 'round';
           ctx.lineWidth = ft.big ? 3.2 : 2.5;
-          ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+          ctx.strokeStyle = 'rgba(2, 6, 23, 0.92)';
           ctx.strokeText(ft.text, ft.x, ft.y);
           ctx.fillStyle = ft.color;
           ctx.fillText(ft.text, ft.x, ft.y);
@@ -13013,9 +13802,12 @@
         const my = (clientY - rect.top) * (H / rect.height);
         const slots = getActiveBattleMap().slots;
         let clickedIdx = null;
-        let bestD = 26;
+        let bestD = 1.0;
         slots.forEach((s, idx) => {
-          const d = Math.hypot(mx - s.x, my - s.y);
+          // 2.5D 스프라이트가 발판 위쪽으로 솟아있으므로 몸통 중심 타원(rx=32, ry=40)으로 판정
+          const dx = (mx - s.x) / 32;
+          const dy = (my - (s.y - 16)) / 40;
+          const d = Math.hypot(dx, dy);
           if (d < bestD) {
             bestD = d;
             clickedIdx = idx;
@@ -13063,23 +13855,24 @@
         }
       });
 
-      canvas.addEventListener('pointerup', (e) => {
-        if (gameOver || dragSourceSlotIdx === null) return;
-        const dropIdx = getSlotIdxAtEvent(e);
-        if (dropIdx !== null && dropIdx !== dragSourceSlotIdx) {
-          moveOrSwapSlots(dragSourceSlotIdx, dropIdx);
-          justDragged = true;
+      // 오버레이/창 바깥에서 손을 떼도 드래그 상태가 고착되지 않도록 window에서 해제
+      function handleDragRelease(e) {
+        if (dragSourceSlotIdx === null) return;
+        if (!gameOver && e && (e.type === 'pointerup' || e.type === 'mouseup') && e.target === canvas) {
+          const dropIdx = getSlotIdxAtEvent(e);
+          if (dropIdx !== null && dropIdx !== dragSourceSlotIdx) {
+            moveOrSwapSlots(dragSourceSlotIdx, dropIdx);
+            justDragged = true;
+          }
         }
         dragSourceSlotIdx = null;
         dragHoverSlotIdx = null;
         isDraggingUnit = false;
-      });
-
-      canvas.addEventListener('pointercancel', () => {
-        dragSourceSlotIdx = null;
-        dragHoverSlotIdx = null;
-        isDraggingUnit = false;
-      });
+      }
+      window.addEventListener('pointerup', handleDragRelease);
+      window.addEventListener('pointercancel', handleDragRelease);
+      window.addEventListener('touchcancel', handleDragRelease);
+      window.addEventListener('blur', handleDragRelease);
 
       // Canvas Click / Tap Interaction (Supports Move/Swap Mode + Double-click empty to summon)
       canvas.addEventListener('click', (e) => {
@@ -15192,12 +15985,72 @@
         syncAudioButtonsUI();
         showToast(lowFxMode ? '✨ 이펙트 간소화 ON (배터리·프레임 최적화)' : '✨ 이펙트 간소화 OFF (전체 이펙트)');
       });
+      function applyAccessibilityPrefs() {
+        document.body.classList.toggle('reduce-motion', !!reduceMotion);
+        document.body.classList.toggle('zero-hud', !!zeroHudOn);
+        document.body.setAttribute('data-ui-scale', uiScalePref || '1');
+        document.body.setAttribute('data-colorblind', colorblindMode || 'off');
+        document.documentElement.style.setProperty('--safe-zone', safeZonePref || '0%');
+        const selScale = document.getElementById('selectUiScale');
+        if (selScale && selScale.value !== uiScalePref) selScale.value = uiScalePref;
+        const selSz = document.getElementById('selectSafeZone');
+        if (selSz && selSz.value !== safeZonePref) selSz.value = safeZonePref;
+        const selCb = document.getElementById('selectColorblindMode');
+        if (selCb && selCb.value !== colorblindMode) selCb.value = colorblindMode;
+        const btnZh = document.getElementById('btnZeroHudToggle');
+        if (btnZh) {
+          btnZh.textContent = zeroHudOn ? '👁️ HUD 숨김 (H): ON' : '👁️ HUD 숨김 (H): OFF';
+          btnZh.setAttribute('aria-pressed', zeroHudOn ? 'true' : 'false');
+        }
+      }
+
       document.getElementById('btnToggleReduceMotion')?.addEventListener('click', () => {
         reduceMotion = !reduceMotion;
         if (reduceMotion) { screenShake = 0; _hitStopRemain = 0; }
+        applyAccessibilityPrefs();
         saveGameData();
         syncAudioButtonsUI();
         showToast(reduceMotion ? '🌀 흔들림·플래시 감소 ON (광과민·멀미 완화)' : '🌀 흔들림·플래시 감소 OFF');
+      });
+
+      document.getElementById('btnZeroHudToggle')?.addEventListener('click', () => {
+        zeroHudOn = !zeroHudOn;
+        applyAccessibilityPrefs();
+        if (!zeroHudOn) showToast('👁️ HUD 다시 표시');
+      });
+      document.getElementById('selectUiScale')?.addEventListener('change', (e) => {
+        uiScalePref = ['0.85', '1', '1.15', '1.25'].includes(e.target.value) ? e.target.value : '1';
+        applyAccessibilityPrefs();
+        saveGameData();
+        showToast(`🔍 UI 크기 ${Math.round(Number(uiScalePref) * 100)}% 적용`);
+      });
+      document.getElementById('selectSafeZone')?.addEventListener('change', (e) => {
+        safeZonePref = ['0%', '2%', '4%', '6%'].includes(e.target.value) ? e.target.value : '0%';
+        applyAccessibilityPrefs();
+        saveGameData();
+        showToast(`📐 세이프존 여백 ${safeZonePref} 적용`);
+      });
+      document.getElementById('selectColorblindMode')?.addEventListener('change', (e) => {
+        colorblindMode = ['off', 'deuteranopia', 'protanopia', 'tritanopia'].includes(e.target.value) ? e.target.value : 'off';
+        applyAccessibilityPrefs();
+        saveGameData();
+        showToast(colorblindMode === 'off' ? '🎨 기본 팔레트 복원' : `🎨 색약 보정 모드 적용 (${e.target.options[e.target.selectedIndex].text})`);
+      });
+      document.getElementById('btnOnboardCloseX')?.addEventListener('click', closeOnboardingModal);
+
+      // 설정 모달 3탭 전환 로직
+      document.querySelectorAll('#settingsTabBar [data-settings-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-settings-tab');
+          document.querySelectorAll('#settingsTabBar [data-settings-tab]').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          document.querySelectorAll('#settingsModal [data-settings-pane]').forEach(p => {
+            p.classList.toggle('hidden', p.getAttribute('data-settings-pane') !== target);
+          });
+        });
       });
 
       // 3-Step First-Run Onboarding Guide Controller
@@ -15438,8 +16291,69 @@
         }
       });
 
-      // Unified Modal Stack ESC Closer (works in both Lobby & Battle)
+      // Unified Modal Stack ESC Closer + inert 배경 + 포커스 트랩/복원 (모든 8종 모달 자동 적용)
       const MODAL_STACK_IDS = ['itemConfirmModal', 'onboardingModal', 'leaderboardModal', 'installAppModal', 'codexModal', 'mythicRecipeModal', 'settingsModal', 'exitMainModal'];
+      const _modalReturnFocus = new Map();
+      const _bgLandmarks = () => [
+        document.querySelector('header'),
+        document.getElementById('lobbyScreen'),
+        document.getElementById('battleScreen')
+      ].filter(Boolean);
+      function getTopmostOpenModal() {
+        for (let i = 0; i < MODAL_STACK_IDS.length; i++) {
+          const el = document.getElementById(MODAL_STACK_IDS[i]);
+          if (el && !el.classList.contains('hidden')) return el;
+        }
+        return null;
+      }
+      function getFocusableIn(root) {
+        if (!root) return [];
+        return [...root.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+          .filter(el => el.offsetParent !== null || el === document.activeElement);
+      }
+      function syncModalAccessibilityState(changedId, wasHidden, isNowHidden) {
+        if (wasHidden && !isNowHidden) {
+          const prev = document.activeElement;
+          if (prev && prev !== document.body) _modalReturnFocus.set(changedId, prev);
+          const modalEl = document.getElementById(changedId);
+          _bgLandmarks().forEach(n => n.setAttribute('inert', ''));
+          requestAnimationFrame(() => {
+            if (!modalEl || modalEl.classList.contains('hidden')) return;
+            const preferred = modalEl.querySelector('button[id*="Close"], button[id*="Cancel"], button:not([disabled])') || getFocusableIn(modalEl)[0];
+            if (preferred && typeof preferred.focus === 'function') preferred.focus();
+          });
+        } else if (!wasHidden && isNowHidden) {
+          const topOpen = getTopmostOpenModal();
+          if (!topOpen) {
+            _bgLandmarks().forEach(n => n.removeAttribute('inert'));
+          }
+          const ret = _modalReturnFocus.get(changedId);
+          _modalReturnFocus.delete(changedId);
+          if (ret && typeof ret.focus === 'function' && (!topOpen || topOpen.contains(ret))) {
+            requestAnimationFrame(() => { try { ret.focus(); } catch (_) {} });
+          }
+        }
+      }
+      const _modalObserverState = new Map();
+      const _modalA11yObserver = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          const el = m.target;
+          if (!el || !el.id) continue;
+          const wasHidden = _modalObserverState.get(el.id);
+          const isNowHidden = el.classList.contains('hidden');
+          if (wasHidden !== isNowHidden) {
+            _modalObserverState.set(el.id, isNowHidden);
+            syncModalAccessibilityState(el.id, wasHidden, isNowHidden);
+          }
+        }
+      });
+      MODAL_STACK_IDS.forEach(mid => {
+        const el = document.getElementById(mid);
+        if (!el) return;
+        _modalObserverState.set(mid, el.classList.contains('hidden'));
+        _modalA11yObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+      });
+
       function closeTopmostModal() {
         for (let i = 0; i < MODAL_STACK_IDS.length; i++) {
           const mid = MODAL_STACK_IDS[i];
@@ -15454,16 +16368,39 @@
         return false;
       }
 
-      // Keyboard Shortcuts
+      // Keyboard Shortcuts + Tab Focus Trap inside topmost modal
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          const topModal = getTopmostOpenModal();
+          if (topModal) {
+            const focusables = getFocusableIn(topModal);
+            if (focusables.length > 0) {
+              const first = focusables[0];
+              const last = focusables[focusables.length - 1];
+              if (e.shiftKey && (document.activeElement === first || !topModal.contains(document.activeElement))) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && (document.activeElement === last || !topModal.contains(document.activeElement))) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+          }
+        }
         if (e.key === 'Escape') {
           if (closeTopmostModal()) {
             e.preventDefault();
             return;
           }
         }
-        if (inLobby) return;
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+        if ((e.key === 'h' || e.key === 'H') && !inLobby && !getTopmostOpenModal()) {
+          zeroHudOn = !zeroHudOn;
+          applyAccessibilityPrefs();
+          if (!zeroHudOn) showToast('👁️ HUD 다시 표시');
+          return;
+        }
+        if (inLobby) return;
         if (e.code === 'Space') { e.preventDefault(); summonRandomUnit(null); }
         else if (e.key === 'p' || e.key === 'P') toggleBattlePause();
         else if (e.key === 'f' || e.key === 'F') summonMultipleUnits(5);
@@ -15493,7 +16430,7 @@
       // =====================================================================
       // Mobile Game Runtime (PWA + Android APK) & Real-Time OTA / Live-Ops
       // =====================================================================
-      const APP_BUILD_ID = '2026.12.14-security-audio-perf-v18';
+      const APP_BUILD_ID = '2026.12.20-ui-ux-merge-v19';
       let deferredInstallPrompt = null;
       let pwaSwRegistered = false;
       let swRegistrationRef = null;
@@ -17036,13 +17973,13 @@
         const bar = document.getElementById('splashProgressBar');
         const txt = document.getElementById('splashStatusText');
         const splash = document.getElementById('mobileSplashOverlay');
-        if (bar) bar.style.width = '100%';
-        if (txt) txt.textContent = '준비 완료! 실시간 라이브 서버 연결됨';
+        if (bar) bar.style.transform = 'scaleX(1)';
+        if (txt) txt.textContent = '준비 완료!';
         tryLockLandscapeOrientation();
         syncMobileLandscapeOverlay();
         setTimeout(() => {
           if (splash) splash.classList.add('splash-done');
-        }, 260);
+        }, 200);
       }
 
       function hydrateStaticAssetImages() {
@@ -17054,11 +17991,15 @@
 
       window.onload = () => {
         const bar = document.getElementById('splashProgressBar');
-        if (bar) bar.style.width = '68%';
+        const txt = document.getElementById('splashStatusText');
+        const verLbl = document.getElementById('splashVersionLbl');
+        if (verLbl) verLbl.textContent = `${isNativeApkRuntime() ? 'APK' : 'WEB'} · ${APP_BUILD_ID}`;
+        if (bar) bar.style.transform = 'scaleX(0.12)';
         syncDeferredAssetPaths();
         initProceduralAssets();
         initUiCatalogAssets();
         hydrateStaticAssetImages();
+        applyAccessibilityPrefs();
         syncHapticBtnUI();
         syncAudioButtonsUI();
         tryLockLandscapeOrientation();
@@ -17079,6 +18020,10 @@
             setTimeout(openOnboardingModal, 360);
           }
           requestAnimationFrame(gameLoop);
+        }, (pct, done, total) => {
+          const s = Math.max(0.12, Math.min(0.99, 0.12 + (pct / 100) * 0.86));
+          if (bar) bar.style.transform = `scaleX(${s.toFixed(3)})`;
+          if (txt && total > 0) txt.textContent = `에셋 로딩 중... ${pct}% (${done}/${total})`;
         });
       };
     })();

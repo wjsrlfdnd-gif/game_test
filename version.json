@@ -1,8 +1,8 @@
 {
-  "buildId": "2026.12.14-security-audio-perf-v18",
+  "buildId": "2026.12.20-ui-ux-merge-v19",
   "commit": "local",
-  "cacheName": "rcd-offline-v32",
-  "deployedAt": "2026-12-14T06:45:00Z",
-  "notes": "보안(XSS·Firestore 규칙)·웨이브 스킵 익스플로잇 수정, 오디오 리버브/믹서·게임 필·성능·세이브 백업·OTA 리로드 가드 개선",
+  "cacheName": "rcd-offline-v33",
+  "deployedAt": "2026-12-20T11:35:00Z",
+  "notes": "WT(v11) 고유 개선(사거리·오라 배치, 2.5D 타원 히트박스, 초월 재료 보호, 리롤 개선, 배경·보스 WebP 53종) 병합 + 9종 스킬 UI/UX 강화(XSS 이스케이프, 모달 포커스 트랩/inert, 배너 비겹침, 720p 세로 핏, 설정 3탭, UI 스케일/세이프존/색약/Zero-HUD, 정직한 로딩 바, 모션/플래시 보호, 쿨다운 스윕)",
   "forceReload": false
 }
