@@ -1,8 +1,8 @@
 {
-  "buildId": "2026.12.21-perf-ux-patch-v23",
+  "buildId": "2026.12.21-balance-asset-patch-v24",
   "commit": "local",
-  "cacheName": "rcd-offline-v37",
-  "deployedAt": "2026-12-21T13:52:00Z",
-  "notes": "2차 High 패치(성능·오디오·모바일 UI/UX·a11y): showToast 스마트 SFX 오탐 가드+명시 옵션, ensureAudioGraph 불필요 updateBgmGain 제거, 3배속 서브스텝 상한(4), updateBattleHudPerFrame/updateChallengeStatusPill DOM·CSS 변수 캐싱, getNearbyAuraBuff 제곱거리 최적화, Safe-Area 이중 패딩 제거 및 가로 --safe-zone 반영, 전투 오버레이 backdrop-filter 제거, #gameToast↔#mobUnitQuickBar 비겹침 및 모달 상단 #globalToast, body.reduce-motion 전역 억제, 100dvh·aria-label/expanded/dialog·설정 탭 방향키 네비게이션·모바일 터치/폰트 바닥선 보강",
+  "cacheName": "rcd-offline-v38",
+  "deployedAt": "2026-12-21T13:58:00Z",
+  "notes": "3차 밸런스·오디오·자산 최적화 패치: battleScale 상한(3.5x) 캡핑 및 goldPotion 전투 스케일 비례화, 시련·보스러시·변이·폭풍러시 보상 상한 확장, 빙결 마법사/그림자 처형자 편차 완화, 시작 골드 성물 캡 1,500→2,400G 확장, UI 버스 리버브 완전 분리 및 iOS bfcache(pagehide/pageshow) 오디오 복구, projectiles 상한(160), drawWorld25DGroundFX lowFxMode 가드, 일일 리셋 백그라운드 절전 가드, viewport 핀치줌 허용(WCAG 1.4.4), 색약 데드 룰 제거, game-assets.js?v=38 Cache-First SW 전략 적용",
   "forceReload": false
 }

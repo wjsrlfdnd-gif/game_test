@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <script src="./firebase-config.js"></script>
-  <script defer src="./game-assets.js"></script>
+  <script defer src="./game-assets.js?v=38"></script>
   <title>랜덤 캐릭터 디펜스 (Random Character Defense)</title>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
   <style id="tailwind-static">
@@ -2101,10 +2101,6 @@
     }
 
     /* 색약 지원 모드 (프로타노피아 / 듀테라노피아 / 트리타노피아) */
-    body[data-colorblind="protanopia"],
-    body[data-colorblind="deuteranopia"] {
-      filter: none;
-    }
     body[data-colorblind="protanopia"] .text-rose-300,
     body[data-colorblind="protanopia"] .text-rose-400,
     body[data-colorblind="deuteranopia"] .text-rose-300,
@@ -4317,7 +4313,7 @@
         ],
         // Tier 2: 레어 (7종 — T1->T2 합성 손실 제거 및 역할 균형)
         [
-          { name: '빙결 마법사', role: '광역 빙결 슬로우(CC)', dmg: 112, cd: 0.76, range: 225, splash: 75, slow: 0.45, skill: '프로스트 노바 (광역 빙결)' },
+          { name: '빙결 마법사', role: '광역 빙결 슬로우(CC)', dmg: 132, cd: 0.76, range: 225, splash: 75, slow: 0.45, skill: '프로스트 노바 (광역 빙결)' },
           { name: '파도 창술사', role: '중거리 물결 강타', dmg: 132, cd: 0.62, range: 175, splash: 45, slow: 0.15, skill: '해일 찌르기 (직선 폭발)' },
           { name: '마도 포병', role: '장거리 마력 포격', dmg: 170, cd: 0.88, range: 260, splash: 80, slow: 0, skill: '마도 포격 (대형 스플래시)' },
           { name: '서리 궁수', role: '원거리 빙결 화살 [신규]', dmg: 118, cd: 0.55, range: 250, splash: 40, slow: 0.35, skill: '절대영도 화살 (빙결 관통)', isNew: true },
@@ -4330,7 +4326,7 @@
           { name: '공허의 쌍검 기사', role: '고속 연쇄 번개 베기', dmg: 255, cd: 0.50, range: 180, splash: 65, slow: 0, skill: '뇌전 일섬 (광역 번개)' },
           { name: '뇌전 저격수', role: '초장거리 보스 저격', dmg: 355, cd: 0.76, range: 330, splash: 40, slow: 0, skill: '차원 관통탄 (보스 +35%)' },
           { name: '공허 대마법사', role: '중력장 광역 폭격', dmg: 315, cd: 0.70, range: 245, splash: 95, slow: 0.35, skill: '중력 붕괴 (블랙홀 폭발)' },
-          { name: '그림자 처형자', role: '단일 암살 폭딜 [신규]', dmg: 325, cd: 0.48, range: 170, splash: 35, slow: 0, skill: '암영 단두대 (치명타 처형)', isNew: true },
+          { name: '그림자 처형자', role: '단일 암살 폭딜 [신규]', dmg: 295, cd: 0.48, range: 170, splash: 35, slow: 0, skill: '암영 단두대 (치명타 처형)', isNew: true },
           { name: '암흑 대검기사', role: '대검 광역 강타 [신규]', dmg: 330, cd: 0.65, range: 190, splash: 90, slow: 0.20, skill: '흑염 대지참 (광역 암흑파)', isNew: true },
           { name: '영혼 수확자', role: '사슬 수확 & 둔화 [신규]', dmg: 300, cd: 0.58, range: 220, splash: 80, slow: 0.40, skill: '사신의 낫질 (영혼 착취)', isNew: true }
         ],
@@ -6637,12 +6633,12 @@
         return out;
       }
 
-      // Start gold uses Talent bonus + 100% of highest tier-group relic + 25% of other 2 groups (hard cap +1,500G from gear)
+      // Start gold uses Talent bonus + 100% of highest tier-group relic + 25% of other 2 groups (hard cap +2,400G from gear)
       function getTotalStartGoldBonus() {
         const talentGold = getTalentBonus('startGold');
         const groupVals = EQUIP_GROUPS.map(g => getEquipmentBonuses(g.key).startGold).sort((a, b) => b - a);
         const rawGearGold = (groupVals[0] || 0) + Math.round(((groupVals[1] || 0) + (groupVals[2] || 0)) * 0.25);
-        const cappedGearGold = Math.min(1500, rawGearGold);
+        const cappedGearGold = Math.min(2400, rawGearGold);
         return talentGold + cappedGearGold;
       }
 
@@ -7230,7 +7226,7 @@
           cleanupNodes.push(panner);
         }
         out.connect(dest);
-        if (sendReverb && !lowFxMode) {
+        if (sendReverb && !lowFxMode && dest !== uiGain) {
           const revBus = (dest === bgmGain) ? bgmRevSendGain : sfxRevSendGain;
           if (revBus) out.connect(revBus);
         }
@@ -8065,9 +8061,9 @@
         const idx = getGlobalStageIndex(mapKey, subLv);
         const dCfg = getDifficultyConfig(diff);
         const econScale = (dCfg.econBase || 1.0) * Math.pow(dCfg.econStep || 1.036, idx);
-        const battleScale = dCfg.key === 'normal'
+        const battleScale = Math.min(3.5, dCfg.key === 'normal'
           ? Math.pow(1.018, idx)
-          : Math.pow(econScale, 0.50);
+          : Math.pow(econScale, 0.42));
 
         const recKey = getStageRecordKey(mapKey, subLv, diff);
         const isFirstClear = !(stageRecords[recKey] && stageRecords[recKey].cleared);
@@ -8139,37 +8135,37 @@
         const logTier = Math.log2(Math.max(1, hiEcon));
         return {
           goldTrial: {
-            gold: Math.round(3500 * Math.max(1, Math.pow(hiEcon, 0.65)) * ev.goldMult),
-            shards: Math.round(9 * (1 + Math.min(1.6, logTier * 0.22)) * ev.shardMult),
+            gold: Math.round(3500 * Math.max(1, Math.pow(hiEcon, 0.68)) * ev.goldMult),
+            shards: Math.round(9 * (1 + Math.min(3.2, logTier * 0.34)) * ev.shardMult),
             potions: 2
           },
           shardTrial: {
-            shards: Math.round(24 * (1 + Math.min(2.2, logTier * 0.30)) * ev.shardMult),
-            gems: Math.max(14, Math.round((14 + Math.min(22, Math.floor(logTier * 3.5))) * ev.gemMult)),
-            gold: Math.round(1200 * Math.max(1, Math.pow(hiEcon, 0.55)) * ev.goldMult)
+            shards: Math.round(24 * (1 + Math.min(4.0, logTier * 0.42)) * ev.shardMult),
+            gems: Math.max(14, Math.round((14 + Math.min(56, Math.floor(logTier * 5.8))) * ev.gemMult)),
+            gold: Math.round(1200 * Math.max(1, Math.pow(hiEcon, 0.62)) * ev.goldMult)
           },
           forgeTrial: {
-            gems: Math.max(18, Math.round((18 + Math.min(28, Math.floor(logTier * 4.2))) * ev.gemMult)),
-            gold: Math.round(1800 * Math.max(1, Math.pow(hiEcon, 0.58)) * ev.goldMult),
-            shards: Math.round(8 * (1 + Math.min(1.5, logTier * 0.20)) * ev.shardMult),
+            gems: Math.max(18, Math.round((18 + Math.min(64, Math.floor(logTier * 6.5))) * ev.gemMult)),
+            gold: Math.round(1800 * Math.max(1, Math.pow(hiEcon, 0.64)) * ev.goldMult),
+            shards: Math.round(8 * (1 + Math.min(3.0, logTier * 0.32)) * ev.shardMult),
             equipDrop: 1
           },
           bossRush: {
-            gems: Math.max(16, Math.round((16 + Math.min(24, Math.floor(logTier * 3.6))) * ev.gemMult)),
-            gold: Math.round(2400 * Math.max(1, Math.pow(hiEcon, 0.60)) * ev.goldMult),
-            shards: Math.round(10 * (1 + Math.min(1.5, logTier * 0.22)) * ev.shardMult),
+            gems: Math.max(16, Math.round((16 + Math.min(62, Math.floor(logTier * 6.0))) * ev.gemMult)),
+            gold: Math.round(2400 * Math.max(1, Math.pow(hiEcon, 0.66)) * ev.goldMult),
+            shards: Math.round(10 * (1 + Math.min(3.4, logTier * 0.36)) * ev.shardMult),
             bossBane: 2,
             shockScroll: 1
           },
           mutatorChallenge: {
-            gems: Math.max(15, Math.round((15 + Math.min(20, Math.floor(logTier * 3.2))) * ev.gemMult)),
-            gold: Math.round(2800 * Math.max(1, Math.pow(hiEcon, 0.62)) * ev.goldMult),
-            shards: Math.round(12 * (1 + Math.min(1.6, logTier * 0.22)) * ev.shardMult)
+            gems: Math.max(15, Math.round((15 + Math.min(52, Math.floor(logTier * 5.4))) * ev.gemMult)),
+            gold: Math.round(2800 * Math.max(1, Math.pow(hiEcon, 0.65)) * ev.goldMult),
+            shards: Math.round(12 * (1 + Math.min(3.2, logTier * 0.34)) * ev.shardMult)
           },
           speedRush: {
-            goldPerWave: Math.round(240 * Math.max(1, Math.pow(hiEcon, 0.45)) * ev.goldMult),
-            shardPerWave: 0.65 * ev.shardMult,
-            gemPer2Waves: 1 * ev.gemMult
+            goldPerWave: Math.round(240 * Math.max(1, Math.pow(hiEcon, 0.50)) * ev.goldMult),
+            shardPerWave: Number((0.65 * (1 + Math.min(2.4, logTier * 0.22)) * ev.shardMult).toFixed(2)),
+            gemPer2Waves: Math.max(1, Math.round((1 + Math.min(3, Math.floor(logTier * 0.32))) * ev.gemMult))
           }
         };
       }
@@ -9850,6 +9846,7 @@
         } else {
           const pStartX = u.x + nx * 12;
           const pStartY = u.y - 14 + ny * 6;
+          if (projectiles.length >= 160) projectiles.splice(0, projectiles.length - 159);
           projectiles.push({
             x: pStartX,
             y: pStartY,
@@ -11653,6 +11650,7 @@
       }
 
       function drawWorld25DGroundFX(ctx, mapKey, t) {
+        if (lowFxMode) return;
         ctx.save();
         if (mapKey === 'meadow') {
           // Animated sparkling river current glints along exact meadow river channel
@@ -15108,6 +15106,7 @@
 
       // 자정(하루 경과) 자동 리셋 및 카운트다운 표시 타이머
       setInterval(() => {
+        if (document.hidden) return;
         const today = getTodayDateKey();
         const resetOccurred = checkDailyQuestAutoReset(true)
           || (trialBonusDate && trialBonusDate !== today)
@@ -16135,9 +16134,11 @@
         consumableCds[id] = CONSUMABLE_CD_SEC[id] || 15;
         const remUses = Math.max(0, limit - consumableUsedRun[id]);
         if (id === 'goldPotion') {
-          gold += 250;
+          const rwPot = getActiveRewardSummary();
+          const potAmt = Math.max(250, Math.round(250 * (rwPot.battleScale || 1)));
+          gold += potAmt;
           playSound('merge');
-          showToast(`🧪 황금 비약 사용! 전투 골드 +250G (잔여 ${remUses}회 · 쿨 15s)`);
+          showToast(`🧪 황금 비약 사용! 전투 골드 +${potAmt.toLocaleString()}G (잔여 ${remUses}회 · 쿨 15s)`);
         } else if (id === 'shockScroll') {
           mobs.forEach(m => {
             m.stunTimer = Math.max(m.stunTimer || 0, m.isBoss ? 1.5 : 2.5);
@@ -17441,7 +17442,18 @@
             });
           }
 
-          // 포그라운드 복귀·네트워크 재연결 시 즉시 실시간 동기화 + Wake Lock 재획득
+          // 포그라운드 복귀·iOS bfcache 복구·네트워크 재연결 시 즉시 실시간 동기화 + Wake Lock 재획득
+          window.addEventListener('pagehide', () => {
+            if (audioCtx && audioCtx.state === 'running') {
+              audioCtx.suspend().catch(() => {});
+            }
+          });
+          window.addEventListener('pageshow', () => {
+            if (audioCtx && soundOn && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+              audioCtx.resume().catch(() => {});
+            }
+            updateBgmGain();
+          });
           document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
               saveGameData();

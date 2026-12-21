@@ -1,11 +1,11 @@
-// Random Character Defense — Mobile Game Real-Time OTA & Offline Service Worker (v37)
-const CACHE_NAME = 'rcd-offline-v37';
+// Random Character Defense — Mobile Game Real-Time OTA & Offline Service Worker (v38)
+const CACHE_NAME = 'rcd-offline-v38';
 const CANONICAL_HTML = './random_character_defense.html';
 const CORE_ASSETS = [
   CANONICAL_HTML,
   './manifest.webmanifest',
   './firebase-config.js',
-  './game-assets.js',
+  './game-assets.js?v=38',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -104,6 +104,23 @@ self.addEventListener('fetch', (event) => {
         .catch(() =>
           caches.match(CANONICAL_HTML).then((m) => m || caches.match(req))
         )
+    );
+    return;
+  }
+
+  // 대용량 버전 고정 자산(game-assets.js?v=...)은 Cache-First (업데이트 전 이중 전송 방지)
+  if (url.pathname.endsWith('/game-assets.js')) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return res;
+        });
+      })
     );
     return;
   }
