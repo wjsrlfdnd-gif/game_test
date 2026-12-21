@@ -1,8 +1,8 @@
 {
-  "buildId": "2026.12.21-critical-patch-v22",
+  "buildId": "2026.12.21-perf-ux-patch-v23",
   "commit": "local",
-  "cacheName": "rcd-offline-v36",
-  "deployedAt": "2026-12-21T13:25:00Z",
-  "notes": "1차 Critical 패치(5건): 금화 뽑기 무한 골드 익스플로잇 차단(3,200G + 뽑기품 판매환급 30%/보석환산 95G), v35 오케스트라 보이스 캡 정합성 및 BGM/SFX 예산 분리·playEnsemble/playFM 참조 카운터 해제, 세이브 임포트 it.name 강제 정규화 및 동적 innerHTML escapeHtml() 적용, #gameOverModal 최상위 스택 컨텍스트 승격 및 closeMobileBattleOverlays 연동, _openModalStack 오픈 순서 기반 z-index·ESC·포커스 트랩 수정",
+  "cacheName": "rcd-offline-v37",
+  "deployedAt": "2026-12-21T13:52:00Z",
+  "notes": "2차 High 패치(성능·오디오·모바일 UI/UX·a11y): showToast 스마트 SFX 오탐 가드+명시 옵션, ensureAudioGraph 불필요 updateBgmGain 제거, 3배속 서브스텝 상한(4), updateBattleHudPerFrame/updateChallengeStatusPill DOM·CSS 변수 캐싱, getNearbyAuraBuff 제곱거리 최적화, Safe-Area 이중 패딩 제거 및 가로 --safe-zone 반영, 전투 오버레이 backdrop-filter 제거, #gameToast↔#mobUnitQuickBar 비겹침 및 모달 상단 #globalToast, body.reduce-motion 전역 억제, 100dvh·aria-label/expanded/dialog·설정 탭 방향키 네비게이션·모바일 터치/폰트 바닥선 보강",
   "forceReload": false
 }

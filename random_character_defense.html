@@ -254,11 +254,6 @@
     /* Mobile Portrait (< 640px) — Zero-Scroll Battle & App-Like Lobby Tabs  */
     /* ===================================================================== */
     @media (max-width: 639px) {
-      body {
-        padding-left: env(safe-area-inset-left);
-        padding-right: env(safe-area-inset-right);
-        padding-bottom: env(safe-area-inset-bottom);
-      }
       .mobile-label-hide, .portrait-label-hide { display: none !important; }
       .header-currency-label, .currency-dup-icon { display: none !important; }
 
@@ -723,8 +718,6 @@
         height: 100dvh !important;
         max-height: 100dvh !important;
         overflow: hidden !important;
-        padding-left: env(safe-area-inset-left);
-        padding-right: env(safe-area-inset-right);
       }
 
       header {
@@ -1124,7 +1117,7 @@
         grid-template-rows: auto auto minmax(0, 1fr) !important;
         align-items: stretch !important;
         gap: 0.14rem 0.22rem !important;
-        padding: max(2px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(3px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)) !important;
+        padding: max(2px, env(safe-area-inset-top, 0px)) max(4px, var(--safe-zone), env(safe-area-inset-right, 0px)) max(3px, env(safe-area-inset-bottom, 0px)) max(4px, var(--safe-zone), env(safe-area-inset-left, 0px)) !important;
         margin: 0 !important;
         overflow: hidden !important;
         background: #020617;
@@ -1205,7 +1198,6 @@
         z-index: 30 !important;
         border-radius: 0.82rem;
         background: rgba(2, 6, 23, 0.96);
-        backdrop-filter: blur(12px);
         border: 1px solid rgba(71, 85, 105, 0.85);
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78);
       }
@@ -1365,7 +1357,6 @@
         padding: 0.28rem;
         border-radius: 0.78rem;
         background: rgba(2, 6, 23, 0.97);
-        backdrop-filter: blur(12px);
         border: 1px solid rgba(245, 158, 11, 0.65);
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
         z-index: 30;
@@ -1378,7 +1369,7 @@
         flex-direction: column !important;
         align-items: center !important;
         justify-content: center !important;
-        min-height: 38px !important;
+        min-height: 44px !important;
         padding: 0.2rem 0.36rem !important;
         border-radius: 0.52rem !important;
       }
@@ -1446,8 +1437,7 @@
         gap: 0.2rem;
         padding: 0.16rem 0.38rem;
         border-radius: 0.75rem;
-        background: rgba(2, 6, 23, 0.94);
-        backdrop-filter: blur(10px);
+        background: rgba(2, 6, 23, 0.95);
         border: 1px solid rgba(251, 191, 36, 0.78);
         box-shadow: 0 6px 22px rgba(0, 0, 0, 0.78);
       }
@@ -1465,10 +1455,10 @@
       }
       #mobUnitQuickBar button {
         flex-shrink: 0;
-        min-height: 30px;
-        padding: 0.14rem 0.4rem;
+        min-height: 36px;
+        padding: 0.14rem 0.44rem;
         border-radius: 0.48rem;
-        font-size: 0.6rem;
+        font-size: 0.6875rem;
         font-weight: 800;
         white-space: nowrap;
       }
@@ -1495,7 +1485,6 @@
         gap: 0.2rem !important;
         z-index: 28 !important;
         background: rgba(2, 6, 23, 0.96);
-        backdrop-filter: blur(12px);
         border: 1px solid rgba(245, 158, 11, 0.55);
         border-radius: 0.78rem;
         padding: 0.26rem !important;
@@ -1955,7 +1944,7 @@
       background-color: rgba(2, 6, 23, 0.90) !important;
     }
     #appUpdateBanner { z-index: var(--z-ota) !important; }
-    #globalToast { z-index: var(--z-toast) !important; }
+    #globalToast { z-index: calc(var(--z-confirm) + 20) !important; }
 
     /* 전투 배너 비겹침 스택: 절대 좌표 충돌 제거 */
     #battleCanvasOverlayTop {
@@ -2093,6 +2082,9 @@
         bottom: 0.35rem !important;
         z-index: var(--z-toast) !important;
       }
+      #battleScreen:has(#mobUnitQuickBar:not(.hidden)) #gameToast {
+        bottom: 44px !important;
+      }
       #bossTimerBanner {
         min-width: 150px !important;
         max-width: 280px !important;
@@ -2148,6 +2140,13 @@
       .enh-frame-max, .enh-frame-trans, .mythic-banner-pop {
         animation: none !important;
       }
+    }
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after,
+    body.reduce-motion .game-btn, body.reduce-motion .game-btn::before, body.reduce-motion .game-btn::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
     body.reduce-motion .animate-pulse,
     body.reduce-motion .animate-bounce,
@@ -2456,6 +2455,17 @@
         transform: none !important;
       }
     }
+    body.reduce-motion #btnStartStageBattle,
+    body.reduce-motion #btnSummon,
+    body.reduce-motion #btnSummon5,
+    body.reduce-motion #btnBatchMerge,
+    body.reduce-motion #btnBountyBoss,
+    body.reduce-motion #btnAllUltimate,
+    body.reduce-motion #lobbyTabBar button,
+    body.reduce-motion .act-btn-primary {
+      transition: none !important;
+      animation: none !important;
+    }
     body.reduce-motion #btnStartStageBattle:active,
     body.reduce-motion .act-btn-primary:active,
     body.reduce-motion #btnSummon:active,
@@ -2494,7 +2504,7 @@
     <button id="btnApplyAppUpdate" class="game-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shrink-0">
       지금 적용
     </button>
-    <button id="btnDismissAppUpdate" class="text-slate-400 hover:text-white text-xs font-bold px-1 shrink-0">✕</button>
+    <button id="btnDismissAppUpdate" type="button" aria-label="업데이트 알림 닫기" class="text-slate-300 hover:text-white text-sm font-bold min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg hover:bg-white/10 shrink-0">✕</button>
   </div>
 
   <!-- Top Navigation & Resource Bar -->
@@ -2587,7 +2597,7 @@
         <span id="liveEventText" class="text-emerald-200 font-bold truncate"></span>
         <span id="liveEventMultBadges" class="hidden sm:inline-flex items-center gap-1 shrink-0"></span>
       </div>
-      <button id="btnDismissLiveBanner" type="button" class="text-slate-400 hover:text-white text-xs font-bold px-1 shrink-0" title="닫기">✕</button>
+      <button id="btnDismissLiveBanner" type="button" aria-label="라이브 공지 닫기" class="text-slate-300 hover:text-white text-sm font-bold min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg hover:bg-white/10 shrink-0" title="닫기">✕</button>
     </div>
 
     <!-- TAB 1: STAGE SELECT (Unified Map-Integrated Info & Bottom Start Button) -->
@@ -3223,7 +3233,7 @@
           <span id="lblMobMythicBadge" class="hidden px-1.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black leading-tight">0</span>
         </button>
         <button id="btnMobUpgrade" type="button" class="game-btn bg-purple-700/90 hover:bg-purple-600 border border-purple-400/60 text-white font-black">⚔️ 강화</button>
-        <button id="btnMobMenu" type="button" class="game-btn bg-slate-950/85 hover:bg-slate-800 border border-slate-600/80 text-slate-100 font-bold" aria-label="전투 메뉴">☰</button>
+        <button id="btnMobMenu" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mobBattleMenuPop" class="game-btn bg-slate-950/85 hover:bg-slate-800 border border-slate-600/80 text-slate-100 font-bold" aria-label="전투 메뉴">☰</button>
       </div>
 
       <div id="mobBattleMenuPop" class="mob-c-only hidden">
@@ -3324,7 +3334,7 @@
           </button>
         </div>
 
-        <button id="btnMobAuxToggle" type="button" class="mob-c-only game-btn act-btn-surface flex-col items-center justify-center py-1.5 px-1 rounded-xl font-bold text-center" style="border-color: rgba(245, 158, 11, 0.45);">
+        <button id="btnMobAuxToggle" type="button" aria-expanded="false" aria-controls="mobAuxDock" class="mob-c-only game-btn act-btn-surface flex-col items-center justify-center py-1.5 px-1 rounded-xl font-bold text-center" style="border-color: rgba(245, 158, 11, 0.45);">
           <span class="text-[11px] leading-tight text-amber-200">🎒 도구</span>
           <span id="lblMobAuxBadge" class="text-[10px] font-bold text-amber-300">보유 2</span>
         </button>
@@ -3361,8 +3371,8 @@
         <button id="btnMobQuickMerge" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white">합성</button>
         <button id="btnMobQuickMove" type="button" class="game-btn bg-sky-600 hover:bg-sky-500 text-white">이동</button>
         <button id="btnMobQuickReroll" type="button" class="game-btn bg-amber-500 hover:bg-amber-400 text-slate-950">리롤</button>
-        <button id="btnMobQuickTarget" type="button" class="game-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100">🎯</button>
-        <button id="btnMobQuickLock" type="button" class="game-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200">🔓</button>
+        <button id="btnMobQuickTarget" type="button" aria-label="타겟 우선순위 변경" class="game-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100">🎯</button>
+        <button id="btnMobQuickLock" type="button" aria-label="유닛 잠금 토글" class="game-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200">🔓</button>
         <button id="btnMobQuickSell" type="button" class="game-btn bg-rose-700 hover:bg-rose-600 text-white">판매</button>
         <button id="btnMobQuickDetail" type="button" class="game-btn bg-indigo-600 hover:bg-indigo-500 text-white">ⓘ 상세</button>
         <button id="btnMobQuickClose" type="button" class="game-btn bg-slate-800 hover:bg-slate-700 text-slate-300" aria-label="유닛 선택 해제">✕</button>
@@ -3370,7 +3380,7 @@
     </section>
 
     <!-- Right Column: Selected Unit Inspector + Upgrades + Mythic Recipe -->
-    <aside id="battleAside" data-aside-tab="unit" class="lg:col-span-3 flex flex-col gap-2 lg:max-h-[calc(100vh-4.6rem)] lg:overflow-y-auto custom-scrollbar pr-0.5">
+    <aside id="battleAside" data-aside-tab="unit" class="lg:col-span-3 flex flex-col gap-2 lg:max-h-[calc(100dvh-4.6rem)] lg:overflow-y-auto custom-scrollbar pr-0.5">
 
       <!-- Mobile Landscape Aside Switcher (Hidden on Desktop & Portrait) -->
       <div id="battleAsideMobileTabs" class="battle-aside-mobile-tabs">
@@ -3946,7 +3956,7 @@
   </div>
 
   <!-- Mobile Portrait -> Landscape Lock Guard Overlay -->
-  <div id="mobileRotateOverlay" class="hidden fixed inset-0 z-[65] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center gap-4">
+  <div id="mobileRotateOverlay" role="dialog" aria-modal="true" aria-label="가로 모드 전환 안내" class="hidden fixed inset-0 z-[65] bg-slate-950/96 flex flex-col items-center justify-center p-6 text-center gap-4">
     <div class="w-16 h-24 rounded-2xl border-2 border-amber-400/85 bg-slate-900/90 shadow-[0_0_30px_rgba(251,191,36,0.25)] flex items-center justify-center text-2xl" style="animation:rotatePhoneHint 2.1s ease-in-out infinite;">
       📱
     </div>
@@ -7052,7 +7062,9 @@
       }
 
       function ensureAudioGraph() {
+        let needsGainSync = false;
         if (!audioCtx) {
+          needsGainSync = true;
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return false;
           configureAudioSession();
@@ -7178,8 +7190,9 @@
         }
         if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
           audioCtx.resume().catch(() => {});
+          needsGainSync = true;
         }
-        updateBgmGain();
+        if (needsGainSync) updateBgmGain();
         return true;
       }
 
@@ -7757,17 +7770,22 @@
       const vfxSprites = [];
       const floatTexts = [];
 
-      function showToast(msg) {
+      function showToast(msg, opt = null) {
         if (zeroHudOn) return;
         const el = document.getElementById('gameToast');
         const gEl = document.getElementById('globalToast');
         const text = String(msg ?? '');
-        // 스마트 알림 SFX 훅: 직전 320ms 내 별도 SFX가 없을 때만 부족/불가/잠금/경고 토스트에 청각 피드백 부여
-        if (typeof soundOn !== 'undefined' && soundOn && audioCtx && (performance.now() - _lastAnySfxMs) > 320) {
-          if (/부족|불가|없습니다|잠겨|잠금|실패|오류|초과|❌|🚫|🔒/.test(text)) {
-            playSound('error');
-          } else if (/주의|만료|최대|이미|⚠️/.test(text)) {
-            playSound('warning');
+        // 스마트 알림 SFX 훅: 명시 옵션 우선, 정상 안내(잠금 보호 설정·✅·최대 초월 안내 등) 오탐 방지
+        const sfxOpt = opt && opt.sfx ? opt.sfx : null;
+        if (typeof soundOn !== 'undefined' && soundOn && audioCtx && sfxOpt !== 'none' && (performance.now() - _lastAnySfxMs) > 320) {
+          if (sfxOpt === 'error' || sfxOpt === 'warning') {
+            playSound(sfxOpt);
+          } else if (!/^[✅🎉✨🌟]|보호 설정|이미 홈 화면 앱|최대\s*\d+초월|장착 완료|해제!/.test(text)) {
+            if (/부족|불가|없습니다|잠겨|실패|오류|초과|❌|🚫/.test(text)) {
+              playSound('error');
+            } else if (/주의|만료|⚠️/.test(text)) {
+              playSound('warning');
+            }
           }
         }
         // auditing-game-screen-readability brief 하한(400 + 50 * chars) 상회
@@ -8303,8 +8321,9 @@
           if (other === u) continue;
           const spec = getUnitMechSpec(other.tier, other.sub);
           if (spec.auraAtk > 0 || spec.auraAspd > 0) {
-            const d = Math.hypot(other.x - u.x, other.y - u.y);
-            if (d <= 145) {
+            const dx = other.x - u.x;
+            const dy = other.y - u.y;
+            if ((dx * dx + dy * dy) <= 21025) {
               // Apply auraBoostPct once (caster's equipment only, preventing squared double-dipping)
               const otherBoost = 1 + (getUnitEquipmentBonuses(other.tier, other.sub).auraBoostPct || 0) / 100;
               atkBonus = Math.max(atkBonus, Math.round(spec.auraAtk * otherBoost));
@@ -9928,43 +9947,50 @@
       }
 
       // Sync both Top Bar, Battle HUD, and Lobby UI
+      let _lastChallengePillTxt = '';
+      let _lastChallengePillCls = '';
       function updateChallengeStatusPill() {
         const pill = document.getElementById('challengeStatusPill');
         if (!pill) return;
+        let nextTxt = '';
+        let nextCls = '';
         if (gameMode === 'boss_rush') {
-          pill.textContent = `🏛️ 성좌 콜로세움 · ⏱️ ${formatClockStr(battleElapsed)} · 보스 ${wave}/10`;
-          pill.className = 'ml-auto bg-slate-950/90 backdrop-blur-md border border-orange-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-orange-200 shadow-lg tabular-nums whitespace-nowrap';
-          pill.classList.remove('hidden');
+          nextTxt = `🏛️ 성좌 콜로세움 · ⏱️ ${formatClockStr(battleElapsed)} · 보스 ${wave}/10`;
+          nextCls = 'ml-auto bg-slate-950/92 border border-orange-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-orange-200 shadow-lg tabular-nums whitespace-nowrap';
         } else if (gameMode === 'speed_rush') {
-          pill.textContent = `⚡ 시공 성소 · 남은 ${formatClockStr(speedRushTimeLeft)} · W${wave}`;
-          pill.className = speedRushTimeLeft <= 20
-            ? 'ml-auto bg-rose-950/90 backdrop-blur-md border border-rose-400/80 rounded-xl px-3 py-1.5 text-[11px] font-black text-rose-200 shadow-lg tabular-nums whitespace-nowrap animate-pulse'
-            : 'ml-auto bg-slate-950/90 backdrop-blur-md border border-sky-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-sky-200 shadow-lg tabular-nums whitespace-nowrap';
-          pill.classList.remove('hidden');
+          nextTxt = `⚡ 시공 성소 · 남은 ${formatClockStr(speedRushTimeLeft)} · W${wave}`;
+          nextCls = speedRushTimeLeft <= 20
+            ? 'ml-auto bg-rose-950/92 border border-rose-400/80 rounded-xl px-3 py-1.5 text-[11px] font-black text-rose-200 shadow-lg tabular-nums whitespace-nowrap animate-pulse'
+            : 'ml-auto bg-slate-950/92 border border-sky-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-sky-200 shadow-lg tabular-nums whitespace-nowrap';
         } else if (gameMode === 'daily_mutator') {
           const mut = getActiveMutatorRule();
-          pill.textContent = `🔮 시공 성소 · ${mut ? mut.badge : '🎲 변이'} · W${wave}/15`;
-          pill.className = 'ml-auto bg-slate-950/90 backdrop-blur-md border border-emerald-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-emerald-200 shadow-lg tabular-nums whitespace-nowrap';
-          pill.classList.remove('hidden');
+          nextTxt = `🔮 시공 성소 · ${mut ? mut.badge : '🎲 변이'} · W${wave}/15`;
+          nextCls = 'ml-auto bg-slate-950/92 border border-emerald-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-emerald-200 shadow-lg tabular-nums whitespace-nowrap';
         } else if (gameMode === 'trial_forge') {
-          pill.textContent = `🔨 대장간 투기장 · 장비확정 · W${wave}/10`;
-          pill.className = 'ml-auto bg-slate-950/90 backdrop-blur-md border border-cyan-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-cyan-200 shadow-lg tabular-nums whitespace-nowrap';
-          pill.classList.remove('hidden');
+          nextTxt = `🔨 대장간 투기장 · 장비확정 · W${wave}/10`;
+          nextCls = 'ml-auto bg-slate-950/92 border border-cyan-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-cyan-200 shadow-lg tabular-nums whitespace-nowrap';
         } else if (gameMode === 'trial_gold') {
-          pill.textContent = `🪙 황금 보물고 · 미믹 군단 · W${wave}/10`;
-          pill.className = 'ml-auto bg-slate-950/90 backdrop-blur-md border border-amber-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-amber-200 shadow-lg tabular-nums whitespace-nowrap';
-          pill.classList.remove('hidden');
+          nextTxt = `🪙 황금 보물고 · 미믹 군단 · W${wave}/10`;
+          nextCls = 'ml-auto bg-slate-950/92 border border-amber-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-amber-200 shadow-lg tabular-nums whitespace-nowrap';
         } else if (gameMode === 'trial_shard') {
-          pill.textContent = `✨ 수정 균열 성소 · 술사단 · W${wave}/10`;
-          pill.className = 'ml-auto bg-slate-950/90 backdrop-blur-md border border-fuchsia-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-fuchsia-200 shadow-lg tabular-nums whitespace-nowrap';
-          pill.classList.remove('hidden');
+          nextTxt = `✨ 수정 균열 성소 · 술사단 · W${wave}/10`;
+          nextCls = 'ml-auto bg-slate-950/92 border border-fuchsia-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-fuchsia-200 shadow-lg tabular-nums whitespace-nowrap';
         } else if (gameMode === 'endless') {
-          pill.textContent = `🌌 성좌 콜로세움 · 무한 심연 W${wave}`;
-          pill.className = 'ml-auto bg-slate-950/90 backdrop-blur-md border border-rose-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-rose-200 shadow-lg tabular-nums whitespace-nowrap';
-          pill.classList.remove('hidden');
+          nextTxt = `🌌 성좌 콜로세움 · 무한 심연 W${wave}`;
+          nextCls = 'ml-auto bg-slate-950/92 border border-rose-400/70 rounded-xl px-3 py-1.5 text-[11px] font-black text-rose-200 shadow-lg tabular-nums whitespace-nowrap';
         } else {
-          pill.classList.add('hidden');
+          if (!pill.classList.contains('hidden')) pill.classList.add('hidden');
+          return;
         }
+        if (nextTxt !== _lastChallengePillTxt) {
+          _lastChallengePillTxt = nextTxt;
+          pill.textContent = nextTxt;
+        }
+        if (nextCls !== _lastChallengePillCls) {
+          _lastChallengePillCls = nextCls;
+          pill.className = nextCls;
+        }
+        if (pill.classList.contains('hidden')) pill.classList.remove('hidden');
       }
 
       function syncUI() {
@@ -10412,10 +10438,20 @@
         return best;
       }
 
+      let _isCompactMobileHud = window.innerWidth <= 960 || window.innerHeight <= 580;
+      let _lastBountyCdPct = '';
+      let _lastBountyCdAct = '';
+      let _lastUltCdPct = '';
+      let _lastUltCdAct = '';
+      let _lastBossBarW = '';
+      window.addEventListener('resize', () => {
+        _isCompactMobileHud = window.innerWidth <= 960 || window.innerHeight <= 580;
+      }, { passive: true });
+
       function updateBattleHudPerFrame() {
         const dom = getHudDomCache();
         const rwNow = getActiveRewardSummary();
-        const isCompactMobile = window.innerWidth <= 960 || window.innerHeight <= 580;
+        const isCompactMobile = _isCompactMobileHud;
 
         if (dom.bountyEl) {
           const nextBountyTxt = bountyCd > 0
@@ -10426,9 +10462,10 @@
           if (dom.bountyEl.textContent !== nextBountyTxt) dom.bountyEl.textContent = nextBountyTxt;
           const bBtn = dom.bountyBtn || (dom.bountyBtn = document.getElementById('btnBountyBoss'));
           if (bBtn) {
-            const pct = bountyCd > 0 ? Math.max(0, Math.min(100, (bountyCd / 30) * 100)) : 0;
-            bBtn.style.setProperty('--cd-pct', pct.toFixed(1));
-            bBtn.style.setProperty('--cd-active', bountyCd > 0 ? '1' : '0');
+            const pctStr = (bountyCd > 0 ? Math.max(0, Math.min(100, (bountyCd / 30) * 100)) : 0).toFixed(1);
+            const actStr = bountyCd > 0 ? '1' : '0';
+            if (pctStr !== _lastBountyCdPct) { _lastBountyCdPct = pctStr; bBtn.style.setProperty('--cd-pct', pctStr); }
+            if (actStr !== _lastBountyCdAct) { _lastBountyCdAct = actStr; bBtn.style.setProperty('--cd-active', actStr); }
           }
         }
 
@@ -10439,9 +10476,10 @@
           if (dom.ultEl.textContent !== nextUltTxt) dom.ultEl.textContent = nextUltTxt;
           const uBtn = dom.ultBtn || (dom.ultBtn = document.getElementById('btnAllUltimate'));
           if (uBtn) {
-            const pct = ultCd > 0 ? Math.max(0, Math.min(100, (ultCd / 45) * 100)) : 0;
-            uBtn.style.setProperty('--cd-pct', pct.toFixed(1));
-            uBtn.style.setProperty('--cd-active', ultCd > 0 ? '1' : '0');
+            const pctStr = (ultCd > 0 ? Math.max(0, Math.min(100, (ultCd / 45) * 100)) : 0).toFixed(1);
+            const actStr = ultCd > 0 ? '1' : '0';
+            if (pctStr !== _lastUltCdPct) { _lastUltCdPct = pctStr; uBtn.style.setProperty('--cd-pct', pctStr); }
+            if (actStr !== _lastUltCdAct) { _lastUltCdAct = actStr; uBtn.style.setProperty('--cd-active', actStr); }
           }
         }
 
@@ -10457,7 +10495,10 @@
             const bTimeTxt = `⏱️ 제한시간: ${rem.toFixed(1)}초`;
             if (dom.bossName && dom.bossName.textContent !== bNameTxt) dom.bossName.textContent = bNameTxt;
             if (dom.bossTime && dom.bossTime.textContent !== bTimeTxt) dom.bossTime.textContent = bTimeTxt;
-            if (dom.bossBar) dom.bossBar.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`;
+            if (dom.bossBar) {
+              const barW = `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`;
+              if (barW !== _lastBossBarW) { _lastBossBarW = barW; dom.bossBar.style.width = barW; }
+            }
           } else if (!dom.bossBanner.classList.contains('hidden')) {
             dom.bossBanner.classList.add('hidden');
           }
@@ -10521,7 +10562,7 @@
 
         if (dt > 0) {
           const MAX_SUBSTEP = 1 / 60;
-          const steps = Math.max(1, Math.ceil(dt / MAX_SUBSTEP));
+          const steps = Math.min(4, Math.max(1, Math.ceil(dt / MAX_SUBSTEP)));
           const subDt = dt / steps;
           for (let s = 0; s < steps; s++) {
             updateGame(subDt);
@@ -16496,18 +16537,32 @@
       });
       document.getElementById('btnOnboardCloseX')?.addEventListener('click', closeOnboardingModal);
 
-      // 설정 모달 3탭 전환 로직
-      document.querySelectorAll('#settingsTabBar [data-settings-tab]').forEach(btn => {
+      // 설정 모달 3탭 전환 로직 + 키보드 방향키(ArrowLeft/Right/Home/End) 네비게이션
+      const _settingsTabBtns = [...document.querySelectorAll('#settingsTabBar [data-settings-tab]')];
+      _settingsTabBtns.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-settings-tab');
-          document.querySelectorAll('#settingsTabBar [data-settings-tab]').forEach(b => {
+          _settingsTabBtns.forEach(b => {
             const active = b === btn;
             b.classList.toggle('is-active', active);
             b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.setAttribute('tabindex', active ? '0' : '-1');
           });
           document.querySelectorAll('#settingsModal [data-settings-pane]').forEach(p => {
             p.classList.toggle('hidden', p.getAttribute('data-settings-pane') !== target);
           });
+        });
+        btn.addEventListener('keydown', (e) => {
+          let nextIdx = -1;
+          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % _settingsTabBtns.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + _settingsTabBtns.length) % _settingsTabBtns.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = _settingsTabBtns.length - 1;
+          if (nextIdx >= 0) {
+            e.preventDefault();
+            _settingsTabBtns[nextIdx].focus();
+            _settingsTabBtns[nextIdx].click();
+          }
         });
       });
 
