@@ -1,8 +1,8 @@
 {
-  "buildId": "2026.12.20-epic-orchestra-v21",
+  "buildId": "2026.12.21-critical-patch-v22",
   "commit": "local",
-  "cacheName": "rcd-offline-v35",
-  "deployedAt": "2026-12-20T12:15:00Z",
-  "notes": "에픽 판타지 오케스트라 사운드 전면 리디자인 적용: playFM/playPluck/playEnsemble/playTimpani/playAnvil/playSubBoom 신스 모듈 추가, 결정적 1.45s 콘서트홀 댐핑 리버브, 전 SFX 큐(UI/전투 6스타일/타격 6스타일/소환/강화/합성/궁극기/보스경고/신화/승리/패배) 오케스트라화, 로비(현악패드+하프+셀레스타)/전투(행진팀파니+피치카토+호른스웰)/보스(더블팀파니+전쟁호른+성당종) BGM 3모드×10월드 편곡",
+  "cacheName": "rcd-offline-v36",
+  "deployedAt": "2026-12-21T13:25:00Z",
+  "notes": "1차 Critical 패치(5건): 금화 뽑기 무한 골드 익스플로잇 차단(3,200G + 뽑기품 판매환급 30%/보석환산 95G), v35 오케스트라 보이스 캡 정합성 및 BGM/SFX 예산 분리·playEnsemble/playFM 참조 카운터 해제, 세이브 임포트 it.name 강제 정규화 및 동적 innerHTML escapeHtml() 적용, #gameOverModal 최상위 스택 컨텍스트 승격 및 closeMobileBattleOverlays 연동, _openModalStack 오픈 순서 기반 z-index·ESC·포커스 트랩 수정",
   "forceReload": false
 }

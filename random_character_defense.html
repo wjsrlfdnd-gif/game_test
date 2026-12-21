@@ -1935,11 +1935,11 @@
     }
 
     /* z-index 토큰 정리 & 모달 래퍼 backdrop-filter 제거 (Chromium 깜빡임·저사양 비용 차단) */
-    #mythicRecipeModal, #installAppModal, #settingsModal, #codexModal, #exitMainModal, #leaderboardModal {
+    #mythicRecipeModal, #installAppModal, #settingsModal, #codexModal, #exitMainModal, #leaderboardModal, #gameOverModal {
       z-index: var(--z-modal) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      background-color: rgba(2, 6, 23, 0.88) !important;
+      background-color: rgba(2, 6, 23, 0.90) !important;
     }
     #mobileRotateOverlay {
       z-index: var(--z-rotate) !important;
@@ -2730,10 +2730,10 @@
               </div>
               <div class="gacha-group-pair">
                 <button id="btnShopGachaGold" class="game-btn px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shadow">
-                  1회 · 1,200G
+                  1회 · 3,200G
                 </button>
                 <button id="btnShopGachaGold10" class="game-btn px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-amber-200 font-extrabold text-[11px]">
-                  10연 · 12,000G
+                  10연 · 32,000G
                 </button>
               </div>
             </div>
@@ -3271,24 +3271,6 @@
 
           <!-- Toast Message -->
           <div id="gameToast" role="status" aria-live="polite" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-amber-400/60 text-xs font-semibold text-amber-200 shadow-lg pointer-events-none z-30"></div>
-
-          <!-- Game Over / Stage Clear Overlay Modal -->
-          <div id="gameOverModal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-y-auto z-20">
-            <h2 id="gameOverTitle" class="text-xl sm:text-3xl font-extrabold text-rose-400 mb-1.5">전선 붕괴 (Game Over)</h2>
-            <p id="gameOverSub" class="text-xs sm:text-sm text-slate-300 mb-3">도달 웨이브: W1 / 30 | 총 처치 수: 0</p>
-            <div id="gameOverStatsBox" class="hidden w-full max-w-md bg-slate-900/95 border border-slate-700/80 rounded-xl p-3 mb-4 text-left shadow-xl"></div>
-            <div class="flex flex-wrap justify-center gap-3">
-              <button id="btnModalRestart" class="game-btn px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg">
-                다시 도전하기
-              </button>
-              <button id="btnModalNextStage" class="game-btn px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg">
-                다음 단계(x1.5 난이도) 진행
-              </button>
-              <button id="btnModalLobby" class="game-btn px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm">
-                메인 로비 / 장비 상점
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -4033,6 +4015,24 @@
           확인
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Game Over / Stage Clear Overlay Modal (최상위 스택 컨텍스트 승격) -->
+  <div id="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle" class="hidden fixed inset-0 bg-slate-950/90 flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-y-auto">
+    <h2 id="gameOverTitle" class="text-xl sm:text-3xl font-extrabold text-rose-400 mb-1.5">전선 붕괴 (Game Over)</h2>
+    <p id="gameOverSub" class="text-xs sm:text-sm text-slate-300 mb-3">도달 웨이브: W1 / 30 | 총 처치 수: 0</p>
+    <div id="gameOverStatsBox" class="hidden w-full max-w-md bg-slate-900/95 border border-slate-700/80 rounded-xl p-3 mb-4 text-left shadow-xl"></div>
+    <div class="flex flex-wrap justify-center gap-3">
+      <button id="btnModalRestart" class="game-btn px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg">
+        다시 도전하기
+      </button>
+      <button id="btnModalNextStage" class="game-btn px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg">
+        다음 단계(x1.5 난이도) 진행
+      </button>
+      <button id="btnModalLobby" class="game-btn px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm">
+        메인 로비 / 장비 상점
+      </button>
     </div>
   </div>
 
@@ -5832,7 +5832,7 @@
               if (!it || typeof it !== 'object') return;
               const tpl = SHOP_CATALOG.find(x => x.id === it.id);
               if (tpl) {
-                if (!it.name) it.name = tpl.name;
+                it.name = tpl.name;
                 if (!it.slot) it.slot = tpl.slot;
                 if (typeof it.tier !== 'number' || !TIER_META[it.tier]) it.tier = tpl.tier;
                 if (!it.statType) it.statType = tpl.statType;
@@ -5847,7 +5847,11 @@
                 it.heroExclusive = tpl.heroExclusive ? Object.assign({}, tpl.heroExclusive) : null;
               } else if (typeof it.tier !== 'number' || !TIER_META[it.tier]) {
                 return;
+              } else {
+                const rawName = (typeof it.name === 'string' ? it.name : '').replace(/[<>"'`]/g, '').trim();
+                it.name = (rawName || '알 수 없는 장비').slice(0, 40);
               }
+              it.fromGoldGacha = Boolean(it.fromGoldGacha);
               it.level = Math.max(0, Math.min(15, Math.floor(Number(it.level) || 0)));
               it.extraLevel = Math.max(0, Math.min(5, Math.floor(Number(it.extraLevel) || 0)));
               it.locked = Boolean(it.locked);
@@ -6151,7 +6155,10 @@
       }
 
       function calcItemSellPrice(item) {
-        const baseGold = item.costGold > 0 ? item.costGold : item.costGems * 150;
+        const isGoldGachaItem = Boolean(item && item.fromGoldGacha);
+        const gemRate = isGoldGachaItem ? 95 : 150;
+        const baseGold = item.costGold > 0 ? item.costGold : (item.costGems * gemRate);
+        const refundRate = isGoldGachaItem ? 0.30 : 0.60;
         const tier = Math.max(0, item.tier || 0);
         const ex = Math.max(0, Math.min(MAX_ITEM_TRANSCEND, item.extraLevel || 0));
         const curLv = Math.max(0, Math.min(MAX_ITEM_LEVEL, item.level || 0));
@@ -6165,7 +6172,7 @@
         for (let lv = 0; lv < curLv; lv++) {
           spentGold += calcStepUpgradeGold(tier, lv, ex);
         }
-        return Math.round(baseGold * 0.6 + spentGold * 0.45);
+        return Math.round(baseGold * refundRate + spentGold * 0.45);
       }
 
       function formatItemStat(item, lv = item.level, extraLv = (item.extraLevel || 0)) {
@@ -6732,23 +6739,33 @@
         return clamped <= 0.001 ? 0 : Math.pow(clamped, 1.35);
       }
 
-      // 동시 발음 보이스 상한(저사양 모드 축소) 및 우선순위 스틸링
+      let _activeBgmVoices = 0;
+      // 동시 발음 보이스 상한(SFX/UI와 BGM 예산 분리 + 저사양 모드 축소)
       function getMaxActiveVoices() {
-        return lowFxMode ? 18 : 28;
+        return lowFxMode ? 26 : 40;
       }
-      function canSpawnVoice(priority = 1) {
+      function getMaxBgmVoices() {
+        return lowFxMode ? 12 : 20;
+      }
+      function canSpawnVoice(priority = 1, count = 1, isBgm = false) {
+        const need = Math.max(1, count || 1);
+        if (isBgm) {
+          return (_activeBgmVoices + need) <= getMaxBgmVoices();
+        }
         const maxV = getMaxActiveVoices();
-        if (priority >= 3) return _activeVoices < maxV + 8;
-        if (priority === 2) return _activeVoices < maxV;
-        return _activeVoices < Math.floor(maxV * 0.72);
+        if (priority >= 3) return (_activeVoices + need) <= (maxV + 12);
+        if (priority === 2) return (_activeVoices + need) <= maxV;
+        return (_activeVoices + need) <= Math.floor(maxV * 0.72);
       }
-      function trackVoiceCleanup(sourceNode, nodesToDisconnect = []) {
-        _activeVoices++;
+      function trackVoiceCleanup(sourceNode, nodesToDisconnect = [], isBgm = false) {
+        if (isBgm) _activeBgmVoices++;
+        else _activeVoices++;
         let cleaned = false;
         const cleanup = () => {
           if (cleaned) return;
           cleaned = true;
-          _activeVoices = Math.max(0, _activeVoices - 1);
+          if (isBgm) _activeBgmVoices = Math.max(0, _activeBgmVoices - 1);
+          else _activeVoices = Math.max(0, _activeVoices - 1);
           try { sourceNode.onended = null; } catch (_) {}
           for (let i = 0; i < nodesToDisconnect.length; i++) {
             try { nodesToDisconnect[i].disconnect(); } catch (_) {}
@@ -7207,7 +7224,8 @@
       }
 
       function playTone(type, fStart, fEnd, startT, dur, peakGain, filterFreq = null, destNode = null, pan = 0, sendReverb = false, priority = 2) {
-        if (!canSpawnVoice(priority)) return;
+        const isBgm = Boolean(destNode && destNode === bgmGain);
+        if (!canSpawnVoice(priority, 1, isBgm)) return;
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         const nodes = [g];
@@ -7230,13 +7248,14 @@
           osc.connect(g);
         }
         routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, nodes);
-        trackVoiceCleanup(osc, nodes);
+        trackVoiceCleanup(osc, nodes, isBgm);
         osc.start(startT);
         osc.stop(startT + dur + 0.02);
       }
 
       function playNoise(startT, dur, peakGain, filterType, freqStart, freqEnd, pan = 0, sendReverb = false, priority = 2, destNode = null, qVal = 1.0) {
-        if (!noiseBuffer || !canSpawnVoice(priority)) return;
+        const isBgm = Boolean(destNode && destNode === bgmGain);
+        if (!noiseBuffer || !canSpawnVoice(priority, 1, isBgm)) return;
         const srcNode = audioCtx.createBufferSource();
         srcNode.buffer = noiseBuffer;
         const flt = audioCtx.createBiquadFilter();
@@ -7254,19 +7273,20 @@
         flt.connect(g);
         const nodes = [flt, g];
         routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, nodes);
-        trackVoiceCleanup(srcNode, nodes);
+        trackVoiceCleanup(srcNode, nodes, isBgm);
         srcNode.start(startT);
         srcNode.stop(startT + dur + 0.02);
       }
 
       // ─── 에픽 판타지 오케스트라 전용 신스 모듈 ───
       function playFM(carrierF, modRatio, modIndex, startT, dur, peakGain, destNode = null, pan = 0, sendReverb = true, priority = 2, cType = 'sine', mType = 'sine', pitchEnd = null) {
-        if (!canSpawnVoice(priority)) return;
+        const isBgm = Boolean(destNode && destNode === bgmGain);
+        if (!canSpawnVoice(priority, 2, isBgm)) return;
         const c = audioCtx.createOscillator();
         const m = audioCtx.createOscillator();
         const mg = audioCtx.createGain();
         const g = audioCtx.createGain();
-        const nodes = [m, mg, g];
+        const sharedNodes = [mg, g];
         c.type = cType;
         m.type = mType;
         const cf = Math.max(24, carrierF);
@@ -7286,8 +7306,20 @@
         m.connect(mg);
         mg.connect(c.frequency);
         c.connect(g);
-        routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, nodes);
-        trackVoiceCleanup(c, nodes);
+        routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, sharedNodes);
+        let rem = 2;
+        const onOneDone = () => {
+          rem--;
+          if (rem === 0) {
+            for (let i = 0; i < sharedNodes.length; i++) {
+              try { sharedNodes[i].disconnect(); } catch (_) {}
+            }
+          }
+        };
+        const cleanC = trackVoiceCleanup(c, [], isBgm);
+        const cleanM = trackVoiceCleanup(m, [], isBgm);
+        c.onended = () => { cleanC(); onOneDone(); };
+        m.onended = () => { cleanM(); onOneDone(); };
         m.start(startT);
         c.start(startT);
         m.stop(startT + dur + 0.025);
@@ -7295,7 +7327,8 @@
       }
 
       function playPluck(freq, startT, dur, peakGain, brightF = 3400, pan = 0, destNode = null, sendReverb = true, priority = 2, type = 'triangle') {
-        if (!canSpawnVoice(priority)) return;
+        const isBgm = Boolean(destNode && destNode === bgmGain);
+        if (!canSpawnVoice(priority, 1, isBgm)) return;
         const osc = audioCtx.createOscillator();
         const flt = audioCtx.createBiquadFilter();
         const g = audioCtx.createGain();
@@ -7313,17 +7346,18 @@
         osc.connect(flt);
         flt.connect(g);
         routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, nodes);
-        trackVoiceCleanup(osc, nodes);
+        trackVoiceCleanup(osc, nodes, isBgm);
         osc.start(startT);
         osc.stop(startT + dur + 0.025);
       }
 
       function playEnsemble(type, freq, detunes, startT, dur, peakGain, fltStart = 700, fltEnd = 2200, destNode = null, pan = 0, sendReverb = true, priority = 2, atk = 0.06, q = 1.1) {
         const list = (Array.isArray(detunes) && detunes.length) ? detunes : [0];
-        if (!canSpawnVoice(priority)) return;
+        const isBgm = Boolean(destNode && destNode === bgmGain);
+        if (!canSpawnVoice(priority, list.length, isBgm)) return;
         const g = audioCtx.createGain();
         const flt = audioCtx.createBiquadFilter();
-        const nodes = [g, flt];
+        const sharedNodes = [g, flt];
         flt.type = 'lowpass';
         flt.Q.value = q;
         flt.frequency.setValueAtTime(Math.max(90, fltStart), startT);
@@ -7334,9 +7368,10 @@
         g.gain.linearRampToValueAtTime(peakGain, startT + Math.min(atk, dur * 0.35));
         g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
         flt.connect(g);
-        routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, nodes);
+        routeAudioNode(g, destNode || sfxGain || audioMaster, pan, sendReverb, sharedNodes);
         const per = 1 / list.length;
-        list.forEach((dt, idx) => {
+        let remaining = list.length;
+        list.forEach((dt) => {
           const osc = audioCtx.createOscillator();
           const og = audioCtx.createGain();
           osc.type = type;
@@ -7345,11 +7380,16 @@
           og.gain.value = per;
           osc.connect(og);
           og.connect(flt);
-          if (idx === 0) {
-            trackVoiceCleanup(osc, [...nodes, og]);
-          } else {
-            trackVoiceCleanup(osc, [og]);
-          }
+          const cleanOsc = trackVoiceCleanup(osc, [og], isBgm);
+          osc.onended = () => {
+            cleanOsc();
+            remaining--;
+            if (remaining === 0) {
+              for (let i = 0; i < sharedNodes.length; i++) {
+                try { sharedNodes[i].disconnect(); } catch (_) {}
+              }
+            }
+          };
           osc.start(startT);
           osc.stop(startT + dur + 0.03);
         });
@@ -7357,6 +7397,8 @@
 
       function playTimpani(startT, baseF = 110, dur = 0.38, gainAmt = 0.24, destNode = null, pan = 0, priority = 2) {
         const dest = destNode || sfxGain || audioMaster;
+        const isBgm = Boolean(dest && dest === bgmGain);
+        if (!canSpawnVoice(priority, 3, isBgm)) return;
         const bf = Math.max(48, baseF);
         playTone('sine', bf * 1.28, bf * 0.68, startT, dur, gainAmt, 340, dest, pan, true, priority);
         playTone('triangle', bf * 1.9, bf * 1.02, startT, dur * 0.68, gainAmt * 0.32, 540, dest, pan, true, priority);
@@ -7365,12 +7407,16 @@
 
       function playAnvil(startT, gainAmt = 0.18, destNode = null, pan = 0, priority = 2) {
         const dest = destNode || sfxGain || audioMaster;
+        const isBgm = Boolean(dest && dest === bgmGain);
+        if (!canSpawnVoice(priority, 4, isBgm)) return;
         playFM(920, 2.71, 3.0, startT, 0.28, gainAmt * 0.56, dest, pan, true, priority, 'square', 'sine');
         playFM(1480, 1.93, 2.0, startT, 0.22, gainAmt * 0.42, dest, pan, true, priority, 'triangle', 'sine');
       }
 
       function playSubBoom(startT, gainAmt = 0.28, destNode = null, priority = 3) {
         const dest = destNode || sfxGain || audioMaster;
+        const isBgm = Boolean(dest && dest === bgmGain);
+        if (!canSpawnVoice(priority, 2, isBgm)) return;
         playTone('sine', 120, 32, startT, 0.55, gainAmt, 240, dest, 0, true, priority);
         playNoise(startT, 0.36, gainAmt * 0.32, 'lowpass', 720, 130, 0, true, priority, dest);
       }
@@ -7606,7 +7652,7 @@
             // 신화 코러스 스트링 앙상블 + 상승 하프 글리산도 + 천상의 FM 벨
             const padChord = tier >= 6 ? [261.63, 329.63, 392.00, 523.25] : [261.63, 329.63, 392.00];
             padChord.forEach((f, i) => {
-              playEnsemble('sawtooth', f, lowFxMode ? [0] : [-14, 0, 14], now + 0.04 + i * 0.03, 0.96, 0.068, 900, 3200, sfxGain, (i - 1.5) * 0.22, true, 3, 0.075);
+              playEnsemble('sawtooth', f, lowFxMode ? [0] : [-12, 12], now + 0.04 + i * 0.03, 0.96, 0.068, 900, 3200, sfxGain, (i - 1.5) * 0.22, true, 3, 0.075);
             });
             const harp = tier >= 6 ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98] : [523.25, 659.25, 783.99, 1046.5, 1318.5];
             harp.forEach((f, i) => {
@@ -10155,10 +10201,11 @@
                 return `<div class="rounded-lg border border-dashed border-slate-800 bg-slate-900/50 py-1 px-1 flex flex-col items-center justify-center text-center opacity-55"><span class="text-xs leading-none">${sm.icon}</span><span class="text-[8px] text-slate-500 mt-0.5">${sm.lbl}</span></div>`;
               }
               const isMatchEx = !!(uEq.activeExclusives && uEq.activeExclusives.some(ax => ax.uid === it.uid));
-              return `<div class="rounded-lg border ${isMatchEx ? 'border-amber-400/80 bg-amber-950/35' : 'border-slate-700/70 bg-slate-900/90'} p-1 flex flex-col items-center text-center min-w-0" title="${it.name} (${formatItemStat(it)})">${renderItemThumbHtml(it, 'w-9 h-9', { showZero: false, compact: true })}<div class="w-full text-[8px] font-bold ${isMatchEx ? 'text-amber-200' : 'text-slate-200'} truncate mt-0.5">${it.name}</div></div>`;
+              const safeItName = escapeHtml(it.name);
+              return `<div class="rounded-lg border ${isMatchEx ? 'border-amber-400/80 bg-amber-950/35' : 'border-slate-700/70 bg-slate-900/90'} p-1 flex flex-col items-center text-center min-w-0" title="${safeItName} (${escapeHtml(formatItemStat(it))})">${renderItemThumbHtml(it, 'w-9 h-9', { showZero: false, compact: true })}<div class="w-full text-[8px] font-bold ${isMatchEx ? 'text-amber-200' : 'text-slate-200'} truncate mt-0.5">${safeItName}</div></div>`;
             }).join('');
             const exBanner = (uEq.activeExclusives && uEq.activeExclusives.length > 0)
-              ? uEq.activeExclusives.map(ax => `<div class="rounded-lg bg-amber-950/70 border border-amber-400/55 px-2 py-1 text-[9px] font-bold text-amber-200 leading-tight">🌟 전용 각성 발동 [${ax.name}]: <span class="text-fuchsia-200">${ax.desc}</span></div>`).join('')
+              ? uEq.activeExclusives.map(ax => `<div class="rounded-lg bg-amber-950/70 border border-amber-400/55 px-2 py-1 text-[9px] font-bold text-amber-200 leading-tight">🌟 전용 각성 발동 [${escapeHtml(ax.name)}]: <span class="text-fuchsia-200">${escapeHtml(ax.desc)}</span></div>`).join('')
               : '';
             gearEl.innerHTML = `
               <div class="text-[10px] font-extrabold text-emerald-300 flex items-center justify-between gap-1 flex-wrap">
@@ -11055,8 +11102,13 @@
         failNextBtn.textContent = '다음 단계 진행';
         failNextBtn.classList.toggle('hidden', !canNextFail);
         renderGameOverSummary();
-        document.getElementById('gameOverModal').classList.remove('hidden');
+        showGameOverModal();
         syncUI();
+      }
+
+      function showGameOverModal() {
+        if (typeof closeMobileBattleOverlays === 'function') closeMobileBattleOverlays();
+        document.getElementById('gameOverModal')?.classList.remove('hidden');
       }
 
       function triggerStageClear() {
@@ -11079,7 +11131,7 @@
           document.getElementById('gameOverSub').textContent = subTxt;
           document.getElementById('btnModalNextStage').classList.add('hidden');
           renderGameOverSummary();
-          document.getElementById('gameOverModal').classList.remove('hidden');
+          showGameOverModal();
           saveGameData();
           syncUI();
           return;
@@ -11100,7 +11152,7 @@
           document.getElementById('gameOverSub').textContent = subTxt;
           document.getElementById('btnModalNextStage').classList.add('hidden');
           renderGameOverSummary();
-          document.getElementById('gameOverModal').classList.remove('hidden');
+          showGameOverModal();
           saveGameData();
           syncUI();
           return;
@@ -11125,7 +11177,7 @@
           document.getElementById('gameOverSub').textContent = subTxt;
           document.getElementById('btnModalNextStage').classList.add('hidden');
           renderGameOverSummary();
-          document.getElementById('gameOverModal').classList.remove('hidden');
+          showGameOverModal();
           saveGameData();
           syncUI();
           return;
@@ -11147,7 +11199,7 @@
             `타임: ${formatClockStr(clearSec)} (${clearSec.toFixed(2)}s) | 보상: +${tr.gems}💎 · +${tr.gold.toLocaleString()}G · +${tr.shards}✨ · 영약+${tr.bossBane} · 두루마리+${tr.shockScroll}`;
           document.getElementById('btnModalNextStage').classList.add('hidden');
           renderGameOverSummary();
-          document.getElementById('gameOverModal').classList.remove('hidden');
+          showGameOverModal();
           saveGameData();
           if (typeof submitLeaderboardScore === 'function') submitLeaderboardScore('boss_rush', clearSec);
           syncUI();
@@ -11170,7 +11222,7 @@
           document.getElementById('gameOverSub').textContent = rwText;
           document.getElementById('btnModalNextStage').classList.add('hidden');
           renderGameOverSummary();
-          document.getElementById('gameOverModal').classList.remove('hidden');
+          showGameOverModal();
           saveGameData();
           syncUI();
           return;
@@ -11191,7 +11243,7 @@
             `180초 생존 보상: +${rwGold.toLocaleString()} 금화 · +${rwGems}💎 보석 · +${rwShards}✨ 파편 지급 완료!`;
           document.getElementById('btnModalNextStage').classList.add('hidden');
           renderGameOverSummary();
-          document.getElementById('gameOverModal').classList.remove('hidden');
+          showGameOverModal();
           saveGameData();
           if (typeof submitLeaderboardScore === 'function') submitLeaderboardScore('speed_rush', bestSpeedRushWave);
           syncUI();
@@ -11264,7 +11316,7 @@
         document.getElementById('gameOverSub').textContent =
           `${firstTag} 클리어 보상: +${bonusGold.toLocaleString()} 금화 · +${bonusGems} 💎 · +${bonusShards} ✨ 지급 및 기록 저장 완료!${unlockNotice}`;
         renderGameOverSummary();
-        document.getElementById('gameOverModal').classList.remove('hidden');
+        showGameOverModal();
         syncUI();
       }
 
@@ -13722,7 +13774,7 @@
           const curEx = calcItemExtraValue(it);
           const extraShort = (curEx.type && EXTRA_STAT_LABELS[curEx.type]) ? EXTRA_STAT_LABELS[curEx.type](curEx.val) : '';
           const heLineHtml = he
-            ? `<div class="text-[10px] font-bold text-amber-300/95 mt-0.5 truncate">🌟 [${he.heroName} 전용] ${formatHeroExclusiveText(it, it.extraLevel || 0)}</div>`
+            ? `<div class="text-[10px] font-bold text-amber-300/95 mt-0.5 truncate">🌟 [${escapeHtml(he.heroName)} 전용] ${escapeHtml(formatHeroExclusiveText(it, it.extraLevel || 0))}</div>`
             : '';
 
           const row = document.createElement('div');
@@ -13732,9 +13784,9 @@
               ${renderItemThumbHtml(it, 'w-10 h-10', { showZero: true, compact: true })}
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap shrink-0" style="background:${tMeta.badgeBg};color:${tMeta.color}">${tMeta.name}</span>
-                  ${he ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/45 text-[9px] font-black text-amber-200 whitespace-nowrap shrink-0">🌟 ${he.heroName}</span>` : ''}
-                  <span class="text-xs font-bold text-slate-100 truncate">${it.name}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap shrink-0" style="background:${tMeta.badgeBg};color:${tMeta.color}">${escapeHtml(tMeta.name)}</span>
+                  ${he ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/45 text-[9px] font-black text-amber-200 whitespace-nowrap shrink-0">🌟 ${escapeHtml(he.heroName)}</span>` : ''}
+                  <span class="text-xs font-bold text-slate-100 truncate">${escapeHtml(it.name)}</span>
                   <span class="text-[11px] font-extrabold shrink-0 ${enh.textCls}">${enh.longTag}</span>
                   ${ownerBadge}
                 </div>
@@ -13914,10 +13966,10 @@
               ${renderItemThumbHtml(it, 'w-10 h-10', { showZero: true, compact: true })}
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-[10px] font-semibold text-slate-400 truncate">${shortSlots[slotKey]}${he ? ` · <span class="text-amber-300 font-extrabold">🌟 ${he.heroName} 전용</span>` : ''}</span>
+                  <span class="text-[10px] font-semibold text-slate-400 truncate">${shortSlots[slotKey]}${he ? ` · <span class="text-amber-300 font-extrabold">🌟 ${escapeHtml(he.heroName)} 전용</span>` : ''}</span>
                   ${isAnvilSel ? '<span class="px-1.5 py-0 rounded bg-amber-500/20 text-[9px] font-bold text-amber-300 shrink-0">모루 선택</span>' : ''}
                 </div>
-                <div class="text-xs font-bold text-slate-100 mt-0.5 truncate"><span style="color:${tMeta.color}">[${tMeta.name}]</span> ${it.name} <span class="${enh.textCls}">${enh.longTag}</span></div>
+                <div class="text-xs font-bold text-slate-100 mt-0.5 truncate"><span style="color:${tMeta.color}">[${escapeHtml(tMeta.name)}]</span> ${escapeHtml(it.name)} <span class="${enh.textCls}">${enh.longTag}</span></div>
                 <div class="text-[11px] font-medium text-emerald-300/90 mt-0.5 truncate">${formatItemStat(it)}</div>
               </div>
             `;
@@ -14539,8 +14591,8 @@
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-1.5">
                     <div class="flex items-center gap-1 min-w-0">
-                      <span class="px-1.5 py-0.5 rounded text-[9px] font-black shrink-0" style="background:${meta.badgeBg};color:${meta.color}">${meta.name}</span>
-                      <span class="text-xs font-extrabold text-white truncate">${it.name}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-black shrink-0" style="background:${meta.badgeBg};color:${meta.color}">${escapeHtml(meta.name)}</span>
+                      <span class="text-xs font-extrabold text-white truncate">${escapeHtml(it.name)}</span>
                     </div>
                     <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold shrink-0 ${isOwned ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-500 border border-slate-800'}">${isOwned ? '보유중' : '미보유'}</span>
                   </div>
@@ -15348,7 +15400,7 @@
       })();
 
       function runGoldGacha(times = 1) {
-        const cost = 1200 * times;
+        const cost = 3200 * times;
         if (accountGold < cost) return showToast(`보유 금화가 부족합니다! (${cost.toLocaleString()} G 필요)`);
         accountGold -= cost;
         let bestItem = null;
@@ -15361,6 +15413,7 @@
           if (pool.length === 0) pool = SHOP_CATALOG.filter(x => x.tier === targetTier);
           const picked = pool[Math.floor(Math.random() * pool.length)] || SHOP_CATALOG[1];
           const created = addInventoryItem(picked, false);
+          created.fromGoldGacha = true;
           tierCounts[created.tier] = (tierCounts[created.tier] || 0) + 1;
           if (!bestItem || created.tier > bestItem.tier) bestItem = created;
         }
@@ -16697,17 +16750,27 @@
         }
       });
 
-      // Unified Modal Stack ESC Closer + inert 배경 + 포커스 트랩/복원 (모든 8종 모달 자동 적용)
+      // Unified Modal Stack (실제 오픈 순서 스택 기반 z-index·ESC·inert·포커스 트랩 동기화)
       const MODAL_STACK_IDS = ['itemConfirmModal', 'onboardingModal', 'leaderboardModal', 'installAppModal', 'codexModal', 'mythicRecipeModal', 'settingsModal', 'exitMainModal'];
+      const _openModalStack = [];
       const _modalReturnFocus = new Map();
       const _bgLandmarks = () => [
         document.querySelector('header'),
         document.getElementById('lobbyScreen'),
         document.getElementById('battleScreen')
       ].filter(Boolean);
+      function refreshModalStackZIndex() {
+        for (let i = 0; i < _openModalStack.length; i++) {
+          const mid = _openModalStack[i];
+          const el = document.getElementById(mid);
+          if (!el) continue;
+          const isConfirmTier = (mid === 'itemConfirmModal' || mid === 'onboardingModal');
+          el.style.setProperty('z-index', String((isConfirmTier ? 500 : 200) + i * 4), 'important');
+        }
+      }
       function getTopmostOpenModal() {
-        for (let i = 0; i < MODAL_STACK_IDS.length; i++) {
-          const el = document.getElementById(MODAL_STACK_IDS[i]);
+        for (let i = _openModalStack.length - 1; i >= 0; i--) {
+          const el = document.getElementById(_openModalStack[i]);
           if (el && !el.classList.contains('hidden')) return el;
         }
         return null;
@@ -16719,6 +16782,10 @@
       }
       function syncModalAccessibilityState(changedId, wasHidden, isNowHidden) {
         if (wasHidden && !isNowHidden) {
+          const existingIdx = _openModalStack.indexOf(changedId);
+          if (existingIdx !== -1) _openModalStack.splice(existingIdx, 1);
+          _openModalStack.push(changedId);
+          refreshModalStackZIndex();
           const prev = document.activeElement;
           if (prev && prev !== document.body) _modalReturnFocus.set(changedId, prev);
           const modalEl = document.getElementById(changedId);
@@ -16729,6 +16796,11 @@
             if (preferred && typeof preferred.focus === 'function') preferred.focus();
           });
         } else if (!wasHidden && isNowHidden) {
+          const idx = _openModalStack.indexOf(changedId);
+          if (idx !== -1) _openModalStack.splice(idx, 1);
+          const closedEl = document.getElementById(changedId);
+          if (closedEl) closedEl.style.removeProperty('z-index');
+          refreshModalStackZIndex();
           const topOpen = getTopmostOpenModal();
           if (!topOpen) {
             _bgLandmarks().forEach(n => n.removeAttribute('inert'));
@@ -16756,13 +16828,15 @@
       MODAL_STACK_IDS.forEach(mid => {
         const el = document.getElementById(mid);
         if (!el) return;
-        _modalObserverState.set(mid, el.classList.contains('hidden'));
+        const hiddenNow = el.classList.contains('hidden');
+        _modalObserverState.set(mid, hiddenNow);
+        if (!hiddenNow) _openModalStack.push(mid);
         _modalA11yObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
       });
 
       function closeTopmostModal() {
-        for (let i = 0; i < MODAL_STACK_IDS.length; i++) {
-          const mid = MODAL_STACK_IDS[i];
+        for (let i = _openModalStack.length - 1; i >= 0; i--) {
+          const mid = _openModalStack[i];
           const el = document.getElementById(mid);
           if (el && !el.classList.contains('hidden')) {
             if (mid === 'exitMainModal' && typeof closeExitMainModal === 'function') closeExitMainModal(true);
