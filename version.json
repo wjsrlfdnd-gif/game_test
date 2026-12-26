@@ -1,8 +1,8 @@
 {
-  "buildId": "2026.12.21-balance-asset-patch-v24",
+  "buildId": "2026.12.27-auth-sync-v25",
   "commit": "local",
-  "cacheName": "rcd-offline-v38",
-  "deployedAt": "2026-12-21T13:58:00Z",
-  "notes": "3차 밸런스·오디오·자산 최적화 패치: battleScale 상한(3.5x) 캡핑 및 goldPotion 전투 스케일 비례화, 시련·보스러시·변이·폭풍러시 보상 상한 확장, 빙결 마법사/그림자 처형자 편차 완화, 시작 골드 성물 캡 1,500→2,400G 확장, UI 버스 리버브 완전 분리 및 iOS bfcache(pagehide/pageshow) 오디오 복구, projectiles 상한(160), drawWorld25DGroundFX lowFxMode 가드, 일일 리셋 백그라운드 절전 가드, viewport 핀치줌 허용(WCAG 1.4.4), 색약 데드 룰 제거, game-assets.js?v=38 Cache-First SW 전략 적용",
+  "cacheName": "rcd-offline-v39",
+  "deployedAt": "2026-12-26T16:04:00Z",
+  "notes": "APP_BUILD_ID ↔ version.json 동기화(2026.12.27-auth-sync-v25), 클라우드 이메일·비밀번호 입력란 <form id=cloudAuthForm> 래핑 및 aria-label 보강(DOM 비밀번호 폼 경고 및 자동완성 간섭 해소), sw.js rcd-offline-v39 / game-assets.js?v=39 정렬",
   "forceReload": false
 }

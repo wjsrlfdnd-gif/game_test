@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <script src="./firebase-config.js"></script>
-  <script defer src="./game-assets.js?v=38"></script>
+  <script defer src="./game-assets.js?v=39"></script>
   <title>랜덤 캐릭터 디펜스 (Random Character Defense)</title>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
   <style id="tailwind-static">
@@ -3876,10 +3876,10 @@
               <span id="lblCloudUid" class="text-[11px] text-slate-300 leading-tight break-words min-w-0 flex-1">클라우드 연결 상태를 확인 중입니다...</span>
               <button id="btnCloudSyncNow" type="button" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-extrabold text-white shrink-0">동기화</button>
             </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <input id="txtCloudEmail" type="email" autocomplete="email" placeholder="이메일 입력" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 min-h-[44px] text-xs text-slate-200 focus:border-sky-400" />
-              <input id="txtCloudPass" type="password" autocomplete="current-password" placeholder="비밀번호 (6자+)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 min-h-[44px] text-xs text-slate-200 focus:border-sky-400" />
-            </div>
+            <form id="cloudAuthForm" autocomplete="on" onsubmit="return false;" class="grid grid-cols-2 gap-1.5">
+              <input id="txtCloudEmail" name="email" type="email" autocomplete="email" aria-label="클라우드 이메일" placeholder="이메일 입력" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 min-h-[44px] text-xs text-slate-200 focus:border-sky-400" />
+              <input id="txtCloudPass" name="password" type="password" autocomplete="current-password" aria-label="클라우드 비밀번호" placeholder="비밀번호 (6자+)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 min-h-[44px] text-xs text-slate-200 focus:border-sky-400" />
+            </form>
             <div class="flex flex-wrap gap-1.5">
               <button id="btnCloudLinkEmail" type="button" class="game-btn flex-1 px-2.5 py-2 min-h-[44px] rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-extrabold text-white">🔗 게스트 연동</button>
               <button id="btnCloudSignInEmail" type="button" class="game-btn flex-1 px-2.5 py-2 min-h-[44px] rounded-lg bg-indigo-700 hover:bg-indigo-600 text-xs font-extrabold text-white">🔑 기존 로그인</button>
@@ -16966,7 +16966,7 @@
       // =====================================================================
       // Mobile Game Runtime (PWA + Android APK) & Real-Time OTA / Live-Ops
       // =====================================================================
-      const APP_BUILD_ID = '2026.12.20-ui-ux-merge-v19';
+      const APP_BUILD_ID = '2026.12.27-auth-sync-v25';
       let deferredInstallPrompt = null;
       let pwaSwRegistered = false;
       let swRegistrationRef = null;
