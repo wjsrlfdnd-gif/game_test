@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <script src="./firebase-config.js"></script>
-  <script defer src="./game-assets.js?v=40"></script>
+  <script defer src="./game-assets.js?v=41"></script>
   <title>랜덤 캐릭터 디펜스 (Random Character Defense)</title>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
   <style id="tailwind-static">
@@ -16969,7 +16969,7 @@
       // =====================================================================
       // Mobile Game Runtime (PWA + Android APK) & Real-Time OTA / Live-Ops
       // =====================================================================
-      const APP_BUILD_ID = '2026.12.27-auth-badge-v26';
+      const APP_BUILD_ID = '2026.12.27-google-cred-fix-v27';
       let deferredInstallPrompt = null;
       let pwaSwRegistered = false;
       let swRegistrationRef = null;
@@ -17895,8 +17895,13 @@
                     await pullSaveFromCloud(true);
                     updateCloudAccountUI();
                     showToast('☁️ 기존 Google 계정으로 로그인 및 세이브 동기화 완료!');
-                  } catch (_) {}
+                    return;
+                  } catch (signErr) {
+                    showToast(`Google 계정 전환 실패: ${signErr?.code || signErr?.message || '오류'}`);
+                  }
                 }
+              } else if (rCode && rCode !== 'auth/popup-closed-by-user') {
+                showToast(`Google 인증 복귀 오류: ${redirErr?.message || rCode}`);
               }
             }
           }
@@ -18344,16 +18349,31 @@
           updateCloudAccountUI();
           showToast('☁️ 이메일 계정 로그인 및 세이브 동기화 완료!');
         } catch (err) {
-          showToast(`로그인 실패: ${err?.message || err?.code || '이메일/비밀번호 확인'}`);
+          const code = err?.code || '';
+          if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+            showToast('로그인 실패: 이메일·비밀번호가 다르거나 Google 전용 계정입니다. Google로 가입한 계정은 [G Google 연동·로그인]을 이용하세요.');
+          } else {
+            showToast(`로그인 실패: ${err?.message || code || '이메일/비밀번호 확인'}`);
+          }
         }
       });
 
       document.getElementById('btnCloudGoogle')?.addEventListener('click', async () => {
         if (!fbReady || !fbAuth || !fbMod) return showToast('Firebase 연동 설정 후 이용할 수 있습니다.');
+        const btn = document.getElementById('btnCloudGoogle');
+        const origLabel = btn ? btn.textContent : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = '⏳ Google 인증 중...';
+        }
         const provider = new fbMod.GoogleAuthProvider();
-        const startRedirectFallback = async () => {
+        if (typeof provider.setCustomParameters === 'function') {
+          provider.setCustomParameters({ prompt: 'select_account' });
+        }
+        let forceSignInOnly = false;
+        const startRedirectFallback = async (signInOnly = false) => {
           saveGameData();
-          if (fbAuth.currentUser && fbAuth.currentUser.isAnonymous && typeof fbMod.linkWithRedirect === 'function') {
+          if (!signInOnly && fbAuth.currentUser && !getCloudUserIdentity(fbAuth.currentUser).isLinked && typeof fbMod.linkWithRedirect === 'function') {
             sessionStorage.setItem('rcd_oauth_redirect_mode', 'link');
             await fbMod.linkWithRedirect(fbAuth.currentUser, provider);
           } else if (typeof fbMod.signInWithRedirect === 'function') {
@@ -18364,7 +18384,7 @@
         try {
           if (isNativeApkRuntime()) {
             showToast('🔄 Google 인증 화면으로 이동합니다...');
-            await startRedirectFallback();
+            await startRedirectFallback(false);
             return;
           }
           if (fbAuth.currentUser && !getCloudUserIdentity(fbAuth.currentUser).isLinked) {
@@ -18377,7 +18397,23 @@
               showToast(`🎉 Google 계정 연동 완료! (${idAfterLink.email || idAfterLink.displayName || 'Google'})`);
               return;
             } catch (linkErr) {
-              if (linkErr?.code !== 'auth/credential-already-in-use' && linkErr?.code !== 'auth/email-already-in-use') {
+              const lCode = linkErr?.code || '';
+              if (lCode === 'auth/credential-already-in-use' || lCode === 'auth/email-already-in-use') {
+                // 이미 등록된 Google 계정: 두 번째 팝업을 열지 않고 에러에 포함된 자격증명으로 즉시 로그인 전환
+                const existingCred = (fbMod.GoogleAuthProvider && typeof fbMod.GoogleAuthProvider.credentialFromError === 'function')
+                  ? fbMod.GoogleAuthProvider.credentialFromError(linkErr)
+                  : null;
+                if (existingCred && typeof fbMod.signInWithCredential === 'function') {
+                  await fbMod.signInWithCredential(fbAuth, existingCred);
+                  await refreshCloudUserAfterAuth();
+                  await pullSaveFromCloud(true);
+                  updateCloudAccountUI();
+                  const idAfterCred = getCloudUserIdentity(fbAuth.currentUser);
+                  showToast(`☁️ 기존 Google 계정 로그인 완료! (${idAfterCred.email || idAfterCred.displayName || 'Google'})`);
+                  return;
+                }
+                forceSignInOnly = true;
+              } else {
                 throw linkErr;
               }
             }
@@ -18393,12 +18429,21 @@
           if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
             try {
               showToast('🔄 팝업 제한 감지 · 리다이렉트 인증으로 전환합니다...');
-              await startRedirectFallback();
+              await startRedirectFallback(forceSignInOnly);
               return;
-            } catch (_) {}
+            } catch (rErr) {
+              showToast(`Google 리다이렉트 전환 실패: ${rErr?.code || rErr?.message || '오류'}`);
+            }
             showToast('팝업이 차단되었습니다. 브라우저 팝업을 허용하거나 이메일 연동을 사용하세요.');
-          } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+          } else if (code === 'auth/popup-closed-by-user') {
+            showToast('Google 로그인 팝업이 닫혔습니다. 다시 시도해 주세요.');
+          } else if (code !== 'auth/cancelled-popup-request') {
             showToast(`Google 로그인 실패: ${err?.message || code || '오류'}`);
+          }
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = origLabel || 'G Google 연동·로그인';
           }
         }
       });
