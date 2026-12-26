@@ -1,8 +1,8 @@
 {
-  "buildId": "2026.12.27-auth-sync-v25",
+  "buildId": "2026.12.27-auth-badge-v26",
   "commit": "local",
-  "cacheName": "rcd-offline-v39",
-  "deployedAt": "2026-12-26T16:04:00Z",
-  "notes": "APP_BUILD_ID ↔ version.json 동기화(2026.12.27-auth-sync-v25), 클라우드 이메일·비밀번호 입력란 <form id=cloudAuthForm> 래핑 및 aria-label 보강(DOM 비밀번호 폼 경고 및 자동완성 간섭 해소), sw.js rcd-offline-v39 / game-assets.js?v=39 정렬",
+  "cacheName": "rcd-offline-v40",
+  "deployedAt": "2026-12-26T16:22:00Z",
+  "notes": "Google/이메일 계정 연동·로그인 즉시 UI 갱신(reload + updateCloudAccountUI), providerData 기반 이메일·제공업체 정확 판별, 상단 헤더 실시간 로그인 상태 칩(#btnHeaderAccount) 추가, sw.js rcd-offline-v40 / game-assets.js?v=40 동기화",
   "forceReload": false
 }

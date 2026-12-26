@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <script src="./firebase-config.js"></script>
-  <script defer src="./game-assets.js?v=39"></script>
+  <script defer src="./game-assets.js?v=40"></script>
   <title>랜덤 캐릭터 디펜스 (Random Character Defense)</title>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
   <style id="tailwind-static">
@@ -2549,6 +2549,9 @@
         </button>
         <button id="btnInstallApp" class="game-btn px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-xs font-semibold text-emerald-300" title="앱 설치 (PWA · APK)">
           📲<span class="mobile-label-hide"> 앱</span>
+        </button>
+        <button id="btnHeaderAccount" type="button" class="game-btn px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-300 max-w-[140px] truncate" title="클라우드 계정 · 로그인 상태 확인">
+          👤<span class="mobile-label-hide"> 게스트</span>
         </button>
         <button id="btnSettings" class="game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200" title="게임 설정">
           ⚙️<span class="mobile-label-hide"> 설정</span>
@@ -16966,7 +16969,7 @@
       // =====================================================================
       // Mobile Game Runtime (PWA + Android APK) & Real-Time OTA / Live-Ops
       // =====================================================================
-      const APP_BUILD_ID = '2026.12.27-auth-sync-v25';
+      const APP_BUILD_ID = '2026.12.27-auth-badge-v26';
       let deferredInstallPrompt = null;
       let pwaSwRegistered = false;
       let swRegistrationRef = null;
@@ -17554,6 +17557,46 @@
         return `❌ 인증 실패 (${code || err?.message || '알 수 없는 오류'})`;
       }
 
+      function getCloudUserIdentity(u) {
+        if (!u) return { isLinked: false, isGoogle: false, email: '', displayName: '' };
+        const pList = Array.isArray(u.providerData) ? u.providerData : [];
+        const googleProv = pList.find(p => p && p.providerId === 'google.com') || null;
+        const emailProv = pList.find(p => p && p.email) || null;
+        const nameProv = pList.find(p => p && p.displayName) || null;
+        const email = u.email || (googleProv && googleProv.email) || (emailProv && emailProv.email) || '';
+        const displayName = u.displayName || (googleProv && googleProv.displayName) || (nameProv && nameProv.displayName) || '';
+        const isGoogle = Boolean(googleProv);
+        const isLinked = Boolean(!u.isAnonymous || pList.length > 0 || email);
+        return { isLinked, isGoogle, email, displayName };
+      }
+
+      async function refreshCloudUserAfterAuth() {
+        try {
+          if (fbAuth && fbAuth.currentUser && typeof fbAuth.currentUser.reload === 'function') {
+            await fbAuth.currentUser.reload();
+          }
+        } catch (_) {}
+        updateCloudAccountUI();
+      }
+
+      function syncHeaderAccountChip(state, label = '', fullTitle = '') {
+        const chip = document.getElementById('btnHeaderAccount');
+        if (!chip) return;
+        if (state === 'linked') {
+          chip.innerHTML = `<span class="text-emerald-300">✅</span> <span class="truncate">${escapeHtml(label)}</span>`;
+          chip.className = 'game-btn px-2.5 py-1.5 rounded-xl bg-emerald-950/85 hover:bg-emerald-900/90 border border-emerald-400/60 text-xs font-extrabold text-emerald-200 max-w-[155px] inline-flex items-center gap-1';
+          chip.title = fullTitle || `클라우드 로그인됨: ${label}`;
+        } else if (state === 'guest') {
+          chip.innerHTML = '👤<span class="mobile-label-hide"> 게스트</span>';
+          chip.className = 'game-btn px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-xs font-bold text-sky-300 max-w-[140px] truncate';
+          chip.title = fullTitle || '익명 게스트 연결됨 (클릭하여 Google 계정 연동)';
+        } else {
+          chip.innerHTML = '👤<span class="mobile-label-hide"> 오프라인</span>';
+          chip.className = 'game-btn px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-400 max-w-[140px] truncate';
+          chip.title = fullTitle || '클라우드 계정 설정 열기';
+        }
+      }
+
       function updateCloudAccountUI(customNote = '') {
         const badge = document.getElementById('lblCloudStatus');
         const uidEl = document.getElementById('lblCloudUid');
@@ -17573,6 +17616,7 @@
             ? '로컬 파일 실행 중 · 배포 URL에서 클라우드 동기화 활성화'
             : 'firebase-config.js 미설정 · 현재 로컬 저장소로 자동 저장 중');
           if (outBtn) outBtn.classList.add('hidden');
+          syncHeaderAccountChip('offline');
           return;
         }
         if (!fbReady || !fbAuth) {
@@ -17581,6 +17625,7 @@
             ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950/80 text-rose-300 border border-rose-500/40'
             : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-950/70 text-amber-300';
           uidEl.textContent = customNote || fbLastAuthError || 'Firebase 서버에 연결하고 있습니다...';
+          syncHeaderAccountChip('offline', '', uidEl.textContent);
           return;
         }
         const u = fbAuth.currentUser;
@@ -17591,10 +17636,12 @@
             : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
           uidEl.textContent = customNote || fbLastAuthError || '인증 대기 중입니다. ([지금 동기화]를 눌러 재시도)';
           if (outBtn) outBtn.classList.add('hidden');
+          syncHeaderAccountChip('offline', '', uidEl.textContent);
           return;
         }
         const syncSuffix = lastCloudSyncAt ? ` · 동기화 ${formatSyncTimeShort(lastCloudSyncAt)}` : '';
-        if (u.isAnonymous) {
+        const ident = getCloudUserIdentity(u);
+        if (!ident.isLinked) {
           badge.textContent = '익명 게스트 연결됨';
           badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950/80 text-sky-300 border border-sky-500/40';
           uidEl.textContent = customNote || `게스트 UID: ${u.uid.slice(0, 12)}...${syncSuffix}`;
@@ -17602,15 +17649,21 @@
           if (loginBtn) loginBtn.classList.remove('hidden');
           if (googleBtn) googleBtn.textContent = 'G Google 연동·로그인';
           if (outBtn) outBtn.classList.add('hidden');
+          syncHeaderAccountChip('guest', '', `게스트 UID: ${u.uid.slice(0, 12)}... (클릭하여 Google 연동)`);
         } else {
-          const providerLabel = u.email || (u.displayName ? `${u.displayName} (Google)` : '계정 연동됨');
-          badge.textContent = `☁️ ${providerLabel}`;
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40';
-          uidEl.textContent = customNote || `계정 UID: ${u.uid.slice(0, 12)}...${syncSuffix}`;
+          const provTag = ident.isGoogle ? 'Google' : '이메일';
+          const accountTitle = ident.email || ident.displayName || '계정 연동됨';
+          const shortChipName = ident.email
+            ? ident.email.split('@')[0].slice(0, 10)
+            : (ident.displayName ? ident.displayName.slice(0, 10) : provTag);
+          badge.textContent = `✅ ${provTag} 로그인됨`;
+          badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-400/60';
+          uidEl.textContent = customNote || `${accountTitle} (UID ${u.uid.slice(0, 8)}...)${syncSuffix}`;
           if (linkBtn) linkBtn.classList.add('hidden');
           if (loginBtn) loginBtn.classList.remove('hidden');
           if (googleBtn) googleBtn.textContent = 'G 다른 Google 계정';
           if (outBtn) outBtn.classList.remove('hidden');
+          syncHeaderAccountChip('linked', `${ident.isGoogle ? 'G ' : ''}${shortChipName}`, `${provTag} 로그인됨: ${accountTitle}`);
         }
         if (syncBtn) syncBtn.disabled = false;
       }
@@ -17819,11 +17872,14 @@
               const redirRes = await fbMod.getRedirectResult(fbAuth);
               if (redirRes && redirRes.user) {
                 sessionStorage.removeItem('rcd_oauth_redirect_mode');
+                await refreshCloudUserAfterAuth();
                 if (redirMode === 'link') {
                   await pushSaveToCloud(true, true);
+                  updateCloudAccountUI();
                   showToast('🎉 게스트 진행도가 Google 계정에 연동되었습니다!');
                 } else {
                   await pullSaveFromCloud(true);
+                  updateCloudAccountUI();
                   showToast('☁️ Google 계정 로그인 및 세이브 동기화 완료!');
                 }
               }
@@ -17835,7 +17891,9 @@
                 if (existingCred && typeof fbMod.signInWithCredential === 'function') {
                   try {
                     await fbMod.signInWithCredential(fbAuth, existingCred);
+                    await refreshCloudUserAfterAuth();
                     await pullSaveFromCloud(true);
+                    updateCloudAccountUI();
                     showToast('☁️ 기존 Google 계정으로 로그인 및 세이브 동기화 완료!');
                   } catch (_) {}
                 }
@@ -18240,6 +18298,14 @@
         }
       });
 
+      document.getElementById('btnHeaderAccount')?.addEventListener('click', () => {
+        playSound('click');
+        const m = document.getElementById('settingsModal');
+        if (m) m.classList.remove('hidden');
+        document.querySelector('#settingsTabBar [data-settings-tab="account"]')?.click();
+        updateCloudAccountUI();
+      });
+
       document.getElementById('btnCloudLinkEmail')?.addEventListener('click', async () => {
         if (!fbReady || !fbAuth || !fbMod) return showToast('Firebase 연동 설정 후 이용할 수 있습니다.');
         const email = (document.getElementById('txtCloudEmail')?.value || '').trim();
@@ -18252,7 +18318,9 @@
           } else {
             await fbMod.createUserWithEmailAndPassword(fbAuth, email, pass);
           }
+          await refreshCloudUserAfterAuth();
           await pushSaveToCloud(true, true);
+          updateCloudAccountUI();
           showToast('🎉 현재 게스트 진행도가 이메일 계정에 연동되었습니다!');
         } catch (err) {
           const code = err?.code || '';
@@ -18271,7 +18339,9 @@
         if (!email || !pass) return showToast('이메일과 비밀번호를 입력하세요.');
         try {
           await fbMod.signInWithEmailAndPassword(fbAuth, email, pass);
+          await refreshCloudUserAfterAuth();
           await pullSaveFromCloud(true);
+          updateCloudAccountUI();
           showToast('☁️ 이메일 계정 로그인 및 세이브 동기화 완료!');
         } catch (err) {
           showToast(`로그인 실패: ${err?.message || err?.code || '이메일/비밀번호 확인'}`);
@@ -18297,11 +18367,14 @@
             await startRedirectFallback();
             return;
           }
-          if (fbAuth.currentUser && fbAuth.currentUser.isAnonymous) {
+          if (fbAuth.currentUser && !getCloudUserIdentity(fbAuth.currentUser).isLinked) {
             try {
               await fbMod.linkWithPopup(fbAuth.currentUser, provider);
+              await refreshCloudUserAfterAuth();
               await pushSaveToCloud(true, true);
-              showToast('🎉 게스트 진행도가 Google 계정에 연동되었습니다!');
+              updateCloudAccountUI();
+              const idAfterLink = getCloudUserIdentity(fbAuth.currentUser);
+              showToast(`🎉 Google 계정 연동 완료! (${idAfterLink.email || idAfterLink.displayName || 'Google'})`);
               return;
             } catch (linkErr) {
               if (linkErr?.code !== 'auth/credential-already-in-use' && linkErr?.code !== 'auth/email-already-in-use') {
@@ -18310,8 +18383,11 @@
             }
           }
           await fbMod.signInWithPopup(fbAuth, provider);
+          await refreshCloudUserAfterAuth();
           await pullSaveFromCloud(true);
-          showToast('☁️ Google 계정 로그인 및 세이브 동기화 완료!');
+          updateCloudAccountUI();
+          const idAfterSign = getCloudUserIdentity(fbAuth.currentUser);
+          showToast(`☁️ Google 로그인 완료! (${idAfterSign.email || idAfterSign.displayName || 'Google'})`);
         } catch (err) {
           const code = err?.code || '';
           if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
@@ -18332,6 +18408,7 @@
         try {
           await fbMod.signOut(fbAuth);
           await fbMod.signInAnonymously(fbAuth);
+          updateCloudAccountUI();
           showToast('게스트 세션으로 전환되었습니다.');
         } catch (_) {
           showToast('로그아웃 처리 중 오류가 발생했습니다.');
