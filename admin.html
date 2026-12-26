@@ -352,6 +352,7 @@
             <div class="flex flex-wrap gap-1.5">
               <button id="btnApplyLocalSave" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-black text-slate-950 shadow">💾 현재 브라우저에 저장</button>
               <button id="btnSaveFbCloudSave" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-black text-white shadow">☁️ 클라우드 DB에 저장</button>
+              <button id="btnDeleteFbCloudSave" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-xs font-black text-white shadow">🗑️ 클라우드 유저 삭제</button>
               <button id="btnExportAdminJson" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">JSON 복사</button>
               <button id="btnExportAdminRcd1" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white">RCD1 코드 복사</button>
               <button id="btnDownloadAdminJson" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">JSON 다운로드</button>
@@ -363,15 +364,31 @@
         <div id="fbCloudSavesPanel" class="panel-glass border border-sky-500/30 rounded-2xl p-4 flex flex-col gap-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-xs font-black text-sky-300 uppercase tracking-wider">☁️ Firebase 클라우드 유저 세이브 목록 (saves 컬렉션)</h3>
-              <div id="lblSelectedCloudUid" class="text-[11px] text-slate-400">선택된 클라우드 계정 없음 (유저 클릭 시 편집기로 로드됨)</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-xs font-black text-sky-300 uppercase tracking-wider">☁️ Firebase 클라우드 유저 세이브 목록 (saves 컬렉션)</h3>
+                <span id="lblFbSavesCount" class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-[10px] font-bold text-slate-300">0명</span>
+              </div>
+              <div id="lblSelectedCloudUid" class="text-[11px] text-slate-400">선택된 클라우드 계정 없음 (유저 클릭 시 편집기로 로드됨 · 개별/일괄 삭제 지원)</div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <input id="txtFbSaveSearch" type="text" placeholder="이메일 또는 UID 검색..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white w-48" />
               <button id="btnLoadFbSaves" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-extrabold text-white">🔄 유저 목록 불러오기</button>
             </div>
           </div>
-          <div id="fbSavesList" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[210px] overflow-y-auto pr-1"></div>
+
+          <div id="fbSavesBulkBar" class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-950/75 border border-slate-800">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnFbSavesSelectAll" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200">전체 선택</button>
+              <button id="btnFbSavesSelectGuests" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-amber-200">게스트만 선택</button>
+              <button id="btnFbSavesClearSel" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-400">선택 해제</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <a id="lnkFbAuthConsoleTop" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" class="btn-press px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-sky-300">🔗 Auth 계정 콘솔</a>
+              <button id="btnFbSavesBulkDelete" type="button" disabled class="btn-press px-3 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 disabled:opacity-45 disabled:cursor-not-allowed text-[11px] font-black text-white shadow">🗑️ 선택 삭제 (0명)</button>
+            </div>
+          </div>
+
+          <div id="fbSavesList" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-1"></div>
         </div>
 
         <!-- Firebase Challenge Leaderboard Management -->
@@ -656,6 +673,56 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- USER DELETE CONFIRMATION MODAL (ADMIN ONLY)                           -->
+  <!-- ===================================================================== -->
+  <div id="userDeleteModal" role="dialog" aria-modal="true" aria-labelledby="userDeleteModalTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="panel-glass border border-rose-500/50 rounded-2xl max-w-lg w-full p-5 flex flex-col gap-3.5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-800">
+        <div>
+          <h2 id="userDeleteModalTitle" class="text-sm sm:text-base font-black text-rose-300">🗑️ 클라우드 유저 데이터 영구 삭제</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">운영자(<code class="text-emerald-300">admins/{uid}</code>) 권한으로 선택한 유저의 Firestore 데이터를 삭제합니다.</p>
+        </div>
+        <button id="btnCloseUserDeleteModal" type="button" aria-label="닫기" class="btn-press px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">✕</button>
+      </div>
+
+      <div id="delModalTargetSummary" class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-slate-200 max-h-40 overflow-y-auto flex flex-col gap-1.5"></div>
+
+      <div id="delModalSelfWarn" class="hidden p-2.5 rounded-xl bg-amber-950/70 border border-amber-500/50 text-[11px] font-bold text-amber-200"></div>
+
+      <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-col gap-2 text-xs">
+        <div class="text-[11px] font-extrabold text-slate-300">삭제 범위 선택</div>
+        <label class="flex items-center gap-2 text-slate-200">
+          <input id="chkDelCloudSave" type="checkbox" checked disabled class="accent-rose-500" />
+          <span>클라우드 세이브 문서 삭제 (<code class="text-rose-300">saves/{uid}</code> · 필수)</span>
+        </label>
+        <label class="flex items-center gap-2 text-slate-200 cursor-pointer">
+          <input id="chkDelLeaderboards" type="checkbox" checked class="accent-rose-500" />
+          <span>챌린지 리더보드 3종 기록 동시 삭제 (<code class="text-amber-300">endless · boss_rush · speed_rush</code>)</span>
+        </label>
+        <label class="flex items-center gap-2 text-slate-200 cursor-pointer">
+          <input id="chkDelCouponClaims" type="checkbox" checked class="accent-rose-500" />
+          <span>서버 쿠폰 수령 기록 동시 삭제 (<code class="text-sky-300">coupons/*/claims/{uid}</code>)</span>
+        </label>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] text-slate-400 leading-relaxed flex flex-wrap items-center justify-between gap-2">
+        <span>ℹ️ 브라우저 보안 정책상 <strong>Firebase Auth 로그인 계정 자체</strong>의 삭제는 Firebase Console에서만 가능합니다.</span>
+        <a id="lnkDelModalAuthConsole" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 font-bold underline shrink-0">Authentication → Users 열기 ↗</a>
+      </div>
+
+      <label class="flex items-start gap-2 p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/35 text-xs font-bold text-rose-200 cursor-pointer">
+        <input id="chkDelModalConfirm" type="checkbox" class="mt-0.5 accent-rose-500" />
+        <span>선택한 유저의 클라우드 데이터를 영구 삭제하며 되돌릴 수 없음을 확인했습니다.</span>
+      </label>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnCancelUserDelete" type="button" class="btn-press px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">취소</button>
+        <button id="btnConfirmUserDelete" type="button" disabled class="btn-press px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-45 disabled:cursor-not-allowed text-xs font-black text-white shadow-lg">🗑️ 영구 삭제 실행</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -2324,6 +2391,40 @@
       let fbCouponsCache = [];
       let fbSavesCache = [];
       let editingCloudUid = '';
+      let selectedCloudUids = new Set();
+      let pendingDeleteUids = [];
+      let deleteUsersBusy = false;
+
+      function getFirebaseAuthUsersConsoleUrl() {
+        const pid = (window.RCD_FIREBASE_CONFIG && window.RCD_FIREBASE_CONFIG.projectId) ? String(window.RCD_FIREBASE_CONFIG.projectId).trim() : '';
+        return pid ? `https://console.firebase.google.com/project/${encodeURIComponent(pid)}/authentication/users` : 'https://console.firebase.google.com/';
+      }
+
+      function syncAuthConsoleLinks() {
+        const url = getFirebaseAuthUsersConsoleUrl();
+        const topLnk = document.getElementById('lnkFbAuthConsoleTop');
+        const modalLnk = document.getElementById('lnkDelModalAuthConsole');
+        if (topLnk) topLnk.href = url;
+        if (modalLnk) modalLnk.href = url;
+      }
+
+      function updateFbSavesBulkBar() {
+        const countEl = document.getElementById('lblFbSavesCount');
+        if (countEl) {
+          countEl.textContent = fbIsAdmin ? `${fbSavesCache.length}명` : '미인증';
+        }
+        const bulkBtn = document.getElementById('btnFbSavesBulkDelete');
+        const selCount = selectedCloudUids.size;
+        if (bulkBtn) {
+          bulkBtn.textContent = `🗑️ 선택 삭제 (${selCount}명)`;
+          bulkBtn.disabled = !fbIsAdmin || selCount === 0 || deleteUsersBusy;
+        }
+        const delEditBtn = document.getElementById('btnDeleteFbCloudSave');
+        if (delEditBtn) {
+          delEditBtn.disabled = !fbIsAdmin || !editingCloudUid || deleteUsersBusy;
+        }
+        syncAuthConsoleLinks();
+      }
 
       function updateAdminCloudBadges() {
         const badge = document.getElementById('lblAdminCloudBadge');
@@ -2509,8 +2610,9 @@
         if (!list) return;
         const q = (document.getElementById('txtFbSaveSearch')?.value || '').trim().toLowerCase();
         list.innerHTML = '';
+        updateFbSavesBulkBar();
         if (!fbIsAdmin) {
-          list.innerHTML = '<div class="text-xs text-slate-500 py-3 text-center">Firebase 운영자 로그인 후 클라우드 유저 세이브 목록을 불러올 수 있습니다.</div>';
+          list.innerHTML = '<div class="col-span-full text-xs text-slate-500 py-3 text-center">Firebase 운영자 로그인 후 클라우드 유저 세이브 목록을 불러올 수 있습니다.</div>';
           return;
         }
         const filtered = fbSavesCache.filter(item => {
@@ -2518,33 +2620,65 @@
           return `${item.uid} ${item.email || ''}`.toLowerCase().includes(q);
         });
         if (!filtered.length) {
-          list.innerHTML = '<div class="text-xs text-slate-500 py-3 text-center">조회된 클라우드 유저 세이브가 없습니다.</div>';
+          list.innerHTML = '<div class="col-span-full text-xs text-slate-500 py-3 text-center">조회된 클라우드 유저 세이브가 없습니다.</div>';
           return;
         }
+        const myAdminUid = fbAdminUser ? String(fbAdminUser.uid || '') : '';
         filtered.forEach(item => {
           const row = document.createElement('div');
-          const active = editingCloudUid === item.uid;
-          row.className = `p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${active ? 'bg-sky-950/60 border-sky-400' : 'bg-slate-950/85 border-slate-800'}`;
-          const dt = item.updatedAtMs ? new Date(item.updatedAtMs).toLocaleString('ko-KR') : '-';
           const rawUid = String(item.uid || '');
+          const isSelfAdmin = !!(myAdminUid && rawUid === myAdminUid);
+          const active = editingCloudUid === rawUid;
+          const isSelected = selectedCloudUids.has(rawUid);
+          row.className = `p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${active ? 'bg-sky-950/60 border-sky-400' : (isSelected ? 'bg-rose-950/35 border-rose-500/55' : 'bg-slate-950/85 border-slate-800')}`;
+          const dt = item.updatedAtMs ? new Date(item.updatedAtMs).toLocaleString('ko-KR') : '-';
           const rawEmail = typeof item.email === 'string' ? item.email.trim().slice(0, 120) : '';
           const who = rawEmail ? `${rawEmail} (${rawUid.slice(0, 8)}...)` : `게스트 ${rawUid.slice(0, 12)}...`;
+
+          const leftWrap = document.createElement('div');
+          leftWrap.className = 'flex items-center gap-2 min-w-0 flex-1';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'accent-rose-500 shrink-0 cursor-pointer';
+          cb.checked = isSelected;
+          cb.disabled = isSelfAdmin;
+          cb.title = isSelfAdmin ? '현재 로그인된 운영자 본인 계정은 보호됩니다' : '일괄 삭제 대상 선택';
+          cb.addEventListener('change', () => {
+            if (cb.checked) selectedCloudUids.add(rawUid);
+            else selectedCloudUids.delete(rawUid);
+            renderFbSavesList();
+          });
+
           const infoBox = document.createElement('div');
           infoBox.className = 'min-w-0 flex-1';
           const whoEl = document.createElement('div');
-          whoEl.className = 'text-xs font-extrabold text-white truncate';
-          whoEl.textContent = who;
+          whoEl.className = 'text-xs font-extrabold text-white truncate flex items-center gap-1.5';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'truncate';
+          nameSpan.textContent = who;
+          whoEl.appendChild(nameSpan);
+          if (isSelfAdmin) {
+            const selfTag = document.createElement('span');
+            selfTag.className = 'px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-[9px] font-black text-emerald-300 shrink-0';
+            selfTag.textContent = '운영자 본인';
+            whoEl.appendChild(selfTag);
+          }
           const metaEl = document.createElement('div');
           metaEl.className = 'text-[10px] text-slate-400';
           metaEl.textContent = `${(Number(item.accountGold) || 0).toLocaleString()}G · ${Number(item.accountGems) || 0}💎 · ${Number(item.accountShards) || 0}✨ · 최근 ${dt}`;
           infoBox.appendChild(whoEl);
           infoBox.appendChild(metaEl);
+          leftWrap.appendChild(cb);
+          leftWrap.appendChild(infoBox);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1.5 shrink-0';
+
           const openBtn = document.createElement('button');
           openBtn.type = 'button';
           openBtn.className = 'btn-press px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[10px] font-extrabold text-white shrink-0';
           openBtn.textContent = '편집기로 열기';
-          row.appendChild(infoBox);
-          row.appendChild(openBtn);
           openBtn.addEventListener('click', () => {
             try {
               if (!item.saveJson) return showToast('saveJson 데이터가 비어 있습니다.');
@@ -2559,6 +2693,22 @@
               showToast('클라우드 세이브 JSON 해석에 실패했습니다.');
             }
           });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = isSelfAdmin
+            ? 'px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-500 cursor-not-allowed shrink-0'
+            : 'btn-press px-2.5 py-1 rounded-lg bg-rose-900/85 hover:bg-rose-700 border border-rose-500/40 text-[10px] font-extrabold text-rose-100 shrink-0';
+          delBtn.textContent = isSelfAdmin ? '🔒 보호됨' : '🗑️ 삭제';
+          delBtn.disabled = isSelfAdmin;
+          if (!isSelfAdmin) {
+            delBtn.addEventListener('click', () => openUserDeleteModal([rawUid]));
+          }
+
+          actions.appendChild(openBtn);
+          actions.appendChild(delBtn);
+          row.appendChild(leftWrap);
+          row.appendChild(actions);
           list.appendChild(row);
         });
       }
@@ -2569,13 +2719,192 @@
           return;
         }
         try {
-          const qRef = fbMod.query(fbMod.collection(fbDb, 'saves'), fbMod.orderBy('updatedAtMs', 'desc'), fbMod.limit(50));
+          const qRef = fbMod.query(fbMod.collection(fbDb, 'saves'), fbMod.orderBy('updatedAtMs', 'desc'), fbMod.limit(200));
           const snap = await fbMod.getDocs(qRef);
           fbSavesCache = snap.docs.map(d => Object.assign({ uid: d.id }, d.data() || {}));
+          const existingSet = new Set(fbSavesCache.map(x => String(x.uid || '')));
+          Array.from(selectedCloudUids).forEach(uid => {
+            if (!existingSet.has(uid)) selectedCloudUids.delete(uid);
+          });
           renderFbSavesList();
         } catch (err) {
           console.warn('[Admin Load Saves]', err);
           showToast('클라우드 세이브 목록 조회에 실패했습니다.');
+        }
+      }
+
+      function closeUserDeleteModal() {
+        if (deleteUsersBusy) return;
+        const modal = document.getElementById('userDeleteModal');
+        if (modal) modal.classList.add('hidden');
+        pendingDeleteUids = [];
+      }
+
+      function openUserDeleteModal(uids) {
+        if (!fbAdminReady || !fbIsAdmin || !fbDb || !fbMod) {
+          return showToast('🔥 Firebase 운영자 계정으로 로그인해야 유저를 삭제할 수 있습니다.');
+        }
+        const myAdminUid = fbAdminUser ? String(fbAdminUser.uid || '') : '';
+        const rawList = Array.from(new Set((uids || []).map(x => String(x || '').trim()).filter(Boolean)));
+        const hadSelf = !!(myAdminUid && rawList.includes(myAdminUid));
+        const filteredUids = rawList.filter(uid => uid !== myAdminUid);
+        if (!filteredUids.length) {
+          if (hadSelf) {
+            return showToast('⚠️ 현재 로그인한 운영자 본인 계정은 안전을 위해 콘솔에서 삭제할 수 없습니다.');
+          }
+          return showToast('삭제할 클라우드 유저를 선택하세요.');
+        }
+
+        pendingDeleteUids = filteredUids;
+        syncAuthConsoleLinks();
+
+        const summaryEl = document.getElementById('delModalTargetSummary');
+        const selfWarnEl = document.getElementById('delModalSelfWarn');
+        const confirmChk = document.getElementById('chkDelModalConfirm');
+        const confirmBtn = document.getElementById('btnConfirmUserDelete');
+        const modal = document.getElementById('userDeleteModal');
+
+        if (selfWarnEl) {
+          if (hadSelf) {
+            selfWarnEl.textContent = '🔒 현재 로그인된 운영자 본인 계정은 실수 방지를 위해 삭제 목록에서 자동 제외되었습니다.';
+            selfWarnEl.classList.remove('hidden');
+          } else {
+            selfWarnEl.classList.add('hidden');
+          }
+        }
+
+        if (summaryEl) {
+          summaryEl.innerHTML = '';
+          const header = document.createElement('div');
+          header.className = 'font-black text-rose-200';
+          header.textContent = filteredUids.length === 1
+            ? '삭제 대상 유저 (1명)'
+            : `일괄 삭제 대상 유저 (총 ${filteredUids.length}명)`;
+          summaryEl.appendChild(header);
+
+          filteredUids.slice(0, 15).forEach(uid => {
+            const found = fbSavesCache.find(x => String(x.uid || '') === uid) || {};
+            const email = typeof found.email === 'string' && found.email.trim() ? found.email.trim() : '익명 게스트';
+            const line = document.createElement('div');
+            line.className = 'px-2 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 flex flex-col gap-0.5';
+            const top = document.createElement('div');
+            top.className = 'text-[11px] font-bold text-white truncate';
+            top.textContent = `${email} · ${(Number(found.accountGold) || 0).toLocaleString()}G / ${Number(found.accountGems) || 0}💎 / ${Number(found.accountShards) || 0}✨`;
+            const sub = document.createElement('div');
+            sub.className = 'text-[10px] font-mono text-slate-400 truncate';
+            sub.textContent = `UID: ${uid}`;
+            line.appendChild(top);
+            line.appendChild(sub);
+            summaryEl.appendChild(line);
+          });
+
+          if (filteredUids.length > 15) {
+            const more = document.createElement('div');
+            more.className = 'text-[11px] text-slate-400 font-bold text-center pt-1';
+            more.textContent = `... 외 ${filteredUids.length - 15}명 더 포함됨`;
+            summaryEl.appendChild(more);
+          }
+        }
+
+        if (confirmChk) confirmChk.checked = false;
+        if (confirmBtn) {
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = filteredUids.length > 1 ? `🗑️ ${filteredUids.length}명 영구 삭제 실행` : '🗑️ 영구 삭제 실행';
+        }
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      async function executeDeleteCloudUsers() {
+        if (deleteUsersBusy) return;
+        if (!fbAdminReady || !fbIsAdmin || !fbDb || !fbMod) {
+          return showToast('🔥 Firebase 운영자 인증이 필요합니다.');
+        }
+        const targets = pendingDeleteUids.slice();
+        if (!targets.length) return closeUserDeleteModal();
+
+        const delLb = !!document.getElementById('chkDelLeaderboards')?.checked;
+        const delClaims = !!document.getElementById('chkDelCouponClaims')?.checked;
+        const confirmBtn = document.getElementById('btnConfirmUserDelete');
+        const cancelBtn = document.getElementById('btnCancelUserDelete');
+
+        deleteUsersBusy = true;
+        updateFbSavesBulkBar();
+        if (confirmBtn) {
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = `⏳ 삭제 중 (0/${targets.length})...`;
+        }
+        if (cancelBtn) cancelBtn.disabled = true;
+
+        let couponCodes = [];
+        if (delClaims) {
+          try {
+            if (!fbCouponsCache.length) {
+              const cSnap = await fbMod.getDocs(fbMod.collection(fbDb, 'coupons'));
+              couponCodes = cSnap.docs.map(d => d.id);
+            } else {
+              couponCodes = fbCouponsCache.map(c => c.id).filter(Boolean);
+            }
+          } catch (_) {
+            couponCodes = fbCouponsCache.map(c => c.id).filter(Boolean);
+          }
+        }
+
+        const lbBoards = ['endless', 'boss_rush', 'speed_rush'];
+        const deletedUids = [];
+        let failCount = 0;
+        let lastErrCode = '';
+
+        for (let i = 0; i < targets.length; i++) {
+          const uid = targets[i];
+          if (confirmBtn) confirmBtn.textContent = `⏳ 삭제 중 (${i + 1}/${targets.length})...`;
+          try {
+            await fbMod.deleteDoc(fbMod.doc(fbDb, 'saves', uid));
+            if (delLb) {
+              await Promise.allSettled(
+                lbBoards.map(b => fbMod.deleteDoc(fbMod.doc(fbDb, 'leaderboards', b, 'entries', uid)))
+              );
+            }
+            if (delClaims && couponCodes.length) {
+              await Promise.allSettled(
+                couponCodes.map(code => fbMod.deleteDoc(fbMod.doc(fbDb, 'coupons', code, 'claims', uid)))
+              );
+            }
+            deletedUids.push(uid);
+          } catch (err) {
+            failCount++;
+            lastErrCode = err?.code || err?.message || 'unknown';
+            console.warn('[Admin Delete User]', uid, err);
+          }
+        }
+
+        const deletedSet = new Set(deletedUids);
+        fbSavesCache = fbSavesCache.filter(x => !deletedSet.has(String(x.uid || '')));
+        deletedUids.forEach(uid => selectedCloudUids.delete(uid));
+
+        if (editingCloudUid && deletedSet.has(editingCloudUid)) {
+          editingCloudUid = '';
+          editingSave = null;
+          const lbl = document.getElementById('lblSelectedCloudUid');
+          if (lbl) lbl.textContent = '선택된 클라우드 계정 없음 (유저 클릭 시 편집기로 로드됨 · 개별/일괄 삭제 지원)';
+          const editInfo = document.getElementById('lblEditingSaveInfo');
+          if (editInfo) editInfo.textContent = '편집 중이던 클라우드 유저가 삭제되었습니다.';
+          document.getElementById('saveEditorPanels')?.classList.add('hidden');
+        }
+
+        deleteUsersBusy = false;
+        if (cancelBtn) cancelBtn.disabled = false;
+        closeUserDeleteModal();
+        renderFbSavesList();
+        if (delLb && typeof loadAdminLeaderboard === 'function') {
+          loadAdminLeaderboard().catch(() => {});
+        }
+
+        if (failCount === 0) {
+          showToast(`🗑️ 클라우드 유저 ${deletedUids.length}명 데이터 영구 삭제 완료!`);
+        } else if (lastErrCode === 'permission-denied') {
+          showToast(`⚠️ 삭제 권한 거부(permission-denied): Firestore에 최신 firestore.rules가 게시되었는지 확인하세요. (성공 ${deletedUids.length} / 실패 ${failCount})`);
+        } else {
+          showToast(`⚠️ 유저 삭제 일부 실패 (성공 ${deletedUids.length} / 실패 ${failCount}: ${lastErrCode})`);
         }
       }
 
@@ -2608,6 +2937,8 @@
             if (!user) {
               fbIsAdmin = false;
               fbAdminUser = null;
+              selectedCloudUids.clear();
+              editingCloudUid = '';
               updateAdminCloudBadges();
               renderFbCouponsList();
               renderFbSavesList();
@@ -2617,6 +2948,8 @@
             if (!res.ok) {
               fbIsAdmin = false;
               fbAdminUser = null;
+              selectedCloudUids.clear();
+              editingCloudUid = '';
               showAdminErrorReason(errBox, user, res);
               updateAdminCloudBadges();
               renderFbCouponsList();
@@ -2747,6 +3080,64 @@
 
       document.getElementById('btnLoadFbSaves')?.addEventListener('click', loadFbSaves);
       document.getElementById('txtFbSaveSearch')?.addEventListener('input', renderFbSavesList);
+
+      document.getElementById('btnDeleteFbCloudSave')?.addEventListener('click', () => {
+        if (!editingCloudUid) return showToast('먼저 클라우드 유저 목록에서 삭제할 유저를 선택하세요.');
+        openUserDeleteModal([editingCloudUid]);
+      });
+
+      document.getElementById('btnFbSavesSelectAll')?.addEventListener('click', () => {
+        if (!fbIsAdmin) return;
+        const q = (document.getElementById('txtFbSaveSearch')?.value || '').trim().toLowerCase();
+        const myAdminUid = fbAdminUser ? String(fbAdminUser.uid || '') : '';
+        fbSavesCache.forEach(item => {
+          const uid = String(item.uid || '');
+          if (!uid || uid === myAdminUid) return;
+          if (q && !`${uid} ${item.email || ''}`.toLowerCase().includes(q)) return;
+          selectedCloudUids.add(uid);
+        });
+        renderFbSavesList();
+      });
+
+      document.getElementById('btnFbSavesSelectGuests')?.addEventListener('click', () => {
+        if (!fbIsAdmin) return;
+        const myAdminUid = fbAdminUser ? String(fbAdminUser.uid || '') : '';
+        selectedCloudUids.clear();
+        fbSavesCache.forEach(item => {
+          const uid = String(item.uid || '');
+          const hasEmail = typeof item.email === 'string' && item.email.trim().length > 0;
+          if (!uid || uid === myAdminUid || hasEmail) return;
+          selectedCloudUids.add(uid);
+        });
+        renderFbSavesList();
+        showToast(`익명 게스트 계정 ${selectedCloudUids.size}명이 선택되었습니다.`);
+      });
+
+      document.getElementById('btnFbSavesClearSel')?.addEventListener('click', () => {
+        selectedCloudUids.clear();
+        renderFbSavesList();
+      });
+
+      document.getElementById('btnFbSavesBulkDelete')?.addEventListener('click', () => {
+        openUserDeleteModal(Array.from(selectedCloudUids));
+      });
+
+      document.getElementById('chkDelModalConfirm')?.addEventListener('change', (e) => {
+        const confirmBtn = document.getElementById('btnConfirmUserDelete');
+        if (confirmBtn) confirmBtn.disabled = !e.target.checked || deleteUsersBusy;
+      });
+      document.getElementById('btnCloseUserDeleteModal')?.addEventListener('click', closeUserDeleteModal);
+      document.getElementById('btnCancelUserDelete')?.addEventListener('click', closeUserDeleteModal);
+      document.getElementById('btnConfirmUserDelete')?.addEventListener('click', executeDeleteCloudUsers);
+      document.getElementById('userDeleteModal')?.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'userDeleteModal') closeUserDeleteModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const modal = document.getElementById('userDeleteModal');
+          if (modal && !modal.classList.contains('hidden')) closeUserDeleteModal();
+        }
+      });
 
       document.getElementById('btnSaveFbCloudSave')?.addEventListener('click', async () => {
         if (!fbAdminReady || !fbIsAdmin || !fbDb || !fbMod) {
