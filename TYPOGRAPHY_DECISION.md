@@ -15,7 +15,8 @@
 
 - **데스크톱 전투 HUD / 배너 / 토스트**: `max(12px, 0.75rem)` 이상 (보조 라벨 `11px` 이상)
 - **모바일 가로모드 (`<= 580px` 높이)**: `11px` 이상 (전투 가시 영역 보호 균형)
-- **캔버스 절차적 텍스트**: `textAlign = 'center'`, `textBaseline = 'middle'`, 외곽선 `rgba(2, 6, 23, 0.92)` 대칭 스트로크 적용
+- **캔버스 절차적 텍스트**: 모든 캔버스 라벨(`renderGame`, `drawUnitSprite`, `drawMob`)에 `"Chakra Petch", "Noto Sans KR", sans-serif` 통일(`Inter` 제거), `textAlign = 'center'`, `textBaseline = 'middle'`, 외곽선 `rgba(2, 6, 23, 0.92)` 대칭 스트로크 적용.
+- **오프라인 폰트 캐싱**: `sw.js`가 `fonts.googleapis.com`·`fonts.gstatic.com` 요청을 Stale-While-Revalidate로 캐싱하여 오프라인 재방문 시에도 타이포그래피 일관성 유지.
 
 ## 라이선스 상태
 

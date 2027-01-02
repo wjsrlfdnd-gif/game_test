@@ -1,5 +1,5 @@
-// Random Character Defense — Mobile Game Real-Time OTA & Offline Service Worker (v41)
-const CACHE_NAME = 'rcd-offline-v41';
+// Random Character Defense — Mobile Game Real-Time OTA & Offline Service Worker (v42)
+const CACHE_NAME = 'rcd-offline-v42';
 const CANONICAL_HTML = './random_character_defense.html';
 const CORE_ASSETS = [
   CANONICAL_HTML,
@@ -47,7 +47,26 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const req = event.request;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    // Google Fonts(Chakra Petch / Noto Sans KR) 오프라인 유지용 Stale-While-Revalidate 캐싱
+    if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+      event.respondWith(
+        caches.match(req).then((cached) => {
+          const netFetch = fetch(req)
+            .then((res) => {
+              if (res && (res.ok || res.type === 'opaque')) {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+              }
+              return res;
+            })
+            .catch(() => cached);
+          return cached || netFetch;
+        })
+      );
+    }
+    return;
+  }
   if (url.pathname.endsWith('/admin.html') || url.pathname.endsWith('/coupons.json')) return;
 
   // Firebase 설정 파일은 Network-First (로컬 캐시 fallback)

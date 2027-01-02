@@ -21,7 +21,7 @@
   <style>
     .hidden { display: none !important; }
     body {
-      font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Noto Sans KR', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background:
         radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.14) 0%, transparent 60%),
         radial-gradient(ellipse 60% 45% at 85% 15%, rgba(168, 85, 247, 0.11) 0%, transparent 55%),
@@ -33,7 +33,7 @@
     .game-btn { transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
     .game-btn:hover:not(:disabled) { filter: brightness(1.09); }
     .game-btn:active:not(:disabled) { transform: scale(0.95); }
-    .game-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .game-btn:disabled { opacity: 0.62; cursor: not-allowed; }
     .panel-glass {
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(8, 13, 26, 0.98) 100%);
       box-shadow: 0 10px 28px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -1421,12 +1421,12 @@
         display: flex !important;
         flex-wrap: nowrap !important;
         align-items: center !important;
-        grid-row: 3;
-        grid-column: 2;
-        align-self: end;
+        grid-row: 4;
+        grid-column: 1 / -1;
+        align-self: center;
         justify-self: center;
-        position: relative !important;
-        bottom: 2px !important;
+        position: static !important;
+        bottom: auto !important;
         left: auto !important;
         transform: none !important;
         z-index: 22 !important;
@@ -1434,12 +1434,12 @@
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none !important;
-        gap: 0.2rem;
-        padding: 0.16rem 0.38rem;
-        border-radius: 0.75rem;
-        background: rgba(2, 6, 23, 0.95);
+        gap: 0.28rem;
+        padding: 0.18rem 0.45rem;
+        border-radius: 0.68rem;
+        background: rgba(2, 6, 23, 0.96);
         border: 1px solid rgba(251, 191, 36, 0.78);
-        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.78);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.78);
       }
       #mobUnitQuickBar::-webkit-scrollbar { display: none; }
       #lblMobQuickUnitName {
@@ -1900,11 +1900,11 @@
     body[data-ui-scale="1.15"] #battleHudStrip,
     body[data-ui-scale="1.15"] #battleControlBar,
     body[data-ui-scale="1.15"] #battleQuickBar,
-    body[data-ui-scale="1.15"] #lobbyTabBar { zoom: 1.08; }
+    body[data-ui-scale="1.15"] #lobbyTabBar { font-size: 1.08em; }
     body[data-ui-scale="1.25"] #battleHudStrip,
     body[data-ui-scale="1.25"] #battleControlBar,
     body[data-ui-scale="1.25"] #battleQuickBar,
-    body[data-ui-scale="1.25"] #lobbyTabBar { zoom: 1.15; }
+    body[data-ui-scale="1.25"] #lobbyTabBar { font-size: 1.15em; }
 
     /* Zero-HUD 모드 ([H]): 캔버스·전장만 남기고 HUD/배너/토스트 전부 숨김 */
     body.zero-hud header,
@@ -2037,23 +2037,31 @@
       min-width: 44px !important;
     }
 
-    /* 720p 노트북·Steam Deck 전투 화면 세로 핏 (battleQuickBar 잘림 Zero!) */
+    /* 720p 노트북·Steam Deck 전투 화면 세로 핏 (battleQuickBar·선택유닛 잘림 Zero!) */
     @media (min-width: 1024px) and (max-height: 780px) {
       header { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; }
       #battleScreen { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; gap: 0.35rem !important; }
-      #battleScreen > section { gap: 0.3rem !important; }
-      #battleHudStrip { padding: 0.2rem 0.3rem !important; }
+      #battleScreen > section { gap: 0.28rem !important; }
+      #battleHudStrip { padding: 0.18rem 0.28rem !important; }
       #battleHudStrip .hud-card { padding: 0.12rem 0.35rem !important; }
       #battleCanvasStage > .aspect-video {
-        max-height: 425px !important;
+        max-height: 468px !important;
         width: auto !important;
         margin: 0 auto !important;
       }
-      #battleSynergyBar { padding: 0.15rem 0.5rem !important; }
-      #battleControlBar, #battleQuickBar { padding: 0.2rem !important; gap: 0.25rem !important; }
-      #battleControlBar button, #battleQuickBar button { min-height: 42px !important; padding-top: 0.15rem !important; padding-bottom: 0.15rem !important; }
-      #battleAsideUnitPanel { padding: 0.45rem !important; gap: 0.3rem !important; max-height: 410px; overflow-y: auto; }
-      #battleAsideUpgradePanel { padding: 0.4rem !important; gap: 0.25rem !important; }
+      #battleSynergyBar { padding: 0.14rem 0.45rem !important; }
+      #battleControlBar, #battleQuickBar { padding: 0.2rem !important; gap: 0.28rem !important; }
+      #battleControlBar button, #battleQuickBar button { min-height: 42px !important; padding-top: 0.18rem !important; padding-bottom: 0.18rem !important; }
+      #battleAside { gap: 0.35rem !important; max-height: calc(100dvh - 3.6rem) !important; }
+      #battleAsideUnitPanel { padding: 0.42rem !important; gap: 0.24rem !important; overflow-y: visible !important; }
+      #selUnitBox { padding: 0.35rem !important; gap: 0.4rem !important; }
+      #selUnitImgFrame { width: 2.85rem !important; height: 2.85rem !important; }
+      #selUnitImg { width: 2.45rem !important; height: 2.45rem !important; }
+      #selUnitGear .sel-gear-grid img { width: 1.75rem !important; height: 1.75rem !important; }
+      #selUnitActionGrid { gap: 0.25rem !important; }
+      #selUnitActionGrid button { padding-top: 0.26rem !important; padding-bottom: 0.26rem !important; min-height: 30px !important; }
+      #battleAsideUpgradePanel { padding: 0.38rem !important; gap: 0.24rem !important; }
+      #battleAsideUpgradePanel .upg-card-btn { padding: 0.32rem 0.45rem !important; }
     }
 
     /* 모바일 가로모드(844x390 등) 최소 폰트·터치·배너 비겹침 */
@@ -2472,6 +2480,268 @@
     body.reduce-motion #lobbyTabBar button:active {
       transform: none !important;
     }
+    /* ===================================================================== */
+    /* v20 Unified Design Polish Layer (P0~P3 Layout, Hierarchy & Clarity)   */
+    /* ===================================================================== */
+
+    /* 1. 선택 유닛 미선택 시 빈 영역(dead UI) 축소 및 오표시 차단 */
+    #battleAsideUnitPanel.sel-empty #selUnitDps,
+    #battleAsideUnitPanel.sel-empty #selUnitMech,
+    #battleAsideUnitPanel.sel-empty #selUnitGear,
+    #battleAsideUnitPanel.sel-empty #selUnitActionGrid {
+      display: none !important;
+    }
+
+    /* 2. 전투 컨트롤 바 버튼 실루엣 통일 (방패 뾰족 하단 제거 → 단정한 사선 컷 통일) */
+    #btnGambleRare,
+    #btnUseGoldPotion,
+    #btnUseShockScroll,
+    #btnUseBossBane,
+    #btnAutoBountyToggle {
+      --emblem-poly: var(--chamfer-poly);
+      padding-bottom: 0.28rem !important;
+    }
+    #btnBountyBoss,
+    #btnAllUltimate {
+      --emblem-poly: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+      padding-bottom: 0.28rem !important;
+    }
+    #battleControlBar button,
+    #battleQuickBar button {
+      gap: 0.14rem !important;
+    }
+    #battleControlBar button > span,
+    #battleQuickBar button > span {
+      line-height: 1.2 !important;
+    }
+
+    /* 3. 비활성 버튼 가독성 강화 (배경에 묻히는 현상 해소) */
+    #btnNextWaveNow:disabled,
+    #questListPane button:disabled,
+    #selUnitActionGrid button:disabled {
+      color: #cbd5e1 !important;
+      opacity: 0.6 !important;
+    }
+
+    /* 4. 상점 밝은 그라데이션 픽업 버튼 고대비 고정 & 최소 터치 높이 */
+    #btnShopGachaGold,
+    #btnShopGachaGem,
+    #btnShopGachaHero,
+    #btnShopGachaHero10 {
+      color: #020617 !important;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+      min-height: 36px !important;
+    }
+    #btnShopGachaGold10,
+    #btnShopGachaGem10 {
+      min-height: 36px !important;
+    }
+    #shopFilterBar button,
+    #shopSlotFilterBar button,
+    #shopInvTierTabs button,
+    #forgeInvTierTabs button,
+    #questTrialPane button,
+    #questListPane button,
+    #btnRefreshDailyQuests {
+      min-height: 34px !important;
+    }
+    #forgeLoadoutPane > div:first-child button,
+    #shopInventoryPane > div:first-child button {
+      min-height: 32px !important;
+      padding-left: 0.55rem !important;
+      padding-right: 0.55rem !important;
+    }
+    #shopInventoryList button,
+    #forgeInventoryList button {
+      min-height: 30px !important;
+      min-width: 32px !important;
+    }
+
+    /* 5. 도감 모달 2열 확장 & 텍스트 잘림 해소 + 필터 버튼 크기 상향 */
+    #codexGrid {
+      grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+    }
+    @media (min-width: 640px) {
+      #codexGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+    #codexGrid .truncate {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      overflow-wrap: anywhere;
+    }
+    #btnCodexTabUnit,
+    #btnCodexTabEquip,
+    #codexFilterBar button {
+      min-height: 34px !important;
+      padding: 0.3rem 0.65rem !important;
+    }
+
+    /* 6. 특성 연구소 그리드 균형 (2열 시 마지막 5번 카드 전체 폭 강조) */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      #lobbyLabGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      #lobbyLabGrid > .lab-talent-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    }
+    @media (min-width: 1024px) {
+      #lobbyLabGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+      #lobbyLabGrid > .lab-talent-card:last-child:nth-child(3n+2) { grid-column: span 2; }
+    }
+
+    /* 7. 로비 탭 아이콘·텍스트 간격 정돈 & 모바일 세로 축약 라벨 */
+    .nav-lbl-short { display: none; }
+    #lobbyTabBar > button {
+      gap: 0.35rem !important;
+    }
+
+    /* 8. 중간 데스크톱/태블릿 폭 (880px ~ 1023px) 전투 사이드바 이탈 및 720p 클리핑 방지 */
+    @media (min-width: 880px) and (max-width: 1023px) {
+      #battleScreen:not(.hidden) {
+        display: grid !important;
+        grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+        align-items: start !important;
+        gap: 0.38rem !important;
+        padding: 0.3rem 0.45rem !important;
+      }
+      #battleScreen > section { grid-column: span 8 / span 8 !important; gap: 0.28rem !important; }
+      #battleHudStrip .hud-lbl-full { display: none !important; }
+      #battleHudStrip .hud-lbl-short { display: inline !important; font-size: 10.5px !important; }
+      #battleHudStrip .hud-card { padding: 0.14rem 0.32rem !important; gap: 0.2rem !important; }
+      #battleAside {
+        grid-column: span 4 / span 4 !important;
+        max-height: calc(100dvh - 3.6rem) !important;
+        overflow-y: auto !important;
+        gap: 0.3rem !important;
+      }
+      #battleAsideUnitPanel, #battleAsideUpgradePanel { padding: 0.38rem !important; gap: 0.22rem !important; }
+      #battleAsideUpgradePanel .upg-card-btn { padding: 0.28rem 0.42rem !important; }
+      #battleControlBar { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    }
+
+    /* 9. 데스크톱 1280x720 로비 스테이지 1화면 수용 (출격 버튼 절단 방지) */
+    @media (min-width: 1024px) and (max-height: 780px) {
+      #lobbyScreen { padding: 0.35rem 0.75rem !important; gap: 0.35rem !important; }
+      #lobbyTabStage { padding: 0.5rem 0.75rem !important; gap: 0.4rem !important; }
+      #worldSliderViewport, #worldSliderOverlay {
+        min-height: 360px !important;
+      }
+      #btnStartStageBattle { padding: 0.65rem 1rem !important; min-height: 46px !important; }
+    }
+
+    /* 10. 모바일 세로 (< 640px) 전투 헤더 잘림 해소 & 로비 탭 겹침 제거 */
+    @media (max-width: 639px) {
+      .nav-lbl-full { display: none !important; }
+      .nav-lbl-short { display: inline !important; }
+      /* 로비 5탭: 아이콘 상 / 짧은 텍스트 하 배치로 옆 탭 침범 차단 */
+      #lobbyTabBar > button {
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        flex-direction: column !important;
+        gap: 0.1rem !important;
+        padding: 0.25rem 0.12rem !important;
+        font-size: 10.5px !important;
+        line-height: 1.15 !important;
+        min-height: 44px !important;
+        white-space: nowrap !important;
+        background-size: 6px 2px, 2px 6px, 6px 2px, 2px 6px, 6px 2px, 2px 6px, 6px 2px, 2px 6px !important;
+      }
+      #lobbyEquipSummary {
+        white-space: normal !important;
+        line-height: 1.25 !important;
+        word-break: keep-all !important;
+        text-align: center;
+      }
+      /* 세로 전투 헤더: 보조 버튼 숨겨 배속(⚡ 1x)·정지·조합식·설정 완전 노출 */
+      body.in-battle-mode #btnLandscapeFs,
+      body:has(#battleScreen:not(.hidden)) #btnLandscapeFs,
+      body.in-battle-mode #btnHeaderAccount,
+      body:has(#battleScreen:not(.hidden)) #btnHeaderAccount,
+      body.in-battle-mode #btnCodex,
+      body:has(#battleScreen:not(.hidden)) #btnCodex {
+        display: none !important;
+      }
+      body.in-battle-mode header,
+      body:has(#battleScreen:not(.hidden)) header {
+        min-height: 40px !important;
+        padding: 0.22rem 0.38rem !important;
+      }
+      body.in-battle-mode header .game-btn,
+      body:has(#battleScreen:not(.hidden)) header .game-btn {
+        min-height: 32px !important;
+        min-width: 32px !important;
+        padding: 0.2rem 0.42rem !important;
+        font-size: 11px !important;
+      }
+      body.in-battle-mode #headerCurrencyBar > div,
+      body:has(#battleScreen:not(.hidden)) #headerCurrencyBar > div {
+        padding: 0.16rem 0.28rem !important;
+        font-size: 11px !important;
+      }
+      #battleControlBar button,
+      #battleQuickBar button {
+        min-height: 42px !important;
+      }
+    }
+
+    /* 11. 모바일 가로 (844x390) 출격 버튼 44px 보장, 토스트 비겹침, 상단 HUD 칩 간격, 4행 퀵바 */
+    @media (max-height: 580px) and (orientation: landscape) {
+      #btnStartStageBattle {
+        min-height: 44px !important;
+        padding: 0.45rem 1.05rem !important;
+        font-size: 0.8rem !important;
+      }
+      #globalToast {
+        top: calc(max(6px, env(safe-area-inset-top)) + 34px) !important;
+        bottom: auto !important;
+        right: auto !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        max-width: min(86vw, 420px) !important;
+        padding: 0.35rem 0.8rem !important;
+        font-size: 11.5px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #battleScreen:not(.hidden) {
+        grid-template-rows: auto auto minmax(0, 1fr) auto !important;
+      }
+      #battleHudStrip {
+        gap: 0.5rem !important;
+        padding: 0.18rem 0.55rem !important;
+        max-width: calc(100vw - 246px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
+      }
+      #battleHudStrip > div {
+        padding-right: 0.45rem !important;
+        border-right: 1px solid rgba(71, 85, 105, 0.55) !important;
+      }
+      #battleHudStrip > div:last-child {
+        padding-right: 0 !important;
+        border-right: none !important;
+      }
+      #mobBattleTopRight { gap: 0.28rem !important; }
+      #mobBattleTopRight > button {
+        min-height: 38px !important;
+        min-width: 38px !important;
+        padding: 0.2rem 0.55rem !important;
+      }
+      #mobUnitQuickBar:not(.hidden) {
+        gap: 0.3rem !important;
+        padding: 0.2rem 0.45rem !important;
+      }
+      #mobUnitQuickBar button {
+        min-width: 40px !important;
+        min-height: 36px !important;
+        padding: 0.18rem 0.48rem !important;
+      }
+      #battleControlBar button,
+      #battleQuickBar button {
+        gap: 0.14rem !important;
+      }
+      #battleControlBar button > span:first-child { font-size: 0.65rem !important; line-height: 1.2 !important; }
+      #battleControlBar button > span:last-child { font-size: 0.56rem !important; line-height: 1.15 !important; }
+    }
   </style>
 </head>
 <body class="min-h-[100dvh] flex flex-col">
@@ -2491,20 +2761,20 @@
   </div>
 
   <!-- Real-Time OTA Update Notification Banner -->
-  <div id="appUpdateBanner" class="hidden fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[95] px-3.5 py-2 rounded-2xl bg-slate-900/95 border border-emerald-400/80 shadow-[0_12px_36px_rgba(2,6,23,0.9)] backdrop-blur-md flex items-center gap-2.5 w-[min(94vw,440px)]">
+  <div id="appUpdateBanner" class="hidden fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[95] px-3.5 py-2 rounded-2xl bg-slate-900/95 border border-emerald-400/80 shadow-[0_12px_36px_rgba(2,6,23,0.9)] flex items-center gap-2.5 w-[min(94vw,440px)]">
     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
     <div class="min-w-0 flex-1">
       <div class="text-xs font-extrabold text-emerald-300 truncate">✨ 실시간 새 업데이트 도착!</div>
       <div id="appUpdateMsg" class="text-[10px] text-slate-300 truncate">최신 패치를 즉시 적용할 수 있습니다 (세이브 자동 유지)</div>
     </div>
-    <button id="btnApplyAppUpdate" class="game-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shrink-0">
+    <button type="button" id="btnApplyAppUpdate" class="game-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shrink-0">
       지금 적용
     </button>
     <button id="btnDismissAppUpdate" type="button" aria-label="업데이트 알림 닫기" class="text-slate-300 hover:text-white text-sm font-bold min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg hover:bg-white/10 shrink-0">✕</button>
   </div>
 
   <!-- Top Navigation & Resource Bar -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-[0_6px_24px_rgba(2,6,23,0.7)]">
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/95 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-[0_6px_24px_rgba(2,6,23,0.7)]">
     <div id="headerBrand" class="flex items-center gap-2">
       <div class="brand-badge w-8 h-8 rounded-md bg-gradient-to-br from-amber-300 via-amber-500 to-rose-600 border border-amber-200/70 flex items-center justify-center font-black text-slate-950 text-xs shadow-[0_0_14px_rgba(251,191,36,0.4)] ring-1 ring-black/40" style="font-family:'Chakra Petch',sans-serif;">RCD</div>
       <div>
@@ -2528,32 +2798,32 @@
       </div>
 
       <div id="headerActionBtns" class="flex flex-wrap items-center gap-1.5">
-        <button id="btnSpeed" class="battle-only-btn hidden game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-xs font-black text-amber-300">
+        <button type="button" id="btnSpeed" class="battle-only-btn hidden game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-xs font-black text-amber-300">
           ⚡ <span id="lblSpeedVal">1x</span>
         </button>
-        <button id="btnDesktopPause" title="일시정지 [P]" class="battle-only-btn hidden game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">
+        <button type="button" id="btnDesktopPause" title="일시정지 [P]" class="battle-only-btn hidden game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">
           ⏸ 정지
         </button>
-        <button id="btnMythicRecipeModal" class="battle-only-btn hidden game-btn relative px-2.5 py-1.5 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-500/50 text-xs font-extrabold text-rose-200 flex items-center gap-1.5">
+        <button type="button" id="btnMythicRecipeModal" class="battle-only-btn hidden game-btn relative px-2.5 py-1.5 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-500/50 text-xs font-extrabold text-rose-200 flex items-center gap-1.5">
           <span>✨ 조합식</span>
           <span id="mythicReadyBadge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black animate-bounce leading-none">0</span>
         </button>
-        <button id="btnCodex" class="game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100" title="유닛 · 장비 도감">
+        <button type="button" id="btnCodex" class="game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100" title="유닛 · 장비 도감">
           📖 도감
         </button>
-        <button id="btnEquipCodex" class="hidden game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200" aria-hidden="true">
+        <button type="button" id="btnEquipCodex" class="hidden game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200" aria-hidden="true">
           🛡️ 장비
         </button>
-        <button id="btnLandscapeFs" class="game-btn px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-300" title="가로 전체화면">
+        <button type="button" id="btnLandscapeFs" class="game-btn px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-300" title="가로 전체화면">
           ⛶<span class="mobile-label-hide"> 전체화면</span>
         </button>
-        <button id="btnInstallApp" class="game-btn px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-xs font-semibold text-emerald-300" title="앱 설치 (PWA · APK)">
+        <button type="button" id="btnInstallApp" class="game-btn px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-xs font-semibold text-emerald-300" title="앱 설치 (PWA · APK)">
           📲<span class="mobile-label-hide"> 앱</span>
         </button>
         <button id="btnHeaderAccount" type="button" class="game-btn px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-300 max-w-[140px] truncate" title="클라우드 계정 · 로그인 상태 확인">
           👤<span class="mobile-label-hide"> 게스트</span>
         </button>
-        <button id="btnSettings" class="game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200" title="게임 설정">
+        <button type="button" id="btnSettings" class="game-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200" title="게임 설정">
           ⚙️<span class="mobile-label-hide"> 설정</span>
         </button>
       </div>
@@ -2570,20 +2840,20 @@
       <div id="lobbyBannerTitle" class="hidden"></div>
 
       <div id="lobbyTabBar" class="ui-nav-pill shadow-lg">
-        <button id="tabBtnStage" class="game-btn ui-nav-btn is-active">
+        <button type="button" id="tabBtnStage" class="game-btn ui-nav-btn is-active">
           <span>🗺️</span><span>스테이지</span>
         </button>
-        <button id="tabBtnShop" class="game-btn ui-nav-btn">
+        <button type="button" id="tabBtnShop" class="game-btn ui-nav-btn">
           <span>🛒</span><span>상점</span>
         </button>
-        <button id="tabBtnForge" class="game-btn ui-nav-btn">
-          <span>🔨</span><span>장비·강화</span>
+        <button type="button" id="tabBtnForge" class="game-btn ui-nav-btn">
+          <span>🔨</span><span><span class="nav-lbl-full">장비·강화</span><span class="nav-lbl-short">장비</span></span>
         </button>
-        <button id="tabBtnQuest" class="game-btn ui-nav-btn relative">
-          <span>📜</span><span>퀘스트·시련</span>
+        <button type="button" id="tabBtnQuest" class="game-btn ui-nav-btn relative">
+          <span>📜</span><span><span class="nav-lbl-full">퀘스트·시련</span><span class="nav-lbl-short">퀘스트</span></span>
           <span id="questBadgeCount" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black leading-none">0</span>
         </button>
-        <button id="tabBtnLab" class="game-btn ui-nav-btn">
+        <button type="button" id="tabBtnLab" class="game-btn ui-nav-btn">
           <span>🧬</span><span>특성</span>
         </button>
       </div>
@@ -2628,31 +2898,31 @@
             <div class="flex flex-col gap-1">
               <div class="flex items-center gap-1.5">
                 <span id="lobbyWorldNumBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black shadow">1월드</span>
-                <span id="lobbyWorldClearBadge" class="px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-slate-700 text-xs font-extrabold text-slate-300 backdrop-blur-sm">★ 0 / 10 클리어</span>
+                <span id="lobbyWorldClearBadge" class="px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-slate-700 text-xs font-extrabold text-slate-300">★ 0 / 10 클리어</span>
               </div>
               <h4 id="lobbySelectedWorldTitle" class="text-lg sm:text-2xl font-black text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">1월드: 초원 왕국 성곽 (1-1)</h4>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <span id="lobbyDiffBadge" class="px-2.5 py-1 rounded-full bg-rose-950/85 border border-rose-400/50 text-[11px] font-extrabold text-rose-200 backdrop-blur-sm shadow">난이도 x1.00</span>
-              <span id="lobbyStageRecordBadge" class="px-2.5 py-1 rounded-full bg-emerald-950/85 border border-emerald-500/45 text-[11px] font-extrabold text-emerald-200 backdrop-blur-sm shadow">기록: 미도전</span>
+              <span id="lobbyDiffBadge" class="px-2.5 py-1 rounded-full bg-rose-950/85 border border-rose-400/50 text-[11px] font-extrabold text-rose-200 shadow">난이도 x1.00</span>
+              <span id="lobbyStageRecordBadge" class="px-2.5 py-1 rounded-full bg-emerald-950/85 border border-emerald-500/45 text-[11px] font-extrabold text-emerald-200 shadow">기록: 미도전</span>
             </div>
           </div>
 
           <!-- Middle Non-Overlapping World Navigation Arrows -->
           <div id="worldArrowRow" class="flex-1 flex items-center justify-between py-1 pointer-events-none">
-            <button id="btnWorldPrev" type="button" aria-label="이전 월드" class="game-btn pointer-events-auto z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-950/80 hover:bg-amber-500 hover:text-slate-950 border border-slate-600/80 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-xl backdrop-blur-sm">
+            <button id="btnWorldPrev" type="button" aria-label="이전 월드" class="game-btn pointer-events-auto z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-950/80 hover:bg-amber-500 hover:text-slate-950 border border-slate-600/80 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-xl">
               ◀
             </button>
-            <button id="btnWorldNext" type="button" aria-label="다음 월드" class="game-btn pointer-events-auto z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-950/80 hover:bg-amber-500 hover:text-slate-950 border border-slate-600/80 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-xl backdrop-blur-sm">
+            <button id="btnWorldNext" type="button" aria-label="다음 월드" class="game-btn pointer-events-auto z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-950/80 hover:bg-amber-500 hover:text-slate-950 border border-slate-600/80 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-xl">
               ▶
             </button>
           </div>
 
           <!-- Bottom Overlaid Stage Selector & Compact Stage Info -->
           <div id="worldOverlayBottom" class="flex flex-col gap-2 pointer-events-auto">
-            <div id="stageSubGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 bg-slate-950/70 backdrop-blur-md border border-slate-700/60 rounded-xl p-1.5 shadow-lg"></div>
+            <div id="stageSubGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 bg-slate-950/70 border border-slate-700/60 rounded-xl p-1.5 shadow-lg"></div>
 
-            <div id="lobbyStageInfoBox" class="grid grid-cols-1 lg:grid-cols-12 gap-2 bg-slate-950/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-2 sm:p-2.5 shadow-lg">
+            <div id="lobbyStageInfoBox" class="grid grid-cols-1 lg:grid-cols-12 gap-2 bg-slate-950/90 border border-slate-700/80 rounded-xl p-2 sm:p-2.5 shadow-lg">
               <!-- Brief Monster Tier Stats -->
               <div class="lg:col-span-4 flex flex-col justify-center gap-1">
                 <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-300">
@@ -2710,7 +2980,7 @@
       <!-- World Quick Dots & Bottom Start Button -->
       <div id="lobbyStageFooter" class="flex flex-col gap-2">
         <div id="worldSliderDots" class="flex flex-wrap items-center justify-center gap-1.5"></div>
-        <button id="btnStartStageBattle" class="game-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-amber-500/25">
+        <button type="button" id="btnStartStageBattle" class="game-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-amber-500/25">
           🚀 스테이지 1-1 전투 출격!
         </button>
       </div>
@@ -2738,10 +3008,10 @@
                 <span class="text-[10px] text-slate-400 font-semibold">희귀~신화</span>
               </div>
               <div class="gacha-group-pair">
-                <button id="btnShopGachaGold" class="game-btn px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shadow">
+                <button type="button" id="btnShopGachaGold" class="game-btn px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shadow">
                   1회 · 3,200G
                 </button>
-                <button id="btnShopGachaGold10" class="game-btn px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-amber-200 font-extrabold text-[11px]">
+                <button type="button" id="btnShopGachaGold10" class="game-btn px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-amber-200 font-extrabold text-[11px]">
                   10연 · 32,000G
                 </button>
               </div>
@@ -2753,10 +3023,10 @@
                 <span class="text-[10px] text-slate-400 font-semibold">영웅~초월</span>
               </div>
               <div class="gacha-group-pair">
-                <button id="btnShopGachaGem" class="game-btn px-2 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-[11px] shadow">
+                <button type="button" id="btnShopGachaGem" class="game-btn px-2 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-[11px] shadow">
                   1회 · 30💎
                 </button>
-                <button id="btnShopGachaGem10" class="game-btn px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-cyan-400/50 text-cyan-200 font-extrabold text-[11px]">
+                <button type="button" id="btnShopGachaGem10" class="game-btn px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-cyan-400/50 text-cyan-200 font-extrabold text-[11px]">
                   10연 · 300💎
                 </button>
               </div>
@@ -2768,10 +3038,10 @@
                 <span class="text-[10px] text-fuchsia-300 font-bold">10연 10% 할인</span>
               </div>
               <div class="gacha-group-pair">
-                <button id="btnShopGachaHero" class="game-btn px-2 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 font-black text-[11px] shadow">
+                <button type="button" id="btnShopGachaHero" class="game-btn px-2 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 font-black text-[11px] shadow">
                   1회 · 50💎
                 </button>
-                <button id="btnShopGachaHero10" class="game-btn px-2 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 via-fuchsia-400 to-teal-300 text-slate-950 font-black text-[11px] shadow">
+                <button type="button" id="btnShopGachaHero10" class="game-btn px-2 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 via-fuchsia-400 to-teal-300 text-slate-950 font-black text-[11px] shadow">
                   10연 · 450💎
                 </button>
               </div>
@@ -2801,10 +3071,10 @@
             <button id="btnShopAutoEquipAll" type="button" class="game-btn px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-[11px] font-black text-slate-950 shadow whitespace-nowrap">
               ✨ 최적 장착
             </button>
-            <button id="btnSellAllLow" class="game-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-[11px] font-bold text-sky-200">
+            <button type="button" id="btnSellAllLow" class="game-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-[11px] font-bold text-sky-200">
               일반~레어 판매
             </button>
-            <button id="btnSellAllHigh" class="game-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-[11px] font-bold text-amber-200">
+            <button type="button" id="btnSellAllHigh" class="game-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-[11px] font-bold text-amber-200">
               영웅~전설 판매
             </button>
           </div>
@@ -2938,24 +3208,24 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2">
-              <button id="btnAnvilUpgrade1" class="game-btn py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-black text-slate-950 shadow">
+              <button type="button" id="btnAnvilUpgrade1" class="game-btn py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-black text-slate-950 shadow">
                 +1 강화
               </button>
               <div class="grid grid-cols-3 gap-1.5">
-                <button id="btnAnvilEquip" class="col-span-2 game-btn py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-indigo-500/40 text-xs font-bold text-indigo-200 truncate">
+                <button type="button" id="btnAnvilEquip" class="col-span-2 game-btn py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-indigo-500/40 text-xs font-bold text-indigo-200 truncate">
                   장착 / 해제
                 </button>
-                <button id="btnAnvilLock" class="col-span-1 game-btn py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 whitespace-nowrap" title="장비 잠금 보호 (판매·분해 방지)">
+                <button type="button" id="btnAnvilLock" class="col-span-1 game-btn py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 whitespace-nowrap" title="장비 잠금 보호 (판매·분해 방지)">
                   🔓 잠금
                 </button>
               </div>
-              <button id="btnAnvilUpgradeMax" class="game-btn py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-rose-500/40 text-xs font-bold text-rose-200">
+              <button type="button" id="btnAnvilUpgradeMax" class="game-btn py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-rose-500/40 text-xs font-bold text-rose-200">
                 보석 돌파 (+3강)
               </button>
-              <button id="btnAnvilUpgradeShard" class="game-btn py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-fuchsia-500/40 text-xs font-bold text-fuchsia-200">
+              <button type="button" id="btnAnvilUpgradeShard" class="game-btn py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-fuchsia-500/40 text-xs font-bold text-fuchsia-200">
                 ✨ 파편 연성 (+2강)
               </button>
-              <button id="btnAnvilPromote" class="hidden game-btn col-span-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-rose-400 text-xs font-black text-slate-950 shadow">
+              <button type="button" id="btnAnvilPromote" class="hidden game-btn col-span-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-rose-400 text-xs font-black text-slate-950 shadow">
                 🌟 상위 등급 승급 (레벨 0 초기화)
               </button>
             </div>
@@ -2990,7 +3260,7 @@
             <h3 class="text-sm font-black text-white">📜 일일 의뢰 &amp; 업적</h3>
             <div id="lblDailyResetTimer" class="text-[10px] text-slate-400 font-semibold mt-0.5">00:00 리셋 · 완료 0회</div>
           </div>
-          <button id="btnRefreshDailyQuests" class="game-btn px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow">
+          <button type="button" id="btnRefreshDailyQuests" class="game-btn px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow">
             🔄 의뢰 교체
           </button>
         </div>
@@ -3032,7 +3302,7 @@
             <p id="lblTrialGoldDesc" class="text-[10px] text-slate-200 leading-snug">
               <strong class="text-amber-300">+3,500G</strong> · <strong class="text-fuchsia-300">+9✨</strong> · <strong class="text-emerald-300">비약 +2</strong>
             </p>
-            <button id="btnStartTrialGold" class="game-btn w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shadow">
+            <button type="button" id="btnStartTrialGold" class="game-btn w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shadow">
               입장
             </button>
           </div>
@@ -3052,7 +3322,7 @@
             <p id="lblTrialShardDesc" class="text-[10px] text-slate-200 leading-snug">
               <strong class="text-fuchsia-300">+24✨</strong> · <strong class="text-cyan-300">+14💎</strong> · <strong class="text-amber-300">+1,200G</strong>
             </p>
-            <button id="btnStartTrialShard" class="game-btn w-full py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black text-[11px] shadow">
+            <button type="button" id="btnStartTrialShard" class="game-btn w-full py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black text-[11px] shadow">
               입장
             </button>
           </div>
@@ -3072,7 +3342,7 @@
             <p id="lblTrialForgeDesc" class="text-[10px] text-slate-200 leading-snug">
               <strong class="text-emerald-300">장비 확정</strong> · <strong class="text-cyan-300">+18💎</strong> · <strong class="text-amber-300">+1,800G</strong>
             </p>
-            <button id="btnStartTrialForge" class="game-btn w-full py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-[11px] shadow">
+            <button type="button" id="btnStartTrialForge" class="game-btn w-full py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-[11px] shadow">
               입장
             </button>
           </div>
@@ -3092,7 +3362,7 @@
             <p id="lblBossRushDesc" class="text-[10px] text-slate-200 leading-snug">
               <strong class="text-cyan-300">+16💎</strong> · <strong class="text-purple-300">영약+2 · 두루마리+1</strong>
             </p>
-            <button id="btnStartBossRush" class="game-btn w-full py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-[11px] shadow">
+            <button type="button" id="btnStartBossRush" class="game-btn w-full py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-[11px] shadow">
               도전
             </button>
           </div>
@@ -3112,7 +3382,7 @@
             <p id="lblMutatorDesc" class="text-[10px] text-slate-200 leading-snug">
               일일 변이 규칙 · 보석·파편·금화 보너스
             </p>
-            <button id="btnStartDailyMutator" class="game-btn w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] shadow">
+            <button type="button" id="btnStartDailyMutator" class="game-btn w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] shadow">
               도전
             </button>
           </div>
@@ -3132,7 +3402,7 @@
             <p id="lblSpeedRushDesc" class="text-[10px] text-slate-200 leading-snug">
               5초마다 가속 몬스터 · 돌파 웨이브 비례 보상
             </p>
-            <button id="btnStartSpeedRush" class="game-btn w-full py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[11px] shadow">
+            <button type="button" id="btnStartSpeedRush" class="game-btn w-full py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[11px] shadow">
               도전
             </button>
           </div>
@@ -3147,7 +3417,7 @@
               <p class="text-[11px] text-slate-200 leading-snug">
                 5W마다 보스 · 10W마다 보석·파편 대량 지급 (HP 50% 이하 적 가속)
               </p>
-              <button id="btnStartEndless" class="game-btn px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shrink-0 shadow">
+              <button type="button" id="btnStartEndless" class="game-btn px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shrink-0 shadow">
                 무한 심연 시작
               </button>
             </div>
@@ -3291,43 +3561,43 @@
 
       <!-- Unified Bottom Control Bar: Clear Hierarchy (Primary Summon/Merge vs Dark Surface Toggles/Tools) -->
       <div id="battleControlBar" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 panel-glass border border-slate-700/80 rounded-xl p-1.5">
-        <button id="btnSummon" class="game-btn act-btn-primary flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-black text-center">
+        <button type="button" id="btnSummon" class="game-btn act-btn-primary flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-black text-center">
           <span class="text-[11px] leading-tight flex items-center gap-1">소환 <span class="keycap bg-slate-950/20 border-slate-950/25 text-slate-950">Space</span></span>
           <span id="lblSummonCost" class="text-[10px] font-black opacity-90 tabular-nums">80 G</span>
         </button>
 
-        <button id="btnSummon5" class="game-btn act-btn-primary flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-black text-center">
+        <button type="button" id="btnSummon5" class="game-btn act-btn-primary flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-black text-center">
           <span class="text-[11px] leading-tight flex items-center gap-1">5연 소환 <span class="keycap bg-slate-950/20 border-slate-950/25 text-slate-950">F</span></span>
           <span id="lblSummon5Cost" class="text-[10px] font-black opacity-90 tabular-nums">일괄 소환</span>
         </button>
 
-        <button id="btnBatchMerge" class="game-btn act-btn-merge flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-extrabold text-center">
+        <button type="button" id="btnBatchMerge" class="game-btn act-btn-merge flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-extrabold text-center">
           <span class="text-[11px] leading-tight flex items-center gap-1">일괄 합성 <span class="keycap">M</span></span>
           <span class="text-[10px] font-semibold text-indigo-100">2기 → 상위</span>
         </button>
 
-        <button id="btnAutoMergeToggle" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-extrabold text-center">
+        <button type="button" id="btnAutoMergeToggle" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-extrabold text-center">
           <span class="text-[11px] leading-tight">자동 합성</span>
           <span id="lblAutoMergeState" class="text-[10px] font-bold text-slate-400">OFF</span>
         </button>
 
         <div id="mobAuxDock" class="contents">
-          <button id="btnGambleRare" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-bold text-center" style="border-color: rgba(34, 211, 238, 0.45);">
+          <button type="button" id="btnGambleRare" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-bold text-center" style="border-color: rgba(34, 211, 238, 0.45);">
             <span class="text-[11px] leading-tight text-cyan-200">고급 뽑기</span>
             <span class="text-[10px] font-bold text-cyan-300">2💎 · 75%</span>
           </button>
 
-          <button id="btnUseGoldPotion" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-bold text-center" style="border-color: rgba(245, 158, 11, 0.45);">
+          <button type="button" id="btnUseGoldPotion" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-bold text-center" style="border-color: rgba(245, 158, 11, 0.45);">
             <span class="text-[11px] leading-tight text-amber-200 flex items-center gap-1 max-w-full">🧪 비약 <span class="keycap">Q</span></span>
             <span class="text-[10px] font-bold text-amber-300">+250G (<span id="cntGoldPotion" class="font-black text-white">1</span>)</span>
           </button>
 
-          <button id="btnUseShockScroll" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-bold text-center" style="border-color: rgba(56, 189, 248, 0.45);">
+          <button type="button" id="btnUseShockScroll" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-bold text-center" style="border-color: rgba(56, 189, 248, 0.45);">
             <span class="text-[11px] leading-tight text-sky-200 flex items-center gap-1 max-w-full">⚡ 충격파 <span class="keycap">W</span></span>
             <span class="text-[10px] font-bold text-sky-300">기절 (<span id="cntShockScroll" class="font-black text-white">1</span>)</span>
           </button>
 
-          <button id="btnUseBossBane" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-bold text-center" style="border-color: rgba(232, 121, 249, 0.45);">
+          <button type="button" id="btnUseBossBane" class="game-btn act-btn-surface flex flex-col items-center justify-center py-1.5 px-1 rounded-xl font-bold text-center" style="border-color: rgba(232, 121, 249, 0.45);">
             <span class="text-[11px] leading-tight text-fuchsia-200 flex items-center gap-1 max-w-full">💥 영약 <span class="keycap">E</span></span>
             <span class="text-[10px] font-bold text-fuchsia-300">+50% (<span id="cntBossBane" class="font-black text-white">0</span>)</span>
           </button>
@@ -3341,16 +3611,16 @@
 
       <!-- Bottom Quick Action Bar: Secondary Utility Strip -->
       <div id="battleQuickBar" class="grid grid-cols-6 gap-1.5 panel-glass border border-slate-700/80 rounded-xl p-1.5">
-        <button id="btnBattleExitMain" class="game-btn act-btn-surface flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-rose-200" style="border-color: rgba(251, 113, 133, 0.4);" title="메인화면으로 나가기">
+        <button type="button" id="btnBattleExitMain" class="game-btn act-btn-surface flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-rose-200" style="border-color: rgba(251, 113, 133, 0.4);" title="메인화면으로 나가기">
           <span>🏠 로비</span>
         </button>
-        <button id="btnAutoArrange" class="game-btn act-btn-surface flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-emerald-200" style="border-color: rgba(52, 211, 153, 0.4);" title="고등급 유닛 중앙 자동 정렬 [A]">
+        <button type="button" id="btnAutoArrange" class="game-btn act-btn-surface flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-emerald-200" style="border-color: rgba(52, 211, 153, 0.4);" title="고등급 유닛 중앙 자동 정렬 [A]">
           <span>📐 배치</span><span class="keycap">A</span>
         </button>
-        <button id="btnNextWaveNow" class="game-btn act-btn-surface flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-sky-300" style="border-color: rgba(56, 189, 248, 0.4);">
+        <button type="button" id="btnNextWaveNow" class="game-btn act-btn-surface flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-sky-300" style="border-color: rgba(56, 189, 248, 0.4);">
           <span>⏩ 다음<span class="mobile-label-hide"> 웨이브</span></span>
         </button>
-        <button id="btnBountyBoss" class="game-btn cd-sweep-btn act-btn-surface flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-orange-200 font-bold text-center min-w-0" style="border-color: rgba(251, 146, 60, 0.55);" title="현상금 보스 호출 (쿨 30s) [B]">
+        <button type="button" id="btnBountyBoss" class="game-btn cd-sweep-btn act-btn-surface flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-orange-200 font-bold text-center min-w-0" style="border-color: rgba(251, 146, 60, 0.55);" title="현상금 보스 호출 (쿨 30s) [B]">
           <span class="text-[11px] leading-tight flex items-center gap-1">🎯 현상금 <span class="keycap">B</span></span>
           <span id="lblBountyCd" class="text-[10px] font-bold text-amber-300 truncate max-w-full tabular-nums">골드 획득</span>
         </button>
@@ -3358,7 +3628,7 @@
           <span class="text-[11px] leading-tight">🤖 자동호출</span>
           <span id="lblAutoBountyState" class="text-[10px] font-bold text-slate-300">OFF</span>
         </button>
-        <button id="btnAllUltimate" class="game-btn cd-sweep-btn act-btn-surface flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-fuchsia-200 font-bold text-center min-w-0" style="border-color: rgba(232, 121, 249, 0.55);" title="전 유닛 궁극기 일괄 발동 [S]">
+        <button type="button" id="btnAllUltimate" class="game-btn cd-sweep-btn act-btn-surface flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-fuchsia-200 font-bold text-center min-w-0" style="border-color: rgba(232, 121, 249, 0.55);" title="전 유닛 궁극기 일괄 발동 [S]">
           <span class="text-[11px] leading-tight flex items-center gap-1">⚡ 궁극기 <span class="keycap">S</span></span>
           <span id="lblUltCd" class="text-[10px] font-bold text-fuchsia-300 truncate max-w-full tabular-nums">즉시 발동</span>
         </button>
@@ -3389,7 +3659,7 @@
       </div>
 
       <!-- Selected Unit Inspector -->
-      <div id="battleAsideUnitPanel" class="panel-glass border border-slate-700/75 rounded-2xl p-2.5 flex flex-col gap-1.5">
+      <div id="battleAsideUnitPanel" class="sel-empty panel-glass border border-slate-700/75 rounded-2xl p-2.5 flex flex-col gap-1.5">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-extrabold text-slate-200">🎯 선택 유닛</h2>
           <span id="selTierBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-800 text-slate-300">미선택</span>
@@ -3429,29 +3699,29 @@
         </div>
 
         <div id="selUnitActionGrid" class="grid grid-cols-2 gap-1.5">
-          <button id="btnMergeSelected" disabled class="game-btn col-span-2 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow">
+          <button type="button" id="btnMergeSelected" disabled class="game-btn col-span-2 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow">
             선택 합성<span class="mobile-label-hide"> (2→1)</span>
           </button>
-          <button id="btnMoveUnit" disabled class="game-btn py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white shadow inline-flex items-center justify-center gap-1">
+          <button type="button" id="btnMoveUnit" disabled class="game-btn py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white shadow inline-flex items-center justify-center gap-1">
             <span>이동</span><span class="keycap">V</span>
           </button>
-          <button id="btnRerollJob" disabled class="game-btn py-1.5 px-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950 shadow inline-flex items-center justify-center gap-1">
+          <button type="button" id="btnRerollJob" disabled class="game-btn py-1.5 px-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950 shadow inline-flex items-center justify-center gap-1">
             <span>리롤</span><span class="keycap !bg-slate-900 !text-amber-200 !border-slate-700">R</span>
           </button>
-          <button id="btnTargetMode" disabled class="game-btn col-span-2 py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-indigo-500/45 text-xs font-bold text-indigo-200 inline-flex items-center justify-center gap-1">
+          <button type="button" id="btnTargetMode" disabled class="game-btn col-span-2 py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-indigo-500/45 text-xs font-bold text-indigo-200 inline-flex items-center justify-center gap-1">
             <span>🎯 타겟: 보스 우선</span><span class="keycap">T</span>
           </button>
-          <button id="btnLockUnit" disabled class="game-btn py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 inline-flex items-center justify-center gap-1">
+          <button type="button" id="btnLockUnit" disabled class="game-btn py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 inline-flex items-center justify-center gap-1">
             <span>🔓 잠금</span><span class="keycap">L</span>
           </button>
-          <button id="btnSellSelected" disabled class="game-btn py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-rose-300">
+          <button type="button" id="btnSellSelected" disabled class="game-btn py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-rose-300">
             판매 (+G)
           </button>
         </div>
 
         <div id="selUnitProtectRow" class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px]">
           <span class="text-slate-400">🛡️ 신화 재료 보호</span>
-          <button id="btnAutoProtectMythic" class="game-btn px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-extrabold text-[10px]">
+          <button type="button" id="btnAutoProtectMythic" class="game-btn px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-extrabold text-[10px]">
             ON
           </button>
         </div>
@@ -3465,7 +3735,7 @@
         </div>
 
         <div id="battleAsideUpgradeList" class="flex flex-col gap-1.5">
-          <button id="btnUpgBasic" class="upg-card-btn game-btn w-full flex items-center justify-between p-2 rounded-xl bg-slate-950/90 hover:bg-slate-800/90 border border-emerald-500/25 text-left transition">
+          <button type="button" id="btnUpgBasic" class="upg-card-btn game-btn w-full flex items-center justify-between p-2 rounded-xl bg-slate-950/90 hover:bg-slate-800/90 border border-emerald-500/25 text-left transition">
             <div class="flex items-center gap-2 min-w-0">
               <span class="upg-accent-bar w-1.5 h-7 rounded-full bg-emerald-400 shrink-0"></span>
               <div class="min-w-0">
@@ -3476,7 +3746,7 @@
             <span id="lblUpgBasicCost" class="upg-card-cost px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-xs font-black text-amber-300 tabular-nums shrink-0">60 G</span>
           </button>
 
-          <button id="btnUpgHero" class="upg-card-btn game-btn w-full flex items-center justify-between p-2 rounded-xl bg-slate-950/90 hover:bg-slate-800/90 border border-purple-500/25 text-left transition">
+          <button type="button" id="btnUpgHero" class="upg-card-btn game-btn w-full flex items-center justify-between p-2 rounded-xl bg-slate-950/90 hover:bg-slate-800/90 border border-purple-500/25 text-left transition">
             <div class="flex items-center gap-2 min-w-0">
               <span class="upg-accent-bar w-1.5 h-7 rounded-full bg-purple-400 shrink-0"></span>
               <div class="min-w-0">
@@ -3487,7 +3757,7 @@
             <span id="lblUpgHeroCost" class="upg-card-cost px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-xs font-black text-amber-300 tabular-nums shrink-0">100 G</span>
           </button>
 
-          <button id="btnUpgMythic" class="upg-card-btn game-btn w-full flex items-center justify-between p-2 rounded-xl bg-slate-950/90 hover:bg-slate-800/90 border border-rose-500/25 text-left transition">
+          <button type="button" id="btnUpgMythic" class="upg-card-btn game-btn w-full flex items-center justify-between p-2 rounded-xl bg-slate-950/90 hover:bg-slate-800/90 border border-rose-500/25 text-left transition">
             <div class="flex items-center gap-2 min-w-0">
               <span class="upg-accent-bar w-1.5 h-7 rounded-full bg-gradient-to-b from-rose-400 to-teal-300 shrink-0"></span>
               <div class="min-w-0">
@@ -3507,17 +3777,17 @@
   <div id="globalToast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-amber-400/70 text-xs font-bold text-amber-200 shadow-2xl pointer-events-none"></div>
 
   <!-- Mythic & Transcendent Recipe Modal (Opened from Top Menu) -->
-  <div id="mythicRecipeModal" role="dialog" aria-modal="true" aria-label="신화 및 초월 조합식" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="mythicRecipeModal" role="dialog" aria-modal="true" aria-label="신화 및 초월 조합식" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 sm:p-4">
       <div class="bg-slate-900 border border-rose-500/50 rounded-2xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-4 flex flex-col gap-2 shadow-2xl custom-scrollbar">
         <div class="flex items-center justify-between sticky top-0 bg-slate-900 pb-1.5 border-b border-slate-800 z-10">
           <div>
             <h2 class="text-sm font-extrabold text-rose-300">✨ 신화 &amp; 초월 조합식</h2>
             <p class="text-[10px] text-slate-400">필드 재료 보유 시 즉시 강림 (✅ 보유 / ❌ 미보유)</p>
           </div>
-          <button id="btnCloseMythicModal" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 shrink-0">닫기</button>
+          <button type="button" id="btnCloseMythicModal" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 shrink-0">닫기</button>
         </div>
 
-        <button id="btnCraftMythic0" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
+        <button type="button" id="btnCraftMythic0" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" data-asset-key="u_t5_0" alt="성좌의 대천사" class="w-9 h-9 rounded-lg object-contain bg-slate-950 border border-rose-500/30 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -3531,7 +3801,7 @@
           <span id="badgeMythic0" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">0% 준비</span>
         </button>
 
-        <button id="btnCraftMythic1" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
+        <button type="button" id="btnCraftMythic1" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" data-asset-key="u_t5_1" alt="차원의 사신" class="w-9 h-9 rounded-lg object-contain bg-slate-950 border border-rose-500/30 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -3545,7 +3815,7 @@
           <span id="badgeMythic1" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">0% 준비</span>
         </button>
 
-        <button id="btnCraftMythic2" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
+        <button type="button" id="btnCraftMythic2" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" data-asset-key="u_t5_2" alt="창세의 용신" class="w-9 h-9 rounded-lg object-contain bg-slate-950 border border-rose-500/30 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -3559,7 +3829,7 @@
           <span id="badgeMythic2" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">0% 준비</span>
         </button>
 
-        <button id="btnCraftMythic3" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
+        <button type="button" id="btnCraftMythic3" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" data-asset-key="u_t5_3" alt="무한의 성좌술사" class="w-9 h-9 rounded-lg object-contain bg-slate-950 border border-rose-500/30 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -3573,7 +3843,7 @@
           <span id="badgeMythic3" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">0% 준비</span>
         </button>
 
-        <button id="btnCraftMythic4" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
+        <button type="button" id="btnCraftMythic4" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" data-asset-key="u_t5_4" alt="심판의 오메가 군주" class="w-9 h-9 rounded-lg object-contain bg-slate-950 border border-rose-500/30 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -3587,7 +3857,7 @@
           <span id="badgeMythic4" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">0% 준비</span>
         </button>
 
-        <button id="btnCraftMythic5" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
+        <button type="button" id="btnCraftMythic5" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-left">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img id="imgCraftMythic5" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" data-asset-key="u_t5_5" alt="사막의 영혼황제" class="w-9 h-9 rounded-lg object-contain bg-slate-950 border border-rose-500/30 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -3605,7 +3875,7 @@
           <span class="text-xs font-extrabold text-teal-300">👑 초월 각성 조합식 (Tier 6 · 신화 2기 + 600G)</span>
         </div>
 
-        <button id="btnCraftTranscend0" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-teal-950/45 hover:bg-teal-900/55 border border-teal-400/45 text-left">
+        <button type="button" id="btnCraftTranscend0" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-teal-950/45 hover:bg-teal-900/55 border border-teal-400/45 text-left">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img id="imgCraftTranscend0" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" data-asset-key="u_t6_0" alt="별빛 창세의 초월신" class="w-9 h-9 rounded-lg object-contain bg-slate-950 border border-teal-400/40 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -3619,7 +3889,7 @@
           <span id="badgeTranscend0" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">미충족</span>
         </button>
 
-        <button id="btnCraftTranscend1" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-teal-950/45 hover:bg-teal-900/55 border border-teal-400/45 text-left">
+        <button type="button" id="btnCraftTranscend1" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-teal-950/45 hover:bg-teal-900/55 border border-teal-400/45 text-left">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img id="imgCraftTranscend1" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" data-asset-key="u_t6_1" alt="무한 종언의 시공패왕" class="w-9 h-9 rounded-lg object-contain bg-slate-950 border border-teal-400/40 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -3633,7 +3903,7 @@
           <span id="badgeTranscend1" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">미충족</span>
         </button>
 
-        <button id="btnCraftTranscend2" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-teal-950/45 hover:bg-teal-900/55 border border-teal-400/45 text-left">
+        <button type="button" id="btnCraftTranscend2" class="game-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-teal-950/45 hover:bg-teal-900/55 border border-teal-400/45 text-left">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img id="imgCraftTranscend2" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" data-asset-key="u_t6_2" alt="영겁 시공의 오메가 절대자" class="w-9 h-9 rounded-lg object-contain bg-slate-950 border border-teal-400/40 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -3650,11 +3920,11 @@
   </div>
 
   <!-- Mobile Game App Install (PWA + Android APK) Guide Modal -->
-  <div id="installAppModal" role="dialog" aria-modal="true" aria-label="모바일 게임 앱 설치" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="installAppModal" role="dialog" aria-modal="true" aria-label="모바일 게임 앱 설치" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-slate-900 border border-emerald-500/50 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/70 sticky top-0">
         <h3 class="text-sm sm:text-base font-extrabold text-emerald-300">📲 모바일 게임 앱 설치 (PWA · APK)</h3>
-        <button id="btnCloseInstallModal" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">닫기</button>
+        <button type="button" id="btnCloseInstallModal" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">닫기</button>
       </div>
       <div class="p-4 flex flex-col gap-3 text-xs text-slate-200 leading-relaxed">
         <div id="installStatusBadge" class="px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 font-semibold">
@@ -3672,14 +3942,14 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-1">
-          <button id="btnGuidePromptInstall" class="game-btn py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow">
+          <button type="button" id="btnGuidePromptInstall" class="game-btn py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow">
             📲 설치 팝업 실행
           </button>
-          <button id="btnGuideLandscapeFs" class="game-btn py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold shadow">
+          <button type="button" id="btnGuideLandscapeFs" class="game-btn py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold shadow">
             📱 가로 전체화면
           </button>
         </div>
-        <button id="btnDownloadSwJs" class="game-btn w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200">
+        <button type="button" id="btnDownloadSwJs" class="game-btn w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200">
           💾 자체 호스팅용 sw.js 다운로드
         </button>
       </div>
@@ -3734,7 +4004,7 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <button id="btnPause" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
+            <button type="button" id="btnPause" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
               일시정지
             </button>
             <button id="btnOpenOnboarding" type="button" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-indigo-950/70 hover:bg-indigo-900/70 border border-indigo-400/50 text-xs font-bold text-indigo-200">
@@ -3749,19 +4019,19 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <button id="btnModalInstallApp" class="game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-extrabold text-white shadow">
+            <button type="button" id="btnModalInstallApp" class="game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-extrabold text-white shadow">
               📲 앱 설치 (PWA · APK)
             </button>
-            <button id="btnModalLandscapeFs" class="game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shadow">
+            <button type="button" id="btnModalLandscapeFs" class="game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shadow">
               📱 가로모드 전체화면
             </button>
           </div>
 
           <div class="grid grid-cols-1 gap-2">
-            <button id="btnToggleLobby" class="hidden game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow">
+            <button type="button" id="btnToggleLobby" class="hidden game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow">
               🏠 메인 로비 / 상점
             </button>
-            <button id="btnRestart" class="game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-bold text-white">
+            <button type="button" id="btnRestart" class="game-btn px-3 py-2.5 min-h-[44px] rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-bold text-white">
               재시작
             </button>
           </div>
@@ -3809,13 +4079,13 @@
           </div>
 
           <div class="grid grid-cols-3 gap-1.5">
-            <button id="btnSound" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300">
+            <button type="button" id="btnSound" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300">
               효과음: ON
             </button>
-            <button id="btnBgmToggle" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300">
+            <button type="button" id="btnBgmToggle" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300">
               배경음: ON
             </button>
-            <button id="btnHapticToggle" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">
+            <button type="button" id="btnHapticToggle" class="game-btn px-2 py-2.5 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">
               📳 진동: ON
             </button>
           </div>
@@ -3851,7 +4121,7 @@
             </div>
             <div class="flex gap-1.5">
               <input id="txtCouponCode" type="text" placeholder="쿠폰 코드 입력 (예: MOBILE2026)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 min-h-[44px] text-xs text-slate-100 focus:border-fuchsia-400" />
-              <button id="btnRedeemCoupon" class="game-btn px-3 py-2 min-h-[44px] rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-xs font-extrabold text-white shrink-0">보상 받기</button>
+              <button type="button" id="btnRedeemCoupon" class="game-btn px-3 py-2 min-h-[44px] rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-xs font-extrabold text-white shrink-0">보상 받기</button>
             </div>
             <div id="lblCouponStatus" class="hidden text-[11px] font-bold"></div>
           </div>
@@ -3865,7 +4135,7 @@
               </div>
               <div id="lblLiveVersionInfo" class="text-[11px] text-slate-300 truncate mt-0.5 tabular-nums">빌드 확인 중...</div>
             </div>
-            <button id="btnCheckUpdateNow" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-xs font-bold text-emerald-200 shrink-0">
+            <button type="button" id="btnCheckUpdateNow" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-xs font-bold text-emerald-200 shrink-0">
               🔄 확인
             </button>
           </div>
@@ -3895,8 +4165,8 @@
             <span class="text-xs font-bold text-slate-300">💾 세이브 데이터 백업 (JSON / 코드)</span>
             <div class="flex gap-1.5">
               <input id="txtSaveCode" type="text" placeholder="백업 JSON·코드 붙여넣기" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 min-h-[44px] text-xs text-slate-200 focus:border-amber-400" />
-              <button id="btnExportSave" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shrink-0">내보내기</button>
-              <button id="btnImportSave" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white shrink-0">불러오기</button>
+              <button type="button" id="btnExportSave" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shrink-0">내보내기</button>
+              <button type="button" id="btnImportSave" class="game-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white shrink-0">불러오기</button>
             </div>
           </div>
 
@@ -3904,7 +4174,7 @@
             <span id="lblSaveStatus" class="px-2.5 py-2 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-xs font-bold text-emerald-300">
               💾 자동저장 ON
             </span>
-            <button id="btnResetSave" class="game-btn px-3 py-2 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200" title="저장 데이터 초기화">
+            <button type="button" id="btnResetSave" class="game-btn px-3 py-2 min-h-[44px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200" title="저장 데이터 초기화">
               기록초기화
             </button>
           </div>
@@ -3919,11 +4189,11 @@
         <div class="flex flex-wrap items-center gap-2.5">
           <h3 id="codexModalTitle" class="text-base font-extrabold text-white">유닛 도감 (38종)</h3>
           <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            <button id="btnCodexTabUnit" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">유닛 도감</button>
-            <button id="btnCodexTabEquip" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white text-xs font-bold">장비 도감</button>
+            <button type="button" id="btnCodexTabUnit" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">유닛 도감</button>
+            <button type="button" id="btnCodexTabEquip" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white text-xs font-bold">장비 도감</button>
           </div>
         </div>
-        <button id="btnCloseCodex" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">닫기</button>
+        <button type="button" id="btnCloseCodex" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">닫기</button>
       </div>
       <div id="codexFilterBar" class="px-5 py-2.5 bg-slate-950/70 border-b border-slate-800 flex flex-col gap-2"></div>
       <div id="codexGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
@@ -3931,7 +4201,7 @@
   </div>
 
     <!-- Exit to Main Screen Confirmation Modal -->
-  <div id="exitMainModal" role="dialog" aria-modal="true" aria-label="메인화면으로 나가기" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="exitMainModal" role="dialog" aria-modal="true" aria-label="메인화면으로 나가기" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
     <div class="panel-glass border border-slate-700/80 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-3.5">
       <div class="flex items-center gap-2.5">
         <span class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-400/40 flex items-center justify-center text-lg">🏠</span>
@@ -3944,10 +4214,10 @@
         현재 전투를 종료하고 로비로 이동합니다. 획득한 계정 재화·퀘스트 진행도는 자동 저장됩니다.
       </p>
       <div class="flex items-center gap-2 pt-1">
-        <button id="btnCancelExitMain" class="game-btn flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-slate-200">
+        <button type="button" id="btnCancelExitMain" class="game-btn flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-slate-200">
           계속 전투하기
         </button>
-        <button id="btnConfirmExitMain" class="game-btn flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-xs font-black text-white shadow">
+        <button type="button" id="btnConfirmExitMain" class="game-btn flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-xs font-black text-white shadow">
           🏠 메인화면으로
         </button>
       </div>
@@ -3976,7 +4246,7 @@
   </div>
 
   <!-- Real-Time Challenge Leaderboard Modal -->
-  <div id="leaderboardModal" role="dialog" aria-modal="true" aria-label="실시간 챌린지 리더보드" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="leaderboardModal" role="dialog" aria-modal="true" aria-label="실시간 챌린지 리더보드" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 sm:p-4">
     <div class="panel-glass border border-amber-500/45 rounded-2xl max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-950/60">
         <div class="flex items-center gap-2 min-w-0">
@@ -4009,7 +4279,7 @@
   </div>
 
   <!-- High-Tier / Equipped / Promotion Confirmation Modal -->
-  <div id="itemConfirmModal" role="dialog" aria-modal="true" aria-label="작업 확인" class="hidden fixed inset-0 z-[95] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="itemConfirmModal" role="dialog" aria-modal="true" aria-label="작업 확인" class="hidden fixed inset-0 z-[95] bg-slate-950/85 flex items-center justify-center p-4">
     <div class="panel-glass border border-amber-500/50 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-3.5">
       <div class="flex items-center gap-2.5">
         <span class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-center text-lg shrink-0">⚠️</span>
@@ -4033,13 +4303,13 @@
     <p id="gameOverSub" class="text-xs sm:text-sm text-slate-300 mb-3">도달 웨이브: W1 / 30 | 총 처치 수: 0</p>
     <div id="gameOverStatsBox" class="hidden w-full max-w-md bg-slate-900/95 border border-slate-700/80 rounded-xl p-3 mb-4 text-left shadow-xl"></div>
     <div class="flex flex-wrap justify-center gap-3">
-      <button id="btnModalRestart" class="game-btn px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg">
+      <button type="button" id="btnModalRestart" class="game-btn px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg">
         다시 도전하기
       </button>
-      <button id="btnModalNextStage" class="game-btn px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg">
+      <button type="button" id="btnModalNextStage" class="game-btn px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg">
         다음 단계(x1.5 난이도) 진행
       </button>
-      <button id="btnModalLobby" class="game-btn px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm">
+      <button type="button" id="btnModalLobby" class="game-btn px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm">
         메인 로비 / 장비 상점
       </button>
     </div>
@@ -4285,16 +4555,31 @@
         setTimeout(() => finishOnce('deadline-9s'), 9000);
       }
 
-      // Tier Meta
+      // Tier Meta (색상 + 도형 병행 — VISUAL_DESIGN.md 준수)
       const TIER_META = [
-        { name: '일반', color: '#cbd5e1', badgeBg: '#334155', sellGold: 25, size: 58, floatY: 0 },
-        { name: '희귀', color: '#4ade80', badgeBg: '#065f46', sellGold: 55, size: 62, floatY: 1.5 },
-        { name: '레어', color: '#38bdf8', badgeBg: '#075985', sellGold: 120, size: 66, floatY: 2.5 },
-        { name: '영웅', color: '#c084fc', badgeBg: '#581c87', sellGold: 260, size: 72, floatY: 3.5 },
-        { name: '전설', color: '#fbbf24', badgeBg: '#78350f', sellGold: 550, size: 78, floatY: 4.5 },
-        { name: '신화', color: '#fb7185', badgeBg: '#881337', sellGold: 1200, size: 88, floatY: 6.5 },
-        { name: '초월', color: '#2dd4bf', badgeBg: '#134e4a', sellGold: 2500, size: 94, floatY: 8.0 }
+        { name: '일반', shape: '●', color: '#cbd5e1', badgeBg: '#334155', sellGold: 25, size: 58, floatY: 0 },
+        { name: '희귀', shape: '◆', color: '#4ade80', badgeBg: '#065f46', sellGold: 55, size: 62, floatY: 1.5 },
+        { name: '레어', shape: '▲', color: '#38bdf8', badgeBg: '#075985', sellGold: 120, size: 66, floatY: 2.5 },
+        { name: '영웅', shape: '■', color: '#c084fc', badgeBg: '#581c87', sellGold: 260, size: 72, floatY: 3.5 },
+        { name: '전설', shape: '★', color: '#fbbf24', badgeBg: '#78350f', sellGold: 550, size: 78, floatY: 4.5 },
+        { name: '신화', shape: '✦', color: '#fb7185', badgeBg: '#881337', sellGold: 1200, size: 88, floatY: 6.5 },
+        { name: '초월', shape: '❖', color: '#2dd4bf', badgeBg: '#134e4a', sellGold: 2500, size: 94, floatY: 8.0 }
       ];
+
+      function getCbCanvasColor(kind, fallback) {
+        if (colorblindMode === 'protanopia' || colorblindMode === 'deuteranopia') {
+          if (kind === 'bossHp') return '#fb923c';
+          if (kind === 'normalHp') return '#38bdf8';
+          if (kind === 'danger') return '#fdba74';
+          if (kind === 'specialHp') return '#fef08a';
+        } else if (colorblindMode === 'tritanopia') {
+          if (kind === 'bossHp') return '#fb7185';
+          if (kind === 'normalHp') return '#5eead4';
+          if (kind === 'shield') return '#f472b6';
+          if (kind === 'specialHp') return '#fef08a';
+        }
+        return fallback;
+      }
 
       // 38 Units (일반 7종, 희귀 3종, 레어 7종, 영웅 6종, 전설 6종, 신화 6종, 초월 3종)
       const UNIT_DB = [
@@ -4935,11 +5220,11 @@
       let achPrestige = {};    // { achId: 환생 횟수 (보상 +25%씩 영구 증가) }
 
       const TALENT_DEFS = [
-        { key: 'startGoldLv', title: '💰 풍요의 서약', desc: '시작 골드 +40G / Lv',             unit: 'G', perLv: 40, maxLv: 20, baseCost: 20, stepCost: 16, statKey: 'startGold' },
-        { key: 'atkPctLv',    title: '⚔️ 영원한 결의', desc: '전체 유닛 공격력 +8% / Lv',       unit: '%', perLv: 8,  maxLv: 20, baseCost: 25, stepCost: 20, statKey: 'atkPct' },
-        { key: 'skillLv',     title: '⚡ 비전 각성',   desc: '5타 고유 스킬 피해 +10% / Lv',    unit: '%', perLv: 10, maxLv: 20, baseCost: 25, stepCost: 20, statKey: 'skillPct' },
-        { key: 'luckLv',      title: '🎲 운명의 부름', desc: '희귀 이상 소환 확률 +1.5%p / Lv', unit: '%p', perLv: 1.5, maxLv: 15, baseCost: 30, stepCost: 24, statKey: 'luckPct' },
-        { key: 'econLv',      title: '🪙 연금술의 손길', desc: '처치·판매 골드 획득 +6% / Lv',  unit: '%', perLv: 6,  maxLv: 15, baseCost: 25, stepCost: 20, statKey: 'econPct' }
+        { key: 'startGoldLv', title: '풍요의 서약', desc: '시작 골드 +40G / Lv',             unit: 'G', perLv: 40, maxLv: 20, baseCost: 20, stepCost: 16, statKey: 'startGold' },
+        { key: 'atkPctLv',    title: '영원한 결의', desc: '전체 유닛 공격력 +8% / Lv',       unit: '%', perLv: 8,  maxLv: 20, baseCost: 25, stepCost: 20, statKey: 'atkPct' },
+        { key: 'skillLv',     title: '비전 각성',   desc: '5타 고유 스킬 피해 +10% / Lv',    unit: '%', perLv: 10, maxLv: 20, baseCost: 25, stepCost: 20, statKey: 'skillPct' },
+        { key: 'luckLv',      title: '운명의 부름', desc: '희귀 이상 소환 확률 +1.5%p / Lv', unit: '%p', perLv: 1.5, maxLv: 15, baseCost: 30, stepCost: 24, statKey: 'luckPct' },
+        { key: 'econLv',      title: '연금술의 손길', desc: '처치·판매 골드 획득 +6% / Lv',  unit: '%', perLv: 6,  maxLv: 15, baseCost: 25, stepCost: 20, statKey: 'econPct' }
       ];
       let talents = { startGoldLv: 0, atkPctLv: 0, skillLv: 0, luckLv: 0, econLv: 0 };
       let soundOn = true;
@@ -10135,7 +10420,9 @@
             : 'game-btn px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400 font-bold text-[10px]';
         }
 
+        const unitPanelEl = document.getElementById('battleAsideUnitPanel');
         if (!selUnit) {
+          if (unitPanelEl) unitPanelEl.classList.add('sel-empty');
           badge.textContent = selectedSlotIdx !== null ? `빈 슬롯 #${selectedSlotIdx + 1}` : '미선택';
           badge.style.backgroundColor = '#1e293b';
           badge.style.color = '#94a3b8';
@@ -10164,7 +10451,9 @@
           }
           btnLock.disabled = true;
           btnSell.disabled = true;
+          btnSell.textContent = '판매';
         } else {
+          if (unitPanelEl) unitPanelEl.classList.remove('sel-empty');
           const tMeta = TIER_META[selUnit.tier];
           const db = UNIT_DB[selUnit.tier][selUnit.sub];
           const mech = getUnitMechSpec(selUnit.tier, selUnit.sub);
@@ -10172,7 +10461,7 @@
           const cdInfo = getUnitCooldownInfo(selUnit);
           const isMat = isMythicRecipeMaterial(selUnit.tier, selUnit.sub);
           const isTransMat = isTranscendRecipeMaterial(selUnit.tier, selUnit.sub);
-          badge.textContent = `${tMeta.name}${selUnit.locked ? ' 🔒' : (isTransMat ? ' · 👑재료' : (isMat ? ' · ★재료' : ''))}`;
+          badge.textContent = `${tMeta.shape || ''} ${tMeta.name}${selUnit.locked ? ' 🔒' : (isTransMat ? ' · 👑재료' : (isMat ? ' · ★재료' : ''))}`;
           badge.style.backgroundColor = tMeta.badgeBg;
           badge.style.color = tMeta.color;
           if (imgFrame) {
@@ -12095,10 +12384,11 @@
 
         if (isDragHover) {
           ctx.globalAlpha = 1;
-          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.font = '700 11px "Chakra Petch", "Noto Sans KR", sans-serif';
           ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
           ctx.lineWidth = 3;
-          ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+          ctx.strokeStyle = 'rgba(2, 6, 23, 0.92)';
           ctx.strokeText(occUnit ? '교체' : '이동', slot.x, slot.y - 12);
           ctx.fillStyle = occUnit ? '#fef08a' : '#e0f2fe';
           ctx.fillText(occUnit ? '교체' : '이동', slot.x, slot.y - 12);
@@ -12917,21 +13207,23 @@
         }
         ctx.restore();
 
-        // Crisp Outlined Star Rank & Status Tag
+        // Crisp Outlined Star Rank & Status Tag (타이포·도형 병기·색약 대응)
         ctx.save();
-        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.font = '700 10px "Chakra Petch", "Noto Sans KR", sans-serif';
         ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         ctx.lineJoin = 'round';
         const lockTag = u.locked
           ? '🔒'
           : (isTranscendRecipeMaterial(u.tier, u.sub) ? '👑' : (autoProtectMythicMats && isMythicRecipeMaterial(u.tier, u.sub) ? '🛡️' : ''));
         const debuffTag = (u.empTimer && u.empTimer > 0) ? '⚡EMP ' : ((u.blindTimer && u.blindTimer > 0) ? '✨둔화 ' : '');
-        const starText = debuffTag + lockTag + '★'.repeat(Math.min(7, u.tier + 1));
-        const starY = u.y - drawSz * 0.84 + floatOff;
-        ctx.lineWidth = 2.6;
+        const rankMark = meta.shape || '★';
+        const starText = debuffTag + lockTag + (u.tier >= 4 ? `${rankMark}${u.tier + 1}` : rankMark.repeat(u.tier + 1));
+        const starY = u.y - drawSz * 0.86 + floatOff;
+        ctx.lineWidth = 2.8;
         ctx.strokeStyle = 'rgba(2, 6, 23, 0.92)';
         ctx.strokeText(starText, u.x, starY);
-        ctx.fillStyle = meta.color;
+        ctx.fillStyle = u.tier === 5 ? getCbCanvasColor('bossHp', meta.color) : meta.color;
         ctx.fillText(starText, u.x, starY);
         ctx.restore();
       }
@@ -13091,16 +13383,19 @@
         const hpRatio = Math.max(0, Math.min(1, m.hp / m.maxHp));
         ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
         ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-        ctx.fillStyle = m.isBoss ? '#fb7185' : (m.isSpecial ? '#facc15' : '#22c55e');
+        ctx.fillStyle = m.isBoss
+          ? getCbCanvasColor('bossHp', '#fb7185')
+          : (m.isSpecial ? getCbCanvasColor('specialHp', '#facc15') : getCbCanvasColor('normalHp', '#22c55e'));
         ctx.fillRect(bx, by, bw * hpRatio, bh);
         if (hpRatio > 0.02) {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
           ctx.fillRect(bx, by, bw * hpRatio, Math.max(1, bh * 0.32));
         }
-        if (m.shieldHp && m.shieldHp > 0 && m.maxShieldHp > 0) {
+        const hasShieldBar = !!(m.shieldHp && m.shieldHp > 0 && m.maxShieldHp > 0);
+        if (hasShieldBar) {
           ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
           ctx.fillRect(bx - 1, by - 5, bw + 2, 4);
-          ctx.fillStyle = '#38bdf8';
+          ctx.fillStyle = getCbCanvasColor('shield', '#38bdf8');
           ctx.fillRect(bx, by - 4, bw * Math.min(1, m.shieldHp / m.maxShieldHp), 2.5);
         }
 
@@ -13122,29 +13417,34 @@
         if (m.buffDefTimer > 0) statusTags.push('🛡️방벽');
         if (m.stunTimer > 0) statusTags.push('⚡기절');
         if (m.shredTimer > 0) statusTags.push(`방깎-${Math.round(m.shredPct * 100)}%`);
+        const tagOffsetY = hasShieldBar ? by - 14 : by - 10;
         if (m.isBoss) {
           ctx.save();
-          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.font = '700 11px "Chakra Petch", "Noto Sans KR", sans-serif';
           ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
           ctx.lineJoin = 'round';
-          const lbl = `${m.name} [방어 ${m.def}]${statusTags.length ? ' ' + statusTags.join(' ') : ''}`;
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = 'rgba(2, 6, 23, 0.92)';
-          ctx.strokeText(lbl, m.x, by - 5);
-          ctx.fillStyle = (m.patternTimer > 0 && m.patternTimer <= 1.2) ? '#fb7185' : (m.imgKey === 'b_challenge_warden' ? '#7dd3fc' : '#fde047');
-          ctx.fillText(lbl, m.x, by - 5);
+          const lbl = `${m.name} [방 ${m.def}]${statusTags.length ? ' ' + statusTags.join(' ') : ''}`;
+          ctx.lineWidth = 3.2;
+          ctx.strokeStyle = 'rgba(2, 6, 23, 0.94)';
+          ctx.strokeText(lbl, m.x, tagOffsetY);
+          ctx.fillStyle = (m.patternTimer > 0 && m.patternTimer <= 1.2)
+            ? getCbCanvasColor('bossHp', '#fb7185')
+            : (m.imgKey === 'b_challenge_warden' ? '#7dd3fc' : '#fde047');
+          ctx.fillText(lbl, m.x, tagOffsetY);
           ctx.restore();
         } else if (statusTags.length > 0) {
           ctx.save();
-          ctx.font = 'bold 9px Inter, sans-serif';
+          ctx.font = '700 10px "Chakra Petch", "Noto Sans KR", sans-serif';
           ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
           ctx.lineJoin = 'round';
           const lbl = statusTags.join(' ');
-          ctx.lineWidth = 2.6;
-          ctx.strokeStyle = 'rgba(2, 6, 23, 0.90)';
-          ctx.strokeText(lbl, m.x, by - 4);
-          ctx.fillStyle = m.stunTimer > 0 ? '#fde047' : (m.isSpecial ? '#fcd34d' : '#fb923c');
-          ctx.fillText(lbl, m.x, by - 4);
+          ctx.lineWidth = 2.8;
+          ctx.strokeStyle = 'rgba(2, 6, 23, 0.92)';
+          ctx.strokeText(lbl, m.x, tagOffsetY);
+          ctx.fillStyle = m.stunTimer > 0 ? '#fde047' : (m.isSpecial ? getCbCanvasColor('specialHp', '#fcd34d') : getCbCanvasColor('danger', '#fb923c'));
+          ctx.fillText(lbl, m.x, tagOffsetY);
           ctx.restore();
         }
       }
@@ -14575,7 +14875,7 @@
               { id: 'weapon', label: '⚔️ 무기' },
               { id: 'armor', label: '🛡️ 갑옷' },
               { id: 'ring', label: '💍 반지' },
-              { id: 'relic', label: '🔮 유물' }
+              { id: 'relic', label: '🏺 성물' }
             ];
             slotTabs.forEach(st => {
               const btn = document.createElement('button');
@@ -14593,7 +14893,7 @@
             filterBar.appendChild(slotRow);
           }
 
-          const slotIcons = { weapon: '⚔️', armor: '🛡️', ring: '💍', relic: '🔮' };
+          const slotIcons = { weapon: '⚔️', armor: '🛡️', ring: '💍', relic: '🏺' };
           const filtered = SHOP_CATALOG
             .filter(it => {
               if (equipCodexTier === 'heroExclusive' && !it.heroExclusive) return false;
@@ -16796,8 +17096,16 @@
         document.getElementById('codexModal').classList.add('hidden');
       });
 
+      function syncSettingsBattleOnlyUI() {
+        const bPause = document.getElementById('btnPause');
+        const bRestart = document.getElementById('btnRestart');
+        if (bPause) bPause.classList.toggle('hidden', inLobby);
+        if (bRestart) bRestart.classList.toggle('hidden', inLobby);
+      }
+
       document.getElementById('btnSettings').addEventListener('click', () => {
         syncAudioButtonsUI();
+        syncSettingsBattleOnlyUI();
         document.getElementById('settingsModal').classList.remove('hidden');
       });
       document.getElementById('btnCloseSettings').addEventListener('click', () => {
@@ -16969,7 +17277,7 @@
       // =====================================================================
       // Mobile Game Runtime (PWA + Android APK) & Real-Time OTA / Live-Ops
       // =====================================================================
-      const APP_BUILD_ID = '2026.12.27-google-cred-fix-v27';
+      const APP_BUILD_ID = '2027.01.02-design-polish-v28';
       let deferredInstallPrompt = null;
       let pwaSwRegistered = false;
       let swRegistrationRef = null;

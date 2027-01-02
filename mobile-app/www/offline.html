@@ -4,42 +4,76 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>오프라인 — 랜덤 캐릭터 디펜스</title>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --chamfer-poly: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      --bk: rgba(251, 113, 133, 0.78);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 25%, #1e293b 0%, #070b14 75%);
+      background-color: #050811;
+      background-image:
+        radial-gradient(ellipse 90% 55% at 50% -15%, rgba(244, 63, 94, 0.14) 0%, transparent 62%),
+        linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, #0c1426 0%, #04070f 85%);
+      background-size: 100% 100%, 36px 36px, 36px 36px, 100% 100%;
       color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       padding: 24px;
     }
     .card {
-      max-width: 340px;
+      max-width: 348px;
       width: 100%;
-      background: rgba(15, 23, 42, 0.94);
       border: 1px solid rgba(244, 63, 94, 0.45);
-      border-radius: 22px;
-      padding: 26px 22px;
+      border-radius: 6px;
+      padding: 28px 22px 24px;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background-image:
+        linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(180deg, rgba(17, 26, 46, 0.96) 0%, rgba(8, 13, 25, 0.98) 100%);
+      background-size: 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px, 100% 100%;
+      background-position: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right, center;
+      background-repeat: no-repeat;
     }
-    .icon { font-size: 40px; margin-bottom: 10px; }
-    h1 { font-size: 18px; font-weight: 900; margin-bottom: 8px; }
-    p { font-size: 13px; color: #cbd5e1; line-height: 1.55; margin-bottom: 18px; }
+    .icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      background: rgba(76, 5, 25, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    h1 { font-size: 18px; font-weight: 900; margin-bottom: 8px; letter-spacing: -0.015em; }
+    p { font-size: 13px; color: #cbd5e1; line-height: 1.55; margin-bottom: 20px; }
     button {
       width: 100%;
+      min-height: 46px;
       border: 0;
-      border-radius: 14px;
       padding: 13px 16px;
+      font-family: inherit;
       font-size: 14px;
-      font-weight: 800;
-      color: #070b14;
-      background: linear-gradient(90deg, #34d399, #10b981);
+      font-weight: 900;
+      color: #020617;
+      background: linear-gradient(180deg, #6ee7b7 0%, #34d399 55%, #10b981 100%);
+      clip-path: var(--chamfer-poly);
       cursor: pointer;
     }
+    button:active { transform: translateY(2px); }
+    button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -47,7 +81,7 @@
     <div class="icon">📡</div>
     <h1>네트워크 연결을 확인해 주세요</h1>
     <p>최초 실행 및 실시간 업데이트 동기화를 위해 인터넷 연결이 필요합니다. Wi-Fi 또는 모바일 데이터를 켠 뒤 다시 시도해 주세요.</p>
-    <button onclick="location.href='https://wjsrlfdnd-gif.github.io/game_test/?source=apk'">🔄 다시 연결하기</button>
+    <button type="button" onclick="location.href='https://wjsrlfdnd-gif.github.io/game_test/?source=apk'">🔄 다시 연결하기</button>
   </div>
 </body>
 </html>

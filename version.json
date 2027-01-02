@@ -1,8 +1,8 @@
 {
-  "buildId": "2026.12.27-google-cred-fix-v27",
+  "buildId": "2027.01.02-design-polish-v28",
   "commit": "local",
-  "cacheName": "rcd-offline-v41",
-  "deployedAt": "2026-12-26T16:51:00Z",
-  "notes": "이미 가입된 Google 계정 로그인 시 linkWithPopup 후 2차 팝업 차단/리다이렉트 루프 버그 수정(credentialFromError -> signInWithCredential 즉시 전환), Google 전용 계정 이메일 로그인 안내 보강, sw.js rcd-offline-v41 / game-assets.js?v=41 동기화",
+  "cacheName": "rcd-offline-v42",
+  "deployedAt": "2027-01-02T07:54:00Z",
+  "notes": "전체 UI/UX 디자인 개선 (P0~P3): 1280x720 전투 사이드바 절단·미선택 빈 영역 해소, 844x390 출격 버튼 44px·토스트 분리·하단 퀵바 4행 분리, 390x844 헤더 배속 절단·로비 5탭 축약, 버튼 실루엣 통일, 도감 2열·성물 용어 통일, 캔버스 폰트·색약·도형 연동, sw.js 폰트 캐싱 및 모바일 앱 브리지 스타일 통일 (v42)",
   "forceReload": false
 }

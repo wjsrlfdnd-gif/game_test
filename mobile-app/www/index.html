@@ -4,54 +4,83 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>랜덤 캐릭터 디펜스</title>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --chamfer-poly: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      --bk: rgba(56, 189, 248, 0.72);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 25%, #1e293b 0%, #070b14 75%);
+      background-color: #050811;
+      background-image:
+        radial-gradient(ellipse 90% 55% at 50% -15%, rgba(56, 189, 248, 0.16) 0%, transparent 62%),
+        linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, #0c1426 0%, #04070f 85%);
+      background-size: 100% 100%, 36px 36px, 36px 36px, 100% 100%;
       color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       padding: 24px;
     }
     .card {
-      max-width: 340px;
+      max-width: 348px;
       width: 100%;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 22px;
-      padding: 26px 22px;
+      background: linear-gradient(180deg, rgba(17, 26, 46, 0.96) 0%, rgba(8, 13, 25, 0.98) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 6px;
+      padding: 28px 22px 24px;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(148, 197, 255, 0.16);
+      background-image:
+        linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(var(--bk), var(--bk)), linear-gradient(var(--bk), var(--bk)),
+        linear-gradient(180deg, rgba(17, 26, 46, 0.96) 0%, rgba(8, 13, 25, 0.98) 100%);
+      background-size: 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px, 100% 100%;
+      background-position: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right, center;
+      background-repeat: no-repeat;
     }
     .badge {
       width: 64px;
       height: 64px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #fbbf24, #f43f5e, #7c3aed);
+      margin: 0 auto 16px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #fde047, #f59e0b 52%, #e11d48);
+      border: 1px solid rgba(254, 240, 138, 0.75);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
       font-size: 20px;
-      color: #070b14;
+      letter-spacing: 0.04em;
+      color: #020617;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.35);
     }
-    h1 { font-size: 18px; font-weight: 900; margin-bottom: 8px; }
-    p { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 18px; }
+    h1 { font-size: 18px; font-weight: 900; margin-bottom: 8px; letter-spacing: -0.015em; }
+    p { font-size: 13px; color: #cbd5e1; line-height: 1.55; margin-bottom: 20px; }
     button {
+      position: relative;
       width: 100%;
+      min-height: 46px;
       border: 0;
-      border-radius: 14px;
       padding: 13px 16px;
+      font-family: inherit;
       font-size: 14px;
-      font-weight: 800;
-      color: #070b14;
-      background: linear-gradient(90deg, #fbbf24, #f97316);
+      font-weight: 900;
+      color: #020617;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 58%, #d97706 100%);
+      clip-path: var(--chamfer-poly);
       cursor: pointer;
     }
+    button:active { transform: translateY(2px); }
+    button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -59,7 +88,7 @@
     <div class="badge">RCD</div>
     <h1>실시간 게임 서버 연결 중...</h1>
     <p>최신 업데이트 서버에 접속하고 있습니다. 잠시만 기다려 주세요.</p>
-    <button onclick="location.href='https://wjsrlfdnd-gif.github.io/game_test/?source=apk'">지금 연결하기</button>
+    <button type="button" onclick="location.href='https://wjsrlfdnd-gif.github.io/game_test/?source=apk'">지금 연결하기</button>
   </div>
 </body>
 </html>
